@@ -11,13 +11,22 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CorrectionsRouteImport } from './routes/corrections'
 import { Route as DirectoryRouteImport } from './routes/directory'
+import { Route as EditorRouteImport } from './routes/editor'
 import { Route as EventsRouteImport } from './routes/events'
+import { Route as GuidelinesRouteImport } from './routes/guidelines'
+import { Route as LectureRoomRouteImport } from './routes/lecture-room'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RelationshipRouteImport } from './routes/relationship'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SubmitRouteImport } from './routes/submit'
+import { Route as StoriesIdRouteImport } from './routes/stories.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,9 +38,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdvertiseRoute = AdvertiseRouteImport.update({
   id: '/advertise',
   path: '/advertise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -49,9 +68,24 @@ const DirectoryRoute = DirectoryRouteImport.update({
   path: '/directory',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditorRoute = EditorRouteImport.update({
+  id: '/editor',
+  path: '/editor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsRoute = EventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidelinesRoute = GuidelinesRouteImport.update({
+  id: '/guidelines',
+  path: '/guidelines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LectureRoomRoute = LectureRoomRouteImport.update({
+  id: '/lecture-room',
+  path: '/lecture-room',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpportunitiesRoute = OpportunitiesRouteImport.update({
@@ -59,92 +93,175 @@ const OpportunitiesRoute = OpportunitiesRouteImport.update({
   path: '/opportunities',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RelationshipRoute = RelationshipRouteImport.update({
+  id: '/relationship',
+  path: '/relationship',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubmitRoute = SubmitRouteImport.update({
   id: '/submit',
   path: '/submit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoriesIdRoute = StoriesIdRouteImport.update({
+  id: '/stories/$id',
+  path: '/stories/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/advertise': typeof AdvertiseRoute
+  '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
   '/directory': typeof DirectoryRoute
+  '/editor': typeof EditorRoute
   '/events': typeof EventsRoute
+  '/guidelines': typeof GuidelinesRoute
+  '/lecture-room': typeof LectureRoomRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/privacy': typeof PrivacyRoute
+  '/relationship': typeof RelationshipRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/submit': typeof SubmitRoute
+  '/stories/$id': typeof StoriesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/advertise': typeof AdvertiseRoute
+  '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
   '/directory': typeof DirectoryRoute
+  '/editor': typeof EditorRoute
   '/events': typeof EventsRoute
+  '/guidelines': typeof GuidelinesRoute
+  '/lecture-room': typeof LectureRoomRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/privacy': typeof PrivacyRoute
+  '/relationship': typeof RelationshipRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/submit': typeof SubmitRoute
+  '/stories/$id': typeof StoriesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
   '/advertise': typeof AdvertiseRoute
+  '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
   '/directory': typeof DirectoryRoute
+  '/editor': typeof EditorRoute
   '/events': typeof EventsRoute
+  '/guidelines': typeof GuidelinesRoute
+  '/lecture-room': typeof LectureRoomRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/privacy': typeof PrivacyRoute
+  '/relationship': typeof RelationshipRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/submit': typeof SubmitRoute
+  '/stories/$id': typeof StoriesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/account'
     | '/advertise'
+    | '/auth'
     | '/contact'
     | '/corrections'
     | '/directory'
+    | '/editor'
     | '/events'
+    | '/guidelines'
+    | '/lecture-room'
     | '/opportunities'
+    | '/privacy'
+    | '/relationship'
+    | '/reset-password'
     | '/submit'
+    | '/stories/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/account'
     | '/advertise'
+    | '/auth'
     | '/contact'
     | '/corrections'
     | '/directory'
+    | '/editor'
     | '/events'
+    | '/guidelines'
+    | '/lecture-room'
     | '/opportunities'
+    | '/privacy'
+    | '/relationship'
+    | '/reset-password'
     | '/submit'
+    | '/stories/$id'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/account'
     | '/advertise'
+    | '/auth'
     | '/contact'
     | '/corrections'
     | '/directory'
+    | '/editor'
     | '/events'
+    | '/guidelines'
+    | '/lecture-room'
     | '/opportunities'
+    | '/privacy'
+    | '/relationship'
+    | '/reset-password'
     | '/submit'
+    | '/stories/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AccountRoute: typeof AccountRoute
   AdvertiseRoute: typeof AdvertiseRoute
+  AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   CorrectionsRoute: typeof CorrectionsRoute
   DirectoryRoute: typeof DirectoryRoute
+  EditorRoute: typeof EditorRoute
   EventsRoute: typeof EventsRoute
+  GuidelinesRoute: typeof GuidelinesRoute
+  LectureRoomRoute: typeof LectureRoomRoute
   OpportunitiesRoute: typeof OpportunitiesRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RelationshipRoute: typeof RelationshipRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SubmitRoute: typeof SubmitRoute
+  StoriesIdRoute: typeof StoriesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -163,11 +280,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/advertise': {
       id: '/advertise'
       path: '/advertise'
       fullPath: '/advertise'
       preLoaderRoute: typeof AdvertiseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -191,11 +322,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DirectoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/editor': {
+      id: '/editor'
+      path: '/editor'
+      fullPath: '/editor'
+      preLoaderRoute: typeof EditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events': {
       id: '/events'
       path: '/events'
       fullPath: '/events'
       preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guidelines': {
+      id: '/guidelines'
+      path: '/guidelines'
+      fullPath: '/guidelines'
+      preLoaderRoute: typeof GuidelinesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lecture-room': {
+      id: '/lecture-room'
+      path: '/lecture-room'
+      fullPath: '/lecture-room'
+      preLoaderRoute: typeof LectureRoomRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/opportunities': {
@@ -205,11 +357,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpportunitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relationship': {
+      id: '/relationship'
+      path: '/relationship'
+      fullPath: '/relationship'
+      preLoaderRoute: typeof RelationshipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/submit': {
       id: '/submit'
       path: '/submit'
       fullPath: '/submit'
       preLoaderRoute: typeof SubmitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stories/$id': {
+      id: '/stories/$id'
+      path: '/stories/$id'
+      fullPath: '/stories/$id'
+      preLoaderRoute: typeof StoriesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -218,13 +398,22 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AccountRoute: AccountRoute,
   AdvertiseRoute: AdvertiseRoute,
+  AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   CorrectionsRoute: CorrectionsRoute,
   DirectoryRoute: DirectoryRoute,
+  EditorRoute: EditorRoute,
   EventsRoute: EventsRoute,
+  GuidelinesRoute: GuidelinesRoute,
+  LectureRoomRoute: LectureRoomRoute,
   OpportunitiesRoute: OpportunitiesRoute,
+  PrivacyRoute: PrivacyRoute,
+  RelationshipRoute: RelationshipRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SubmitRoute: SubmitRoute,
+  StoriesIdRoute: StoriesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
