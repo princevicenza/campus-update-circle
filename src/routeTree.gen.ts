@@ -11,7 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdvertiseRouteImport } from './routes/advertise'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CorrectionsRouteImport } from './routes/corrections'
+import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as EventsRouteImport } from './routes/events'
+import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as SubmitRouteImport } from './routes/submit'
 
 const IndexRoute = IndexRouteImport.update({
@@ -24,9 +29,34 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdvertiseRoute = AdvertiseRouteImport.update({
+  id: '/advertise',
+  path: '/advertise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CorrectionsRoute = CorrectionsRouteImport.update({
+  id: '/corrections',
+  path: '/corrections',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectoryRoute = DirectoryRouteImport.update({
+  id: '/directory',
+  path: '/directory',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsRoute = EventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpportunitiesRoute = OpportunitiesRouteImport.update({
+  id: '/opportunities',
+  path: '/opportunities',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubmitRoute = SubmitRouteImport.update({
@@ -38,34 +68,82 @@ const SubmitRoute = SubmitRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/advertise': typeof AdvertiseRoute
+  '/contact': typeof ContactRoute
+  '/corrections': typeof CorrectionsRoute
+  '/directory': typeof DirectoryRoute
   '/events': typeof EventsRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/submit': typeof SubmitRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/advertise': typeof AdvertiseRoute
+  '/contact': typeof ContactRoute
+  '/corrections': typeof CorrectionsRoute
+  '/directory': typeof DirectoryRoute
   '/events': typeof EventsRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/submit': typeof SubmitRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/advertise': typeof AdvertiseRoute
+  '/contact': typeof ContactRoute
+  '/corrections': typeof CorrectionsRoute
+  '/directory': typeof DirectoryRoute
   '/events': typeof EventsRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/submit': typeof SubmitRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/events' | '/submit'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/advertise'
+    | '/contact'
+    | '/corrections'
+    | '/directory'
+    | '/events'
+    | '/opportunities'
+    | '/submit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/events' | '/submit'
-  id: '__root__' | '/' | '/about' | '/events' | '/submit'
+  to:
+    | '/'
+    | '/about'
+    | '/advertise'
+    | '/contact'
+    | '/corrections'
+    | '/directory'
+    | '/events'
+    | '/opportunities'
+    | '/submit'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/advertise'
+    | '/contact'
+    | '/corrections'
+    | '/directory'
+    | '/events'
+    | '/opportunities'
+    | '/submit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AdvertiseRoute: typeof AdvertiseRoute
+  ContactRoute: typeof ContactRoute
+  CorrectionsRoute: typeof CorrectionsRoute
+  DirectoryRoute: typeof DirectoryRoute
   EventsRoute: typeof EventsRoute
+  OpportunitiesRoute: typeof OpportunitiesRoute
   SubmitRoute: typeof SubmitRoute
 }
 
@@ -85,11 +163,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/advertise': {
+      id: '/advertise'
+      path: '/advertise'
+      fullPath: '/advertise'
+      preLoaderRoute: typeof AdvertiseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/corrections': {
+      id: '/corrections'
+      path: '/corrections'
+      fullPath: '/corrections'
+      preLoaderRoute: typeof CorrectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory': {
+      id: '/directory'
+      path: '/directory'
+      fullPath: '/directory'
+      preLoaderRoute: typeof DirectoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events': {
       id: '/events'
       path: '/events'
       fullPath: '/events'
       preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opportunities': {
+      id: '/opportunities'
+      path: '/opportunities'
+      fullPath: '/opportunities'
+      preLoaderRoute: typeof OpportunitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/submit': {
@@ -105,7 +218,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AdvertiseRoute: AdvertiseRoute,
+  ContactRoute: ContactRoute,
+  CorrectionsRoute: CorrectionsRoute,
+  DirectoryRoute: DirectoryRoute,
   EventsRoute: EventsRoute,
+  OpportunitiesRoute: OpportunitiesRoute,
   SubmitRoute: SubmitRoute,
 }
 export const routeTree = rootRouteImport
