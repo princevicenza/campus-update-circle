@@ -1,52 +1,17 @@
-import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-import type { Update } from "@/lib/updates";
-import { formatDate } from "@/lib/updates";
-
-const nav = [
-  { to: "/", label: "Updates" },
-  { to: "/events", label: "Events" },
-  { to: "/submit", label: "Submit" },
-  { to: "/about", label: "About" },
-] as const;
-
-export function Shell({ children }: { children: ReactNode }) {
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b-4 border-foreground">
-        <div className="mx-auto max-w-5xl px-4 pt-6 pb-3">
-          <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Student-run · Not an official university site</p>
-          <Link to="/" className="font-display block text-5xl leading-none md:text-7xl">Campus Update</Link>
-          <nav className="mt-4 flex gap-5 text-sm font-semibold uppercase tracking-wider">
-            {nav.map((n) => (
-              <Link key={n.to} to={n.to} activeOptions={{ exact: true }} className="border-b-2 border-transparent pb-1 hover:border-primary [&.active]:border-primary [&.active]:text-primary">
-                {n.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
-      <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        Campus Update is an independent student information site. Always check official sources for time-sensitive notices.
-      </footer>
-    </div>
-  );
+import { Link,useNavigate } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState,type ReactNode } from 'react';
+import { Activity,ArrowUpRight,Menu,X,LogOut,UserRound,MapPin } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useStudent } from '@/components/campus/AuthProvider';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+const nav=[{to:'/',label:'Campus feed'},{to:'/events',label:'Events'},{to:'/opportunities',label:'Opportunities'},{to:'/lecture-room',label:'Lecture Room'},{to:'/directory',label:'Explore campus'}] as const;
+export function Shell({children}:{children:ReactNode}) {
+ const [open,setOpen]=useState(false);const {user}=useStudent();const qc=useQueryClient();const navigate=useNavigate();
+ async function signOut(){await qc.cancelQueries();qc.clear();await supabase.auth.signOut();await navigate({to:'/auth',replace:true});}
+ return <div className="min-h-screen bg-background text-foreground"><div className="bg-ink text-on-ink"><div className="campus-container flex min-h-8 items-center justify-between gap-3 py-1 text-[10px] sm:text-xs"><span className="flex items-center gap-2"><MapPin className="size-3"/> Obafemi Awolowo University, Ile-Ife</span><span className="hidden sm:inline">Independent. Student-led. Always connected.</span><Link to="/about" className="opacity-80">About us <span aria-hidden>↗</span></Link></div></div>
+ <header className="border-b border-border bg-background"><div className="campus-container flex h-24 items-center justify-between gap-4"><Link to="/" className="flex items-center gap-2.5" aria-label="Campus Pulse home"><span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Activity className="size-7" strokeWidth={2.5}/></span><span><span className="font-display block text-2xl font-extrabold leading-tight">campus<span className="text-primary">pulse</span><span className="text-primary">.</span></span><span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">The Student Signal</span></span></Link><nav className="hidden items-center gap-6 text-[13px] font-semibold lg:flex">{nav.map(n=><Link key={n.to} to={n.to} activeOptions={{exact:true}} className="py-3 hover:text-primary [&.active]:text-primary">{n.label}</Link>)}</nav><div className="flex items-center gap-2">{user?<><Button variant="ghost" size="icon" asChild><Link to="/account" aria-label="My profile"><UserRound/></Link></Button><Button variant="ghost" size="icon" onClick={signOut} title="Sign out" aria-label="Sign out"><LogOut/></Button></>:<Button variant="ghost" asChild className="hidden sm:inline-flex"><Link to="/auth">Sign in</Link></Button>}<Button asChild className="hidden sm:inline-flex"><Link to="/submit">Submit a story <ArrowUpRight/></Link></Button><Button variant="ghost" size="icon" className="lg:hidden" aria-label={open?'Close navigation':'Open navigation'} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</Button></div></div>{open&&<nav className="campus-container flex flex-col gap-1 border-t border-border py-4 lg:hidden">{nav.map(n=><Link key={n.to} to={n.to} onClick={()=>setOpen(false)} className="py-2 text-sm font-semibold [&.active]:text-primary">{n.label}</Link>)}<Link to="/submit" className="py-2 text-sm font-semibold">Submit a story</Link>{!user&&<Link to="/auth" className="py-2 text-sm font-semibold">Sign in</Link>}</nav>}</header>
+ <main>{children}</main><footer className="mt-16 border-t border-border bg-muted/40"><div className="campus-container grid gap-8 py-10 md:grid-cols-[2fr_1fr_1fr]"><div><Link to="/" className="font-display text-2xl font-extrabold">campus<span className="text-primary">pulse.</span></Link><p className="mt-2 text-sm text-muted-foreground">The Student Signal.</p><p className="mt-4 max-w-sm text-xs leading-relaxed text-muted-foreground">An independent student-led platform for the OAU community. Not an official university website or communication channel.</p></div><div className="space-y-3 text-xs"><p className="font-bold">The community</p><Link to="/about" className="block">About Campus Pulse</Link><Link to="/contact" className="block">Contact</Link><Link to="/advertise" className="block">Advertise with us</Link><Link to="/relationship" className="block">Our relationship to OAU</Link></div><div className="space-y-3 text-xs"><p className="font-bold">Trust & safety</p><Link to="/guidelines" className="block">Community guidelines</Link><Link to="/privacy" className="block">Privacy policy</Link><Link to="/corrections" className="block">Corrections & complaints</Link></div></div><div className="campus-container flex flex-wrap justify-between gap-3 border-t border-border py-5 text-[11px] text-muted-foreground"><span>© 2026 Campus Pulse. The Student Signal.</span><span>Made for students. Powered by community.</span></div></footer></div>;
 }
-
-export function UpdateCard({ u }: { u: Update }) {
-  return (
-    <article className="border-b border-border py-5">
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider">
-        <span className="text-primary">{u.type}</span>
-        <span className="text-muted-foreground">· {u.faculty} · {u.level} · {formatDate(u.date)}</span>
-        <span className={u.status === "Confirmed" ? "rounded-sm bg-secondary px-2 py-0.5 text-secondary-foreground" : "rounded-sm bg-accent px-2 py-0.5 text-accent-foreground"}>
-          {u.status}
-        </span>
-      </div>
-      <h3 className="font-display text-2xl leading-tight">{u.title}</h3>
-      <p className="mt-1 text-muted-foreground">{u.summary}</p>
-      {u.source && <p className="mt-1 text-xs text-muted-foreground">Source: {u.source}</p>}
-    </article>
-  );
-}
+export function Newsletter(){const [done,setDone]=useState(false);const [busy,setBusy]=useState(false);return <section className="mt-8 border-t border-border pt-6"><span className="text-xs font-bold text-primary">THE WEEKLY SIGNAL</span><h3 className="mt-2 text-xl">Less noise. More campus.</h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">Campus stories and opportunities, straight to your inbox.</p>{done?<p className="mt-4 text-sm text-success">You’re on the list. We’ll be in touch when the newsletter launches.</p>:<form className="mt-4 space-y-2" onSubmit={async e=>{e.preventDefault();setBusy(true);const email=String(new FormData(e.currentTarget).get('email'));const {error}=await supabase.from('newsletter_signups').insert({email});setBusy(false);if(error)toast.error('Could not save your signup. Try again.');else setDone(true);}}><input required type="email" name="email" className="field" placeholder="Your email address" aria-label="Newsletter email"/><Button className="w-full" disabled={busy}>Join the list <ArrowUpRight/></Button><p className="text-[10px] text-muted-foreground">By subscribing, you agree to our <Link to="/privacy" className="underline">privacy policy</Link>.</p></form>}</section>;}

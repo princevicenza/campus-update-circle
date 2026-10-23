@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep reusable Campus Pulse UI in components and browser-safe editorial data in lib; route files own page metadata and composition.
+- Persist user participation in Cloud tables protected by RLS; roles live separately from editable profiles and publishing requires an editor/admin role.
+- Keep public pages readable without sign-in and require verified sessions for participation; private Lecture Room content is restricted by membership policies.
