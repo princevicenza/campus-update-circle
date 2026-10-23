@@ -14,13 +14,353 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      comments: {
+        Row: {
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          post_id: string
+          status: string
+        }
+        Insert: {
+          author_id?: string
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+          post_id: string
+          status?: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          post_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          pinned: boolean
+          resource_url: string
+          room_id: string
+        }
+        Insert: {
+          author_id?: string
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+          kind?: string
+          pinned?: boolean
+          resource_url?: string
+          room_id: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          pinned?: boolean
+          resource_url?: string
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      newsletter_signups: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      poll_votes: {
+        Row: {
+          choice: string
+          poll_id: string
+          user_id: string
+        }
+        Insert: {
+          choice: string
+          poll_id: string
+          user_id?: string
+        }
+        Update: {
+          choice?: string
+          poll_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      posts: {
+        Row: {
+          author_id: string
+          author_name: string
+          body: string
+          category: string
+          correction: string
+          created_at: string
+          department: string
+          event_date: string | null
+          faculty: string
+          id: string
+          level: string
+          location: string
+          source: string
+          sponsored: boolean
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string
+          author_name?: string
+          body: string
+          category?: string
+          correction?: string
+          created_at?: string
+          department?: string
+          event_date?: string | null
+          faculty?: string
+          id?: string
+          level?: string
+          location?: string
+          source: string
+          sponsored?: boolean
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          body?: string
+          category?: string
+          correction?: string
+          created_at?: string
+          department?: string
+          event_date?: string | null
+          faculty?: string
+          id?: string
+          level?: string
+          location?: string
+          source?: string
+          sponsored?: boolean
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string
+          department: string
+          display_name: string
+          faculty: string
+          id: string
+          level: string
+        }
+        Insert: {
+          avatar_url?: string
+          department?: string
+          display_name?: string
+          faculty?: string
+          id: string
+          level?: string
+        }
+        Update: {
+          avatar_url?: string
+          department?: string
+          display_name?: string
+          faculty?: string
+          id?: string
+          level?: string
+        }
+        Relationships: []
+      }
+      requests: {
+        Row: {
+          body: string
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          room_id: string | null
+          status: string
+          subject: string
+          user_id: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          email?: string
+          id?: string
+          kind: string
+          room_id?: string | null
+          status?: string
+          subject: string
+          user_id?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: string
+          room_id?: string | null
+          status?: string
+          subject?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "requests_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      room_members: {
+        Row: {
+          created_at: string
+          room_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          room_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_members_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rooms: {
+        Row: {
+          created_at: string
+          department: string
+          faculty: string
+          id: string
+          kind: string
+          level: string
+          name: string
+          owner_id: string
+          rules: string
+        }
+        Insert: {
+          created_at?: string
+          department?: string
+          faculty?: string
+          id?: string
+          kind?: string
+          level?: string
+          name: string
+          owner_id?: string
+          rules?: string
+        }
+        Update: {
+          created_at?: string
+          department?: string
+          faculty?: string
+          id?: string
+          kind?: string
+          level?: string
+          name?: string
+          owner_id?: string
+          rules?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          area: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          area?: string
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          area?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_editor: { Args: never; Returns: boolean }
+      poll_results: {
+        Args: { poll: string }
+        Returns: {
+          choice: string
+          votes: number
+        }[]
+      }
+      room_access: { Args: { room: string }; Returns: boolean }
+      room_moderator: { Args: { room: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
