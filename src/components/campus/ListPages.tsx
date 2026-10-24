@@ -1,11 +1,206 @@
 import { Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { CalendarDays,Briefcase,ArrowUpRight,Search,GraduationCap,MapPin } from 'lucide-react';
+import { CalendarDays, Briefcase, ArrowUpRight, Search, GraduationCap, MapPin, ChevronDown } from 'lucide-react';
 import { Shell } from '@/components/Shell';
 import { Button } from '@/components/ui/button';
 import { PageIntro } from './Forms';
 import { campusQuery } from '@/lib/campus/queries';
-import { directory,dateLabel } from '@/lib/campus/data';
-export function Listings({type}:{type:'Events'|'Opportunities'}){const {data}=useSuspenseQuery(campusQuery);const [q,setQ]=useState('');const [past,setPast]=useState(false);const list=data.posts.filter(p=>p.category===type&&(p.title+' '+p.body).toLowerCase().includes(q.toLowerCase())&&(type!=='Events'||past||!p.event_date||new Date(p.event_date)>=new Date()));const Icon=type==='Events'?CalendarDays:Briefcase;return <Shell><div className="campus-container"><PageIntro eyebrow="THE STUDENT SIGNAL" title={type==='Events'?'On the campus calendar.':'Your next opportunity.'} description={type==='Events'?'Meetups, performances, student initiatives, and the dates that matter.':'Internships, scholarships, jobs, and a little momentum for what comes next.'}/><div className="mb-6 flex flex-wrap items-center gap-3"><div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-3 size-4 text-muted-foreground"/><input className="field pl-10" aria-label={`Search ${type.toLowerCase()}`} placeholder={`Search ${type.toLowerCase()}…`} value={q} onChange={e=>setQ(e.target.value)}/></div>{type==='Events'&&<label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={past} onChange={e=>setPast(e.target.checked)}/> Include ended events</label>}<Button asChild><Link to="/submit">Submit {type==='Events'?'an event':'an opportunity'} <ArrowUpRight/></Link></Button></div>{list.length?<div className="grid gap-5 md:grid-cols-3">{list.map(p=><Link key={p.id} to="/stories/$id" params={{id:p.id}} className="rounded-lg border border-border p-6"><Icon className="size-6 text-primary"/><p className="mt-4 text-[10px] font-bold text-primary">{p.sponsored?'SPONSORED · ':''}{p.faculty||'CAMPUS-WIDE'}</p><h2 className="mt-2 text-xl">{p.title}</h2><p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{p.body}</p>{p.event_date&&<p className="mt-4 flex items-center gap-2 text-xs"><CalendarDays className="size-4"/>{dateLabel(p.event_date)}{new Date(p.event_date)<new Date()?' · Ended':''}</p>}{p.location&&<p className="mt-2 flex items-center gap-2 text-xs"><MapPin className="size-4"/>{p.location}</p>}<p className="mt-4 text-[10px] text-muted-foreground">Source: {p.source} · {dateLabel(p.created_at)}</p></Link>)}</div>:<div className="py-20 text-center"><Icon className="mx-auto size-10 text-primary"/><h2 className="mt-4 text-xl">The next signal is on its way.</h2><p className="mt-3 text-sm text-muted-foreground">No published {type.toLowerCase()} match yet. Share one with the editors.</p></div>}</div></Shell>;}
-export function Directory(){const [q,setQ]=useState('');const [tab,setTab]=useState('Faculties');return <Shell><div className="campus-container"><PageIntro eyebrow="FIND YOUR CORNER" title="Explore campus." description="Faculties, departments, student groups, and the places that bring the OAU community together."/><div className="mb-6 flex flex-wrap gap-2">{['Faculties','Clubs & societies','Campus services','Business directory'].map(t=><Button key={t} variant={t===tab?'default':'outline'} onClick={()=>setTab(t)}>{t}</Button>)}</div>{tab==='Faculties'?<><input className="field mb-6" value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a faculty or department…" aria-label="Search faculties and departments"/><div className="grid gap-6 md:grid-cols-3">{Object.entries(directory).filter(([f,ds])=>(f+' '+ds.join(' ')).toLowerCase().includes(q.toLowerCase())).map(([f,ds])=><article key={f} className="rounded-lg border border-border p-5"><GraduationCap className="size-6 text-primary"/><h2 className="mt-3 text-lg">{f}</h2><p className="mb-4 mt-1 text-[10px] text-muted-foreground">{ds.length} departments / programmes</p><ul className="space-y-2 text-xs leading-relaxed text-muted-foreground">{ds.map(d=><li key={d}>{d}</li>)}</ul></article>)}</div></>:<div className="border-y border-border py-16 text-center"><h2 className="text-xl">{tab}</h2><p className="my-4 text-sm text-muted-foreground">Verified listings will appear here after editorial review.</p><Button asChild variant="outline"><Link to={tab==='Business directory'?'/advertise':'/contact'}>Request a listing <ArrowUpRight/></Link></Button></div>}</div></Shell>;}
+import { directory, dateLabel } from '@/lib/campus/data';
+
+export function Listings({ type }: { type: 'Events' | 'Opportunities' }) {
+  const { data } = useSuspenseQuery(campusQuery);
+  const [q, setQ] = useState('');
+  const [past, setPast] = useState(false);
+  const list = data.posts.filter(
+    (p) =>
+      p.category === type &&
+      (p.title + ' ' + p.body).toLowerCase().includes(q.toLowerCase()) &&
+      (type !== 'Events' || past || !p.event_date || new Date(p.event_date) >= new Date())
+  );
+  const Icon = type === 'Events' ? CalendarDays : Briefcase;
+  return (
+    <Shell>
+      <div className="campus-container">
+        <PageIntro
+          eyebrow="THE STUDENT SIGNAL"
+          title={type === 'Events' ? 'On the campus calendar.' : 'Your next opportunity.'}
+          description={
+            type === 'Events'
+              ? 'Meetups, performances, student initiatives, and the dates that matter.'
+              : 'Internships, scholarships, jobs, and a little momentum for what comes next.'
+          }
+        />
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <div className="relative min-w-0 flex-1">
+            <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
+            <input
+              className="field pl-10"
+              aria-label={`Search ${type.toLowerCase()}`}
+              placeholder={`Search ${type.toLowerCase()}…`}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+          {type === 'Events' && (
+            <label className="flex items-center gap-2 text-xs">
+              <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} /> Include ended events
+            </label>
+          )}
+          <Button asChild>
+            <Link to="/submit">
+              Submit {type === 'Events' ? 'an event' : 'an opportunity'} <ArrowUpRight />
+            </Link>
+          </Button>
+        </div>
+        {list.length ? (
+          <div className="grid gap-5 md:grid-cols-3">
+            {list.map((p) => (
+              <Link key={p.id} to="/stories/$id" params={{ id: p.id }} className="rounded-lg border border-border p-6">
+                <Icon className="size-6 text-primary" />
+                <p className="mt-4 text-[10px] font-bold text-primary">
+                  {p.sponsored ? 'SPONSORED · ' : ''}
+                  {p.faculty || 'CAMPUS-WIDE'}
+                </p>
+                <h2 className="mt-2 text-xl">{p.title}</h2>
+                <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{p.body}</p>
+                {p.event_date && (
+                  <p className="mt-4 flex items-center gap-2 text-xs">
+                    <CalendarDays className="size-4" />
+                    {dateLabel(p.event_date)}
+                    {new Date(p.event_date) < new Date() ? ' · Ended' : ''}
+                  </p>
+                )}
+                {p.location && (
+                  <p className="mt-2 flex items-center gap-2 text-xs">
+                    <MapPin className="size-4" />
+                    {p.location}
+                  </p>
+                )}
+                <p className="mt-4 text-[10px] text-muted-foreground">
+                  Source: {p.source} · {dateLabel(p.created_at)}
+                </p>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="py-20 text-center">
+            <Icon className="mx-auto size-10 text-primary" />
+            <h2 className="mt-4 text-xl">The next signal is on its way.</h2>
+            <p className="mt-3 text-sm text-muted-foreground">No published {type.toLowerCase()} match yet. Share one with the editors.</p>
+          </div>
+        )}
+      </div>
+    </Shell>
+  );
+}
+
+export function Directory() {
+  const [q, setQ] = useState('');
+  const [tab, setTab] = useState('Faculties');
+  const [open, setOpen] = useState<string[]>([]);
+  const query = q.trim().toLowerCase();
+  const entries = Object.entries(directory)
+    .map(([faculty, departments]) => {
+      const facultyMatch = faculty.toLowerCase().includes(query);
+      const matching = departments.filter((d) => d.toLowerCase().includes(query));
+      return {
+        faculty,
+        departments: query ? (facultyMatch ? departments : matching) : departments,
+        show: !query || facultyMatch || matching.length > 0,
+      };
+    })
+    .filter((e) => e.show);
+  const toggle = (faculty: string) =>
+    setOpen((prev) => (prev.includes(faculty) ? prev.filter((f) => f !== faculty) : [...prev, faculty]));
+  return (
+    <Shell>
+      <div className="campus-container">
+        <PageIntro
+          eyebrow="FIND YOUR CORNER"
+          title="Explore campus."
+          description="Faculties, departments, student groups, and the places that bring the OAU community together."
+        />
+        <div className="mb-6 flex flex-wrap gap-2">
+          {['Faculties', 'Clubs & societies', 'Campus services', 'Business directory'].map((t) => (
+            <Button key={t} variant={t === tab ? 'default' : 'outline'} onClick={() => setTab(t)}>
+              {t}
+            </Button>
+          ))}
+        </div>
+        {tab === 'Faculties' ? (
+          <>
+            <div className="sticky top-16 z-10 -mx-1 mb-6 bg-background px-1 py-2">
+              <div className="relative">
+                <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
+                <input
+                  className="field pl-10"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Find a faculty or department…"
+                  aria-label="Search faculties and departments"
+                />
+              </div>
+              {query && (
+                <p className="mt-2 text-xs text-muted-foreground" role="status">
+                  {entries.length} {entries.length === 1 ? 'faculty' : 'faculties'} match “{q.trim()}”
+                </p>
+              )}
+            </div>
+            {entries.length ? (
+              <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {entries.map(({ faculty, departments }) => {
+                  const expanded = query ? true : open.includes(faculty);
+                  return (
+                    <article key={faculty} className="rounded-lg border border-border">
+                      <button
+                        type="button"
+                        onClick={() => toggle(faculty)}
+                        aria-expanded={expanded}
+                        className="flex w-full items-center gap-3 p-5 text-left"
+                      >
+                        <GraduationCap className="size-6 shrink-0 text-primary" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-lg font-semibold leading-snug">{faculty}</span>
+                          <span className="mt-1 block text-[10px] text-muted-foreground">
+                            {departments.length} departments / programmes
+                          </span>
+                        </span>
+                        <ChevronDown
+                          className={`size-5 shrink-0 text-muted-foreground transition-transform ${expanded ? 'rotate-180' : ''}`}
+                        />
+                      </button>
+                      {expanded && (
+                        <ul className="space-y-2 border-t border-border px-5 py-4 text-xs leading-relaxed text-muted-foreground">
+                          {departments.map((d) => (
+                            <li key={d}>{d}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="border-y border-border py-16 text-center">
+                <Search className="mx-auto size-8 text-primary" />
+                <h2 className="mt-4 text-xl">No match for “{q.trim()}”.</h2>
+                <p className="mt-3 text-sm text-muted-foreground">Try a shorter name, like “Science” or “Law”.</p>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="border-y border-border py-16 text-center">
+            <h2 className="text-xl">{tab}</h2>
+            <p className="my-4 text-sm text-muted-foreground">Verified listings will appear here after editorial review.</p>
+            <Button asChild variant="outline">
+              <Link to={tab === 'Business directory' ? '/advertise' : '/contact'}>
+                Request a listing <ArrowUpRight />
+              </Link>
+            </Button>
+          </div>
+        )}
+      </div>
+    </Shell>
+  );
+}
