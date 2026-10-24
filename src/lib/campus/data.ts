@@ -6,7 +6,7 @@ export const levels = ['100L','200L','300L','400L','500L','600L'];
 export const directory: Record<string,string[]> = {
 'Agriculture':['Agricultural Economics','Agricultural Extension and Rural Development','Animal Sciences','Crop Production and Protection','Family, Nutrition and Consumer Sciences','Plant Science'],
 'Arts':['Dramatic Arts','English','Foreign Languages','History','Linguistics and African Languages','Music','Philosophy','Religious Studies'],
-'Social Sciences':['Economics','Demography and Social Statistics','Geography','Political Science','Psychology','Sociology and Anthropology'],
+'Social Sciences':['Economics','Demography and Social Statistics','Geography','Political Science','Psychology','Sociology and Anthropology','Information Science','Mass Communication','Broadcast Journalism','Film Production'],
 'Law':['Business Law','International Law','Jurisprudence and Private Law','Public Law'],
 'Science':['Biochemistry','Botany','Chemistry','Geology','Mathematics','Microbiology','Physics','Zoology'],
 'Education':['Adult Education and Lifelong Learning','Arts and Social Science Education','Educational Foundations and Counselling','Educational Management','Educational Technology and Library Studies','Kinesiology, Health Education and Recreation','Science and Technology Education'],
@@ -14,7 +14,7 @@ export const directory: Record<string,string[]> = {
 'Technology':['Agricultural and Environmental Engineering','Aerospace Engineering','Chemical Engineering','Civil Engineering','Electronic and Electrical Engineering','Food Science and Technology','Materials Science and Engineering','Mechanical Engineering'],
 'Administration':['Accounting','Business Administration','International Relations','Local Government and Development Studies','Public Administration'],
 'Environmental Design and Management':['Architecture','Building','Estate Management','Fine and Applied Arts','Quantity Surveying','Surveying and Geoinformatics','Urban and Regional Planning'],
-'Computing':['Computer Engineering','Computer Science and Cybersecurity','Software Engineering','Intelligent Systems','Information Systems'],
+'Computing':['Computer Science and Engineering','Cyber Security','Software Engineering','Intelligent Systems','Information Systems'],
 'College of Health Sciences':['Medicine and Surgery','Dentistry','Nursing Science','Medical Rehabilitation','Human Nutrition and Dietetics']
 };
 export const faculties = Object.keys(directory);
