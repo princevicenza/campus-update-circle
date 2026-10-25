@@ -23,7 +23,8 @@ export async function draftToSubmission(draft: string): Promise<DraftResult> {
   });
   try {
     const result = streamText({
-      model: provider.responses('openai/gpt-6-astra'),
+      // Packages pin slightly different provider type versions; runtime contract is identical.
+      model: provider.responses('openai/gpt-6-astra') as unknown as Parameters<typeof streamText>[0]['model'],
       instructions: INSTRUCTIONS,
       messages: [{ role: 'user', content: draft }],
       output: Output.object({ schema: ResultSchema }),
