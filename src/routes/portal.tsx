@@ -1,0 +1,90 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { Bell, Bookmark, CalendarClock, FileText, MessagesSquare, Settings, Sparkles, Trash2, UserRound, Inbox } from 'lucide-react';
+import { toast } from 'sonner';
+import { Shell } from '@/components/Shell';
+import { Button } from '@/components/ui/button';
+import { SignInPrompt } from '@/components/campus/Forms';
+import { useStudent } from '@/components/campus/AuthProvider';
+import { supabase } from '@/integrations/supabase/client';
+import { campusQuery, pageHead } from '@/lib/campus/queries';
+import { dateLabel } from '@/lib/campus/data';
+import { forYou } from '@/lib/campus/portal';
+
+export const Route = createFileRoute('/portal')({
+  head: () => pageHead('Student portal', 'Your Campus Pulse dashboard: profile, submissions, saved stories, reminders and notifications.'),
+  loader: ({ context }) => context.queryClient.ensureQueryData(campusQuery),
+  component: Portal,
+  errorComponent: () => <Shell><p className="campus-container py-12 text-sm">The portal could not load. Please refresh.</p></Shell>,
+});
+
+function Section({ icon: Icon, title, action, children }: { icon: typeof Bell; title: string; action?: React.ReactNode; children: React.ReactNode }) {
+  return <section className="rounded-lg border border-border p-5"><div className="mb-4 flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-lg"><Icon className="size-4 text-primary" />{title}</h2>{action}</div>{children}</section>;
+}
+const Empty = ({ children }: { children: React.ReactNode }) => <p className="text-sm text-muted-foreground">{children}</p>;
+
+function Portal() {
+  const { user, ready } = useStudent();
+  const { data: campus } = useSuspenseQuery(campusQuery);
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({
+    queryKey: ['portal', user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const [profile, posts, saved, notes, members, requests, roles] = await Promise.all([
+        supabase.from('profiles').select('*').maybeSingle(),
+        supabase.from('posts').select('id,title,status,created_at,category').eq('author_id', user!.id).order('created_at', { ascending: false }),
+        supabase.from('saved_items').select('*').order('created_at', { ascending: false }),
+        supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(30),
+        supabase.from('room_members').select('room_id'),
+        supabase.from('requests').select('id,kind,subject,status,created_at').eq('user_id', user!.id).order('created_at', { ascending: false }).limit(20),
+        supabase.from('user_roles').select('role,area'),
+      ]);
+      return { profile: profile.data, posts: posts.data ?? [], saved: saved.data ?? [], notes: notes.data ?? [], roomIds: (members.data ?? []).map(m => m.room_id), requests: requests.data ?? [], roles: roles.data ?? [] };
+    },
+  });
+  const refresh = () => qc.invalidateQueries({ queryKey: ['portal'] });
+
+  if (!ready || (user && isLoading)) return <Shell><p className="campus-container py-12 text-sm">Loading your portal…</p></Shell>;
+  if (!user) return <Shell><div className="campus-container max-w-3xl py-12"><h1 className="mb-6 text-3xl">Student portal</h1><SignInPrompt text="open your student portal" /></div></Shell>;
+  if (!data) return <Shell><p className="campus-container py-12 text-sm text-destructive">Your portal could not be loaded. Please refresh.</p></Shell>;
+
+  const p = data.profile;
+  const unread = data.notes.filter(n => !n.read).length;
+  const rooms = campus.rooms.filter(r => data.roomIds.includes(r.id));
+  const feed = forYou(campus.posts, p ?? { faculty: '', department: '', level: '' }).slice(0, 6);
+  const reminders = data.saved.filter(s => s.remind_at && new Date(s.remind_at) > new Date()).sort((a, b) => a.remind_at!.localeCompare(b.remind_at!));
+  const incomplete = !p?.faculty || !p?.level;
+
+  return <Shell><div className="campus-container py-8">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+      <div><p className="text-xs font-bold uppercase text-primary">STUDENT PORTAL</p><h1 className="mt-2 text-3xl sm:text-4xl">Hi, {p?.display_name || 'Student'}.</h1><p className="mt-2 text-sm text-muted-foreground">{[p?.faculty, p?.department, p?.level].filter(Boolean).join(' · ') || 'Add your faculty and level to personalise your portal.'}</p>{data.roles.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{data.roles.map(r => <span key={r.role + r.area} className="rounded-sm bg-secondary px-2 py-1 text-xs capitalize">Verified {r.role.replace('_', ' ')}{r.area ? ` · ${r.area}` : ''}</span>)}</div>}</div>
+      <div className="flex gap-2"><Button asChild variant="outline"><Link to="/account"><Settings /> Edit profile</Link></Button><Button asChild><Link to="/submit">Submit a story</Link></Button></div>
+    </div>
+    {incomplete && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm"><span className="flex items-center gap-2"><UserRound className="size-4 text-primary" />Finish your profile so we can show updates for your faculty and level.</span><Button asChild size="sm"><Link to="/account">Complete profile</Link></Button></div>}
+    <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Unread alerts', unread], ['Submissions', data.posts.length], ['Saved', data.saved.length], ['Class rooms', rooms.length]].map(([l, v]) => <div key={l} className="rounded-lg border border-border p-4"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></div>)}</div>
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Section icon={Bell} title="Notifications" action={unread > 0 && <Button variant="ghost" size="sm" onClick={async () => { await supabase.from('notifications').update({ read: true }).eq('read', false); void refresh(); }}>Mark all read</Button>}>
+        {data.notes.length ? <ul className="divide-y divide-border">{data.notes.slice(0, 8).map(n => <li key={n.id} className="flex items-start gap-3 py-3"><span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read ? 'bg-border' : 'bg-primary'}`} /><div className="min-w-0 flex-1"><a href={n.link || '/portal'} onClick={() => { if (!n.read) void supabase.from('notifications').update({ read: true }).eq('id', n.id).then(refresh); }} className="text-sm font-semibold hover:text-primary">{n.title}</a><p className="truncate text-xs text-muted-foreground">{n.body} · {dateLabel(n.created_at)}</p></div></li>)}</ul> : <Empty>No alerts yet. You'll hear here when a submission is reviewed or someone replies to your story.</Empty>}
+      </Section>
+      <Section icon={Sparkles} title="For your faculty & level" action={<Button asChild variant="link" size="sm"><Link to="/">All updates</Link></Button>}>
+        {feed.length ? <ul className="divide-y divide-border">{feed.map(post => <li key={post.id} className="py-3"><Link to="/stories/$id" params={{ id: post.id }} className="text-sm font-semibold hover:text-primary">{post.title}</Link><p className="text-xs text-muted-foreground">{post.category} · {post.faculty || 'Campus-wide'}{post.level ? ` · ${post.level}` : ''} · {dateLabel(post.created_at)}</p></li>)}</ul> : <Empty>No updates for your faculty or level yet. Check back soon.</Empty>}
+      </Section>
+      <Section icon={CalendarClock} title="Upcoming reminders">
+        {reminders.length ? <ul className="divide-y divide-border">{reminders.map(s => <li key={s.id} className="py-3"><Link to="/stories/$id" params={{ id: s.item_id }} className="text-sm font-semibold hover:text-primary">{s.title}</Link><p className="text-xs text-muted-foreground">{new Date(s.remind_at!).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p></li>)}</ul> : <Empty>Save an upcoming event and it will appear here with its date.</Empty>}
+      </Section>
+      <Section icon={Bookmark} title="Saved stories">
+        {data.saved.length ? <ul className="divide-y divide-border">{data.saved.map(s => <li key={s.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><Link to="/stories/$id" params={{ id: s.item_id }} className="text-sm font-semibold hover:text-primary">{s.title}</Link><p className="text-xs text-muted-foreground">{s.category} · saved {dateLabel(s.created_at)}</p></div><Button variant="ghost" size="icon" aria-label="Remove from saved" onClick={async () => { const { error } = await supabase.from('saved_items').delete().eq('id', s.id); if (error) toast.error(error.message); else { void refresh(); void qc.invalidateQueries({ queryKey: ['saved'] }); } }}><Trash2 /></Button></li>)}</ul> : <Empty>Tap Save on any story to keep it here.</Empty>}
+      </Section>
+      <Section icon={FileText} title="Your submissions">
+        {data.posts.length ? <ul className="divide-y divide-border">{data.posts.map(post => <li key={post.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{post.title}</p><p className="text-xs text-muted-foreground">{post.category} · {dateLabel(post.created_at)}</p></div><span className={`rounded-sm px-2 py-1 text-xs capitalize ${post.status === 'published' ? 'bg-success/15 text-success' : post.status === 'rejected' ? 'bg-destructive/10 text-destructive' : 'bg-secondary'}`}>{post.status === 'pending' ? 'In review' : post.status}</span></li>)}</ul> : <Empty>No submissions yet. <Link to="/submit" className="text-primary underline">Share your first story</Link>.</Empty>}
+      </Section>
+      <Section icon={MessagesSquare} title="Your class rooms" action={<Button asChild variant="link" size="sm"><Link to="/lecture-room">Lecture Room</Link></Button>}>
+        {rooms.length ? <ul className="divide-y divide-border">{rooms.map(r => <li key={r.id} className="py-3"><Link to="/lecture-room" className="text-sm font-semibold hover:text-primary">{r.name}</Link><p className="text-xs text-muted-foreground">{[r.kind, r.faculty, r.level].filter(Boolean).join(' · ')}</p></li>)}</ul> : <Empty>You haven't joined any class rooms yet.</Empty>}
+      </Section>
+      <Section icon={Inbox} title="Your messages & questions">
+        {data.requests.length ? <ul className="divide-y divide-border">{data.requests.map(r => <li key={r.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{r.subject}</p><p className="text-xs text-muted-foreground">{r.kind} · {dateLabel(r.created_at)}</p></div><span className="rounded-sm bg-secondary px-2 py-1 text-xs capitalize">{r.status}</span></li>)}</ul> : <Empty>Messages, reports and questions you send will show here with their status.</Empty>}
+      </Section>
+    </div>
+  </div></Shell>;
+}

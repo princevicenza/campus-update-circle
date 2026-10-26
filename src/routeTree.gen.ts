@@ -22,6 +22,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as LectureRoomRouteImport } from './routes/lecture-room'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
+import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RelationshipRouteImport } from './routes/relationship'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -93,6 +94,11 @@ const OpportunitiesRoute = OpportunitiesRouteImport.update({
   path: '/opportunities',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/guidelines': typeof GuidelinesRoute
   '/lecture-room': typeof LectureRoomRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/guidelines': typeof GuidelinesRoute
   '/lecture-room': typeof LectureRoomRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/guidelines': typeof GuidelinesRoute
   '/lecture-room': typeof LectureRoomRoute
   '/opportunities': typeof OpportunitiesRoute
+  '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/guidelines'
     | '/lecture-room'
     | '/opportunities'
+    | '/portal'
     | '/privacy'
     | '/relationship'
     | '/reset-password'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/guidelines'
     | '/lecture-room'
     | '/opportunities'
+    | '/portal'
     | '/privacy'
     | '/relationship'
     | '/reset-password'
@@ -236,6 +247,7 @@ export interface FileRouteTypes {
     | '/guidelines'
     | '/lecture-room'
     | '/opportunities'
+    | '/portal'
     | '/privacy'
     | '/relationship'
     | '/reset-password'
@@ -257,6 +269,7 @@ export interface RootRouteChildren {
   GuidelinesRoute: typeof GuidelinesRoute
   LectureRoomRoute: typeof LectureRoomRoute
   OpportunitiesRoute: typeof OpportunitiesRoute
+  PortalRoute: typeof PortalRoute
   PrivacyRoute: typeof PrivacyRoute
   RelationshipRoute: typeof RelationshipRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpportunitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -409,6 +429,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidelinesRoute: GuidelinesRoute,
   LectureRoomRoute: LectureRoomRoute,
   OpportunitiesRoute: OpportunitiesRoute,
+  PortalRoute: PortalRoute,
   PrivacyRoute: PrivacyRoute,
   RelationshipRoute: RelationshipRoute,
   ResetPasswordRoute: ResetPasswordRoute,

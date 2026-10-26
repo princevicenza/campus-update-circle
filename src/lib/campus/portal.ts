@@ -1,0 +1,17 @@
+type Profileish = { faculty: string; department: string; level: string };
+type Postish = { faculty: string; department: string; level: string };
+
+/** Posts relevant to a student: their faculty/department/level first, then campus-wide. Other faculties and other levels are excluded. */
+export function forYou<T extends Postish>(posts: T[], profile: Profileish): T[] {
+  const score = (p: T) => {
+    if (p.faculty && p.faculty !== 'Campus-wide' && p.faculty !== profile.faculty) return -1;
+    if (p.level && profile.level && p.level !== profile.level) return -1;
+    let s = 0;
+    if (p.faculty && p.faculty === profile.faculty) s += 2;
+    if (p.department && p.department === profile.department) s += 2;
+    else if (p.department && profile.department && p.department !== profile.department) return -1;
+    if (p.level && p.level === profile.level) s += 1;
+    return s;
+  };
+  return posts.map(p => [p, score(p)] as const).filter(([, s]) => s >= 0).sort((a, b) => b[1] - a[1]).map(([p]) => p);
+}
