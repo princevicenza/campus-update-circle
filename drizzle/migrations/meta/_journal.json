@@ -8,6 +8,13 @@
       "when": 1792797179913,
       "tag": "0000_campus_pulse_community",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792995580342,
+      "tag": "0001_migration",
+      "breakpoints": true
     }
   ]
 }

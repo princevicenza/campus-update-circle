@@ -114,6 +114,36 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          link: string
+          read: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string
+          read?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string
+          read?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       poll_votes: {
         Row: {
           choice: string
@@ -322,6 +352,36 @@ export type Database = {
           name?: string
           owner_id?: string
           rules?: string
+        }
+        Relationships: []
+      }
+      saved_items: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          item_id: string
+          remind_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          id?: string
+          item_id: string
+          remind_at?: string | null
+          title: string
+          user_id?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          item_id?: string
+          remind_at?: string | null
+          title?: string
+          user_id?: string
         }
         Relationships: []
       }
