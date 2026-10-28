@@ -1,0 +1,27 @@
+import { describe, it, expect } from 'vitest';
+import { adPrice, isAdLive, adsAllowed } from '@/lib/campus/data';
+
+describe('self-serve advertising rules', () => {
+  it('charges ₦15,000 per week for a top placement', () => {
+    expect(adPrice('top', 1)).toBe(15000);
+    expect(adPrice('top', 2)).toBe(30000);
+  });
+
+  it('charges ₦8,000 per week for a bottom placement', () => {
+    expect(adPrice('bottom', 1)).toBe(8000);
+    expect(adPrice('bottom', 4)).toBe(32000);
+  });
+
+  it('only shows ads that are active and within their paid window', () => {
+    const now = Date.now();
+    expect(isAdLive({ status: 'active', starts_at: new Date(now - 1000).toISOString(), ends_at: new Date(now + 1000).toISOString() })).toBe(true);
+    expect(isAdLive({ status: 'pending', starts_at: null, ends_at: null })).toBe(false);
+    expect(isAdLive({ status: 'active', starts_at: new Date(now - 2000).toISOString(), ends_at: new Date(now - 1000).toISOString() })).toBe(false);
+  });
+
+  it('never shows ads in Lecture Room or anonymous questions', () => {
+    expect(adsAllowed('Lecture Room')).toBe(false);
+    expect(adsAllowed('Anonymous questions')).toBe(false);
+    expect(adsAllowed('Campus feed')).toBe(true);
+  });
+});
