@@ -28,3 +28,12 @@ export const pollChoices=['Study spaces','Campus events','Career opportunities',
 export function canPublish(roles: string[]) { return roles.some(role => role === 'admin' || role === 'editor'); }
 export function adsAllowed(surface:string) { return !['Lecture Room','Anonymous questions'].includes(surface); }
 export function requiresAccount(action:string) { return ['Comment','Vote','Submit','Join room','Anonymous question'].includes(action); }
+export const adPlacements = {
+  top: { label: 'Top of the campus feed', weekly: 15000 },
+  bottom: { label: 'Bottom of the campus feed', weekly: 8000 },
+} as const;
+export type AdPlacement = keyof typeof adPlacements;
+export const adPrice = (placement: AdPlacement, weeks: number) => adPlacements[placement].weekly * weeks;
+export const isAdLive = (ad: { status: string; starts_at: string | null; ends_at: string | null }) =>
+  ad.status === 'active' && !!ad.starts_at && !!ad.ends_at && new Date(ad.starts_at) <= new Date() && new Date(ad.ends_at) > new Date();
+export const naira = (amount: number) => `₦${amount.toLocaleString('en-NG')}`;
