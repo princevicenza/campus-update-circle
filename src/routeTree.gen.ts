@@ -27,7 +27,9 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RelationshipRouteImport } from './routes/relationship'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SubmitRouteImport } from './routes/submit'
+import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callback'
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
+import { Route as ApiPublicAdCreativeSplatRouteImport } from './routes/api/public/ad-creative/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -119,17 +121,28 @@ const SubmitRoute = SubmitRouteImport.update({
   path: '/submit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdvertiseCallbackRoute = AdvertiseCallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => AdvertiseRoute,
+} as any)
 const StoriesIdRoute = StoriesIdRouteImport.update({
   id: '/stories/$id',
   path: '/stories/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAdCreativeSplatRoute =
+  ApiPublicAdCreativeSplatRouteImport.update({
+    id: '/api/public/ad-creative/$',
+    path: '/api/public/ad-creative/$',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/advertise': typeof AdvertiseRoute
+  '/advertise': typeof AdvertiseRouteWithChildren
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
@@ -144,13 +157,15 @@ export interface FileRoutesByFullPath {
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
   '/submit': typeof SubmitRoute
+  '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
+  '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/advertise': typeof AdvertiseRoute
+  '/advertise': typeof AdvertiseRouteWithChildren
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
@@ -165,14 +180,16 @@ export interface FileRoutesByTo {
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
   '/submit': typeof SubmitRoute
+  '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
+  '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/advertise': typeof AdvertiseRoute
+  '/advertise': typeof AdvertiseRouteWithChildren
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
@@ -187,7 +204,9 @@ export interface FileRoutesById {
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
   '/submit': typeof SubmitRoute
+  '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
+  '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -210,7 +229,9 @@ export interface FileRouteTypes {
     | '/relationship'
     | '/reset-password'
     | '/submit'
+    | '/advertise/callback'
     | '/stories/$id'
+    | '/api/public/ad-creative/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -231,7 +252,9 @@ export interface FileRouteTypes {
     | '/relationship'
     | '/reset-password'
     | '/submit'
+    | '/advertise/callback'
     | '/stories/$id'
+    | '/api/public/ad-creative/$'
   id:
     | '__root__'
     | '/'
@@ -252,14 +275,16 @@ export interface FileRouteTypes {
     | '/relationship'
     | '/reset-password'
     | '/submit'
+    | '/advertise/callback'
     | '/stories/$id'
+    | '/api/public/ad-creative/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
-  AdvertiseRoute: typeof AdvertiseRoute
+  AdvertiseRoute: typeof AdvertiseRouteWithChildren
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   CorrectionsRoute: typeof CorrectionsRoute
@@ -275,6 +300,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SubmitRoute: typeof SubmitRoute
   StoriesIdRoute: typeof StoriesIdRoute
+  ApiPublicAdCreativeSplatRoute: typeof ApiPublicAdCreativeSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -405,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubmitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/advertise/callback': {
+      id: '/advertise/callback'
+      path: '/callback'
+      fullPath: '/advertise/callback'
+      preLoaderRoute: typeof AdvertiseCallbackRouteImport
+      parentRoute: typeof AdvertiseRoute
+    }
     '/stories/$id': {
       id: '/stories/$id'
       path: '/stories/$id'
@@ -412,14 +445,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoriesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ad-creative/$': {
+      id: '/api/public/ad-creative/$'
+      path: '/api/public/ad-creative/$'
+      fullPath: '/api/public/ad-creative/$'
+      preLoaderRoute: typeof ApiPublicAdCreativeSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface AdvertiseRouteChildren {
+  AdvertiseCallbackRoute: typeof AdvertiseCallbackRoute
+}
+
+const AdvertiseRouteChildren: AdvertiseRouteChildren = {
+  AdvertiseCallbackRoute: AdvertiseCallbackRoute,
+}
+
+const AdvertiseRouteWithChildren = AdvertiseRoute._addFileChildren(
+  AdvertiseRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
-  AdvertiseRoute: AdvertiseRoute,
+  AdvertiseRoute: AdvertiseRouteWithChildren,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   CorrectionsRoute: CorrectionsRoute,
@@ -435,6 +487,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SubmitRoute: SubmitRoute,
   StoriesIdRoute: StoriesIdRoute,
+  ApiPublicAdCreativeSplatRoute: ApiPublicAdCreativeSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

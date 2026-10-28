@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      ads: {
+        Row: {
+          amount: number
+          body: string
+          business: string
+          created_at: string
+          currency: string
+          email: string
+          ends_at: string | null
+          headline: string
+          id: string
+          image_url: string
+          link_url: string
+          placement: string
+          reference: string
+          starts_at: string | null
+          status: string
+          weeks: number
+        }
+        Insert: {
+          amount: number
+          body: string
+          business: string
+          created_at?: string
+          currency?: string
+          email: string
+          ends_at?: string | null
+          headline: string
+          id?: string
+          image_url?: string
+          link_url?: string
+          placement: string
+          reference: string
+          starts_at?: string | null
+          status?: string
+          weeks: number
+        }
+        Update: {
+          amount?: number
+          body?: string
+          business?: string
+          created_at?: string
+          currency?: string
+          email?: string
+          ends_at?: string | null
+          headline?: string
+          id?: string
+          image_url?: string
+          link_url?: string
+          placement?: string
+          reference?: string
+          starts_at?: string | null
+          status?: string
+          weeks?: number
+        }
+        Relationships: []
+      }
       comments: {
         Row: {
           author_id: string

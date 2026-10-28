@@ -15,6 +15,13 @@
       "when": 1792995580342,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793171347596,
+      "tag": "0002_self_serve_ads",
+      "breakpoints": true
     }
   ]
 }
