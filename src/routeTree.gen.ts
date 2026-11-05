@@ -30,6 +30,7 @@ import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callback'
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
 import { Route as ApiPublicAdCreativeSplatRouteImport } from './routes/api/public/ad-creative/$'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -137,6 +138,12 @@ const ApiPublicAdCreativeSplatRoute =
     path: '/api/public/ad-creative/$',
     getParentRoute: () => rootRouteImport,
   } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -183,6 +191,7 @@ export interface FileRoutesByTo {
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -207,6 +216,7 @@ export interface FileRoutesById {
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -232,6 +242,7 @@ export interface FileRouteTypes {
     | '/advertise/callback'
     | '/stories/$id'
     | '/api/public/ad-creative/$'
+    | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/advertise/callback'
     | '/stories/$id'
     | '/api/public/ad-creative/$'
+    | '/lovable/email/transactional/preview'
   id:
     | '__root__'
     | '/'
@@ -278,6 +290,7 @@ export interface FileRouteTypes {
     | '/advertise/callback'
     | '/stories/$id'
     | '/api/public/ad-creative/$'
+    | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -301,6 +314,7 @@ export interface RootRouteChildren {
   SubmitRoute: typeof SubmitRoute
   StoriesIdRoute: typeof StoriesIdRoute
   ApiPublicAdCreativeSplatRoute: typeof ApiPublicAdCreativeSplatRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -452,6 +466,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAdCreativeSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -488,6 +509,7 @@ const rootRouteChildren: RootRouteChildren = {
   SubmitRoute: SubmitRoute,
   StoriesIdRoute: StoriesIdRoute,
   ApiPublicAdCreativeSplatRoute: ApiPublicAdCreativeSplatRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
