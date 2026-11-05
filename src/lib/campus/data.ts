@@ -48,3 +48,6 @@ export const isAdLive = (ad: { status: string; starts_at: string | null; ends_at
 /** Short social counts: 999, 1.2K, 3.4M. */
 export const compactCount = (n: number) => n < 1000 ? String(n) : n < 1_000_000 ? `${+(n / 1000).toFixed(1)}K` : `${+(n / 1_000_000).toFixed(1)}M`;
 export const naira = (amount: number) => `₦${amount.toLocaleString('en-NG')}`;
+
+export const blogSections = ['News','Opinion','Tech','Lifestyle'] as const;
+export const blogLabel = (category: string, section?: string) => category === 'Blog' ? (section ? `Blog · ${section}` : 'Blog') : category;
