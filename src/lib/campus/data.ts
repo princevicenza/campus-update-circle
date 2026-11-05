@@ -45,4 +45,6 @@ export type AdPlacement = keyof typeof adPlacements;
 export const adPrice = (placement: AdPlacement, weeks: number) => adPlacements[placement].weekly * weeks;
 export const isAdLive = (ad: { status: string; starts_at: string | null; ends_at: string | null }) =>
   ad.status === 'active' && !!ad.starts_at && !!ad.ends_at && new Date(ad.starts_at) <= new Date() && new Date(ad.ends_at) > new Date();
+/** Short social counts: 999, 1.2K, 3.4M. */
+export const compactCount = (n: number) => n < 1000 ? String(n) : n < 1_000_000 ? `${+(n / 1000).toFixed(1)}K` : `${+(n / 1_000_000).toFixed(1)}M`;
 export const naira = (amount: number) => `₦${amount.toLocaleString('en-NG')}`;
