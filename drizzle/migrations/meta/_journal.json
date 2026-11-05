@@ -71,6 +71,13 @@
       "when": 1793921564685,
       "tag": "0009_notify_followers_new_blog",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793922002739,
+      "tag": "0010_tighten_follows_permissions_ad_files",
+      "breakpoints": true
     }
   ]
 }
