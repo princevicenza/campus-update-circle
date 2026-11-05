@@ -15,7 +15,9 @@ export function useRecordView(postId: string | null) {
     if (!postId) return;
     const key = `campulse-viewed-${postId}`;
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* storage blocked: still count */ }
-    void supabase.rpc('record_post_view', { post: postId }).then(() => notifyBlogActivity({ data: { postId, kind: 'views' } })).catch(() => {});
+    void (async () => {
+      try { await supabase.rpc('record_post_view', { post: postId }); await notifyBlogActivity({ data: { postId, kind: 'views' } }); } catch { /* alerts are best-effort */ }
+    })();
   }, [postId]);
 }
 
