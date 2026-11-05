@@ -287,6 +287,7 @@ export type Database = {
           faculty: string
           id: string
           level: string
+          welcome_email_sent_at: string | null
         }
         Insert: {
           avatar_url?: string
@@ -295,6 +296,7 @@ export type Database = {
           faculty?: string
           id: string
           level?: string
+          welcome_email_sent_at?: string | null
         }
         Update: {
           avatar_url?: string
@@ -303,6 +305,7 @@ export type Database = {
           faculty?: string
           id?: string
           level?: string
+          welcome_email_sent_at?: string | null
         }
         Relationships: []
       }
