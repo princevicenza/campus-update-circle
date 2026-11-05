@@ -26,6 +26,14 @@ export const dateLabel=(date:string)=>new Date(date).toLocaleDateString('en-GB',
 export const pollId='launch-priorities';
 export const pollChoices=['Study spaces','Campus events','Career opportunities','Class updates'];
 export function canPublish(roles: string[]) { return roles.some(role => role === 'admin' || role === 'editor'); }
+export const applicableRoles = ['editor','class_rep','pro','senate','moderator'] as const;
+const roleNames: Record<string,string> = {admin:'Admin',editor:'Editor',class_rep:'Class rep',pro:'PRO',senate:'Student senate',moderator:'Moderator'};
+export const roleLabel = (role:string) => roleNames[role] ?? role;
+const rolePriority = ['admin','editor','pro','senate','class_rep','moderator'];
+/** Highest-ranking verified role, used for the single badge shown next to a name. */
+export function topRole<T extends {role:string}>(roles:T[]):T|undefined { return [...roles].filter(r=>rolePriority.includes(r.role)).sort((a,b)=>rolePriority.indexOf(a.role)-rolePriority.indexOf(b.role))[0]; }
+/** Only administrators may approve student-authority applications. */
+export function canApproveRoles(roles:string[]) { return roles.includes('admin'); }
 export function adsAllowed(surface:string) { return !['Lecture Room','Anonymous questions'].includes(surface); }
 export function requiresAccount(action:string) { return ['Comment','Vote','Submit','Join room','Anonymous question'].includes(action); }
 export const adPlacements = {
