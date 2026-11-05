@@ -10,12 +10,12 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<SoftResult> => {
     const { supabase, userId, claims } = context;
-    const email = (claims as Record<string, unknown>).email as string | undefined;
+    const email = (claims as Record<string, unknown>)['email'] as string | undefined;
     if (!email) return { sent: false, reason: 'no_email' };
 
     const { data: profile } = await supabase.from('profiles').select('*').eq('id', userId).single();
     if (!profile) return { sent: false, reason: 'no_profile' };
-    if ((profile as Record<string, unknown>).welcome_email_sent_at) {
+    if ((profile as Record<string, unknown>)['welcome_email_sent_at']) {
       return { sent: false, reason: 'already_sent' };
     }
 

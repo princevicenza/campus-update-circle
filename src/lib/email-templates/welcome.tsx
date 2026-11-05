@@ -61,7 +61,7 @@ const WelcomeEmail = ({ name, faculty, department, level }: Props) => {
 export const template = {
   component: WelcomeEmail,
   subject: (data: Record<string, any>) =>
-    `Welcome to Campulse${data.name ? `, ${data.name}` : ''} — your portal is ready`,
+    `Welcome to Campulse${data['name'] ? `, ${data['name']}` : ''} — your portal is ready`,
   displayName: 'Welcome email',
   previewData: {
     name: 'Vicenza',

@@ -55,9 +55,9 @@ const SubmissionStatusEmail = ({ name, title, status }: Props) => {
 export const template = {
   component: SubmissionStatusEmail,
   subject: (data: Record<string, any>) =>
-    data.status === 'published'
-      ? `Your story is live: ${data.title ?? 'Campulse submission'}`
-      : `Update on your submission: ${data.title ?? 'Campulse submission'}`,
+    data['status'] === 'published'
+      ? `Your story is live: ${data['title'] ?? 'Campulse submission'}`
+      : `Update on your submission: ${data['title'] ?? 'Campulse submission'}`,
   displayName: 'Submission status update',
   previewData: { name: 'Vicenza', title: 'Night reading at Hezekiah Oluwasanmi Library', status: 'published' },
 } satisfies TemplateEntry
