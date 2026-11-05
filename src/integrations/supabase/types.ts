@@ -353,6 +353,45 @@ export type Database = {
           },
         ]
       }
+      role_applications: {
+        Row: {
+          area: string
+          created_at: string
+          evidence: string
+          id: string
+          position_title: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          role: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          area?: string
+          created_at?: string
+          evidence: string
+          id?: string
+          position_title: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          role: string
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          area?: string
+          created_at?: string
+          evidence?: string
+          id?: string
+          position_title?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          role?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       room_members: {
         Row: {
           created_at: string
@@ -471,6 +510,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_admin: { Args: never; Returns: boolean }
       is_editor: { Args: never; Returns: boolean }
       poll_results: {
         Args: { poll: string }
@@ -479,8 +519,30 @@ export type Database = {
           votes: number
         }[]
       }
+      review_role_application: {
+        Args: { application: string; approve: boolean }
+        Returns: undefined
+      }
+      role_application_names: {
+        Args: { user_ids: string[] }
+        Returns: {
+          department: string
+          display_name: string
+          faculty: string
+          id: string
+          level: string
+        }[]
+      }
       room_access: { Args: { room: string }; Returns: boolean }
       room_moderator: { Args: { room: string }; Returns: boolean }
+      verified_roles: {
+        Args: { user_ids: string[] }
+        Returns: {
+          area: string
+          role: string
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
