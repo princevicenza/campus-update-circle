@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Eye, Heart, UserCheck, UserPlus } from 'lucide-react';
+import { Eye, Heart, Pencil, Trash2, UserCheck, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -76,4 +76,51 @@ export function FollowButton({ studentId }: { studentId: string }) {
     void qc.invalidateQueries({ queryKey: ['student', studentId] });
   }
   return <Button size="sm" variant={following ? 'outline' : 'default'} onClick={toggle}>{following ? <><UserCheck />Following</> : <><UserPlus />Follow</>}</Button>;
+}
+
+/** Edit / delete controls shown only to the writer of a blog. */
+export function BlogOwnerTools({ postId, authorId, title, body }: { postId: string; authorId: string; title: string; body: string }) {
+  const { user } = useStudent();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (!user || user.id !== authorId) return null;
+  async function save(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setBusy(true);
+    const { error } = await supabase.rpc('edit_my_blog', { post: postId, new_title: String(f.get('title')), new_body: String(f.get('body')) });
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success('Blog updated.');
+    setEditing(false);
+    void qc.invalidateQueries({ queryKey: ['campus-public'] });
+  }
+  async function remove() {
+    if (!window.confirm('Delete this blog? Its likes and comments will be removed too. This cannot be undone.')) return;
+    setBusy(true);
+    const { error } = await supabase.rpc('delete_my_blog', { post: postId });
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success('Blog deleted.');
+    await qc.invalidateQueries({ queryKey: ['campus-public'] });
+    void navigate({ to: '/blogs' });
+  }
+  return (
+    <div className="mt-4">
+      {!editing ? (
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => setEditing(true)}><Pencil />Edit blog</Button>
+          <Button size="sm" variant="outline" onClick={remove} disabled={busy} className="text-destructive"><Trash2 />Delete</Button>
+        </div>
+      ) : (
+        <form onSubmit={save} className="space-y-3 rounded-lg border border-border p-4">
+          <input name="title" defaultValue={title} required minLength={3} maxLength={160} className="field" aria-label="Blog title" />
+          <textarea name="body" defaultValue={body} required minLength={20} maxLength={20000} rows={10} className="field" aria-label="Blog content" />
+          <div className="flex gap-2"><Button disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</Button><Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button></div>
+        </form>
+      )}
+    </div>
+  );
 }
