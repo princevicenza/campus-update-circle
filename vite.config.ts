@@ -22,10 +22,9 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: {
-        // Pin entities to the hoisted v4.5.0 copy; nested v7 breaks SSR.
+        // Only the old deep "entities/lib/*" paths go to the hoisted v4 copy; packages importing "entities/decode" keep their own v7.
         "entities/lib/decode.js": path.resolve(process.cwd(), "node_modules/entities/lib/decode.js"),
         "entities/lib/encode.js": path.resolve(process.cwd(), "node_modules/entities/lib/encode.js"),
-        "entities": path.resolve(process.cwd(), "node_modules/entities"),
       },
     },
   },
