@@ -42,10 +42,11 @@ const optionalSupabaseAuth = createMiddleware({ type: 'function' }).server(async
 // Sends the one-time welcome email to the signed-in student after they save
 // their profile. Safe to call on every save — it only sends once.
 export const sendWelcomeEmail = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
+  .middleware([optionalSupabaseAuth])
   .handler(async ({ context }): Promise<SoftResult> => {
     const { supabase, userId, claims } = context;
-    const email = (claims as Record<string, unknown>)['email'] as string | undefined;
+    if (!supabase || !userId || !claims) return { sent: false, reason: 'unauthorized' };
+    const email = claims['email'] as string | undefined;
     if (!email) return { sent: false, reason: 'no_email' };
 
     const { data: profile } = await supabase.from('profiles').select('*').eq('id', userId).single();
