@@ -12,7 +12,7 @@ import { dateLabel } from '@/lib/campus/data';
 import { forYou } from '@/lib/campus/portal';
 
 export const Route = createFileRoute('/portal')({
-  head: () => pageHead('Student portal', 'Your Campus Pulse dashboard: profile, submissions, saved stories, reminders and notifications.'),
+  head: () => pageHead('Student portal', 'Your Campulse dashboard: profile, submissions, saved stories, reminders and notifications.'),
   loader: ({ context }) => context.queryClient.ensureQueryData(campusQuery),
   component: Portal,
   errorComponent: () => <Shell><p className="campus-container py-12 text-sm">The portal could not load. Please refresh.</p></Shell>,
