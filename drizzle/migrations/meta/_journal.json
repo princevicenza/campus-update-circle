@@ -43,6 +43,13 @@
       "when": 1793919275817,
       "tag": "0005_social_follows_likes_views",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793920282698,
+      "tag": "0006_instant_student_blogs",
+      "breakpoints": true
     }
   ]
 }
