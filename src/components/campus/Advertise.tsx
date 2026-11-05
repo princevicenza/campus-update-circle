@@ -23,12 +23,26 @@ export function adImageSrc(imagePath: string) {
   return imagePath ? `/api/public/ad-creative/${imagePath}` : '';
 }
 
+export const isAdVideo = (path: string) => /\.(mp4|webm|mov|m4v)$/i.test(path);
+
 export function SponsoredAd({ ad }: { ad: Ad }) {
   const inner = (
     <>
       <p className="text-[10px] font-bold uppercase text-primary">Sponsored</p>
       <div className="mt-2 flex items-start gap-4">
-        {ad.image_url ? (
+        {ad.image_url && isAdVideo(ad.image_url) ? (
+          <video
+            src={adImageSrc(ad.image_url)}
+            aria-label={`Video advert for ${ad.business}`}
+            autoPlay
+            muted
+            loop
+            playsInline
+            controls
+            preload="metadata"
+            className="aspect-video w-40 shrink-0 rounded-md bg-muted object-cover sm:w-56"
+          />
+        ) : ad.image_url ? (
           <img
             src={adImageSrc(ad.image_url)}
             alt={`Advert for ${ad.business}`}
@@ -99,10 +113,11 @@ export function AdvertisePage() {
             try {
               let image_path = '';
               if (image) {
-                const ext = image.name.split('.').pop()?.toLowerCase() || 'jpg';
+                const raw = image.name.split('.').pop()?.toLowerCase() || '';
+                const ext = /^[a-z0-9]{2,5}$/.test(raw) ? raw : image.type.startsWith('video/') ? 'mp4' : 'jpg';
                 image_path = `${crypto.randomUUID()}.${ext}`;
-                const { error: upError } = await supabase.storage.from('ad-creatives').upload(image_path, image);
-                if (upError) throw new Error('Could not upload your image. Try a smaller file (max 5 MB).');
+                const { error: upError } = await supabase.storage.from('ad-creatives').upload(image_path, image, { contentType: image.type || undefined });
+                if (upError) throw new Error('Could not upload your image. Try a smaller file (images max 5 MB, videos max 50 MB).');
               }
               const r = await run({
                 data: {
@@ -146,18 +161,19 @@ export function AdvertisePage() {
             <input className="field mt-2" type="url" name="link_url" maxLength={500} placeholder="https://…" />
           </label>
           <div>
-            <span className="text-xs font-semibold">Advert image (optional, max 5 MB)</span>
+            <span className="text-xs font-semibold">Advert image or video (optional — images up to 5 MB, videos up to 50 MB)</span>
             <label className="mt-2 flex cursor-pointer items-center gap-3 rounded-md border border-dashed border-border p-4 text-xs text-muted-foreground">
               <ImagePlus className="size-5 shrink-0 text-primary" />
-              {image ? image.name : 'Choose an image from your device'}
+              {image ? image.name : 'Choose an image or short video from your device'}
               <input
                 type="file"
-                accept="image/*"
+                accept="image/*,video/mp4,video/webm,video/quicktime"
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0] ?? null;
-                  if (file && file.size > 5 * 1024 * 1024) {
-                    toast.error('Image is too large. Maximum size is 5 MB.');
+                  const isVid = !!file && file.type.startsWith('video/');
+                  if (file && file.size > (isVid ? 50 : 5) * 1024 * 1024) {
+                    toast.error(isVid ? 'Video is too large. Maximum size is 50 MB.' : 'Image is too large. Maximum size is 5 MB.');
                     e.target.value = '';
                     return;
                   }
