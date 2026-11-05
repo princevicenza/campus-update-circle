@@ -15,6 +15,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BlogsRouteImport } from './routes/blogs'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CorrectionsRouteImport } from './routes/corrections'
 import { Route as DirectoryRouteImport } from './routes/directory'
@@ -62,6 +63,11 @@ const AdvertiseRoute = AdvertiseRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogsRoute = BlogsRouteImport.update({
+  id: '/blogs',
+  path: '/blogs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRouteWithChildren
   '/auth': typeof AuthRoute
+  '/blogs': typeof BlogsRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
   '/directory': typeof DirectoryRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRouteWithChildren
   '/auth': typeof AuthRoute
+  '/blogs': typeof BlogsRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
   '/directory': typeof DirectoryRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/advertise': typeof AdvertiseRouteWithChildren
   '/auth': typeof AuthRoute
+  '/blogs': typeof BlogsRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
   '/directory': typeof DirectoryRoute
@@ -245,6 +254,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertise'
     | '/auth'
+    | '/blogs'
     | '/contact'
     | '/corrections'
     | '/directory'
@@ -271,6 +281,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertise'
     | '/auth'
+    | '/blogs'
     | '/contact'
     | '/corrections'
     | '/directory'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/advertise'
     | '/auth'
+    | '/blogs'
     | '/contact'
     | '/corrections'
     | '/directory'
@@ -324,6 +336,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AdvertiseRoute: typeof AdvertiseRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BlogsRoute: typeof BlogsRoute
   ContactRoute: typeof ContactRoute
   CorrectionsRoute: typeof CorrectionsRoute
   DirectoryRoute: typeof DirectoryRoute
@@ -385,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blogs': {
+      id: '/blogs'
+      path: '/blogs'
+      fullPath: '/blogs'
+      preLoaderRoute: typeof BlogsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -535,6 +555,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AdvertiseRoute: AdvertiseRouteWithChildren,
   AuthRoute: AuthRoute,
+  BlogsRoute: BlogsRoute,
   ContactRoute: ContactRoute,
   CorrectionsRoute: CorrectionsRoute,
   DirectoryRoute: DirectoryRoute,
