@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { campusQuery, pageHead } from '@/lib/campus/queries';
 import { dateLabel } from '@/lib/campus/data';
 import { forYou } from '@/lib/campus/portal';
+import { FollowersPanel } from '@/components/campus/Social';
 
 export const Route = createFileRoute('/portal')({
   head: () => pageHead('Student portal', 'Your Campulse dashboard: profile, submissions, saved stories, reminders and notifications.'),
@@ -63,6 +64,7 @@ function Portal() {
     </div>
     {incomplete && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm"><span className="flex items-center gap-2"><UserRound className="size-4 text-primary" />Finish your profile so we can show updates for your faculty and level.</span><Button asChild size="sm"><Link to="/account">Complete profile</Link></Button></div>}
     <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Unread alerts', unread], ['Submissions', data.posts.length], ['Saved', data.saved.length], ['Class rooms', rooms.length]].map(([l, v]) => <div key={l} className="rounded-lg border border-border p-4"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></div>)}</div>
+    <FollowersPanel userId={user.id} />
     <div className="grid gap-6 lg:grid-cols-2">
       <Section icon={Bell} title="Notifications" action={unread > 0 && <Button variant="ghost" size="sm" onClick={async () => { await supabase.from('notifications').update({ read: true }).eq('read', false); void refresh(); }}>Mark all read</Button>}>
         {data.notes.length ? <ul className="divide-y divide-border">{data.notes.slice(0, 8).map(n => <li key={n.id} className="flex items-start gap-3 py-3"><span className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read ? 'bg-border' : 'bg-primary'}`} /><div className="min-w-0 flex-1"><a href={n.link || '/portal'} onClick={() => { if (!n.read) void supabase.from('notifications').update({ read: true }).eq('id', n.id).then(refresh); }} className="text-sm font-semibold hover:text-primary">{n.title}</a><p className="truncate text-xs text-muted-foreground">{n.body} · {dateLabel(n.created_at)}</p></div></li>)}</ul> : <Empty>No alerts yet. You'll hear here when a submission is reviewed or someone replies to your story.</Empty>}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Eye, Heart, Pencil, Trash2, UserCheck, UserPlus } from 'lucide-react';
+import { Eye, Heart, Pencil, Share2, Trash2, UserCheck, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -124,4 +124,56 @@ export function BlogOwnerTools({ postId, authorId, title, body, section }: { pos
       )}
     </div>
   );
+}
+
+/** Followers / following lists for a student's portal. */
+export function FollowersPanel({ userId }: { userId: string }) {
+  const [tab, setTab] = useState<'followers' | 'following'>('followers');
+  const { data } = useQuery({
+    queryKey: ['follow-lists', userId],
+    queryFn: async () => {
+      const [a, b] = await Promise.all([
+        supabase.from('follows').select('follower_id').eq('following_id', userId),
+        supabase.from('follows').select('following_id').eq('follower_id', userId),
+      ]);
+      const followers = (a.data ?? []).map((r) => r.follower_id);
+      const following = (b.data ?? []).map((r) => r.following_id);
+      const ids = [...new Set([...followers, ...following])];
+      const { data: names } = ids.length ? await supabase.rpc('student_names', { user_ids: ids }) : { data: [] };
+      const nameOf = new Map((names ?? []).map((n) => [n.id, n.display_name]));
+      const toList = (l: string[]) => l.map((id) => ({ id, name: nameOf.get(id) || 'Student' }));
+      return { followers: toList(followers), following: toList(following) };
+    },
+  });
+  const list = data?.[tab] ?? [];
+  return (
+    <section className="mb-6 rounded-lg border border-border p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-lg"><UserCheck className="size-4 text-primary" />Your community</h2>
+        <Button asChild variant="ghost" size="sm"><Link to="/students/$id" params={{ id: userId }}>View public profile</Link></Button>
+      </div>
+      <div className="mb-3 flex gap-2">
+        <Button size="sm" variant={tab === 'followers' ? 'default' : 'outline'} onClick={() => setTab('followers')}>{compactCount(data?.followers.length ?? 0)} Followers</Button>
+        <Button size="sm" variant={tab === 'following' ? 'default' : 'outline'} onClick={() => setTab('following')}>{compactCount(data?.following.length ?? 0)} Following</Button>
+      </div>
+      {list.length ? (
+        <ul className="flex flex-wrap gap-2">{list.map((s) => <li key={s.id}><Link to="/students/$id" params={{ id: s.id }} className="inline-block rounded-full bg-secondary px-3 py-1 text-xs font-semibold hover:text-primary">{s.name}</Link></li>)}</ul>
+      ) : <p className="text-sm text-muted-foreground">{tab === 'followers' ? 'No followers yet. Share your blogs to grow your audience.' : 'You are not following anyone yet.'}</p>}
+    </section>
+  );
+}
+
+/** Share a story/blog link via the phone share sheet, or copy it. */
+export function ShareButton({ postId, title }: { postId: string; title: string }) {
+  async function share() {
+    const url = `https://mycampulse.app/stories/${postId}`;
+    try {
+      if (navigator.share) { await navigator.share({ title, text: `${title} — on Campulse`, url }); return; }
+      await navigator.clipboard.writeText(url);
+      toast.success('Link copied — share it anywhere!');
+    } catch (e) {
+      if ((e as Error)?.name !== 'AbortError') toast(url);
+    }
+  }
+  return <Button size="sm" variant="outline" onClick={share}><Share2 />Share</Button>;
 }
