@@ -109,6 +109,24 @@ export type Database = {
           },
         ]
       }
+      follows: {
+        Row: {
+          created_at: string
+          follower_id: string
+          following_id: string
+        }
+        Insert: {
+          created_at?: string
+          follower_id?: string
+          following_id: string
+        }
+        Update: {
+          created_at?: string
+          follower_id?: string
+          following_id?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           author_id: string
@@ -219,6 +237,32 @@ export type Database = {
         }
         Relationships: []
       }
+      post_likes: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_likes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       posts: {
         Row: {
           author_id: string
@@ -238,6 +282,7 @@ export type Database = {
           status: string
           title: string
           updated_at: string
+          views: number
         }
         Insert: {
           author_id?: string
@@ -257,6 +302,7 @@ export type Database = {
           status?: string
           title: string
           updated_at?: string
+          views?: number
         }
         Update: {
           author_id?: string
@@ -276,6 +322,7 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+          views?: number
         }
         Relationships: []
       }
@@ -563,6 +610,7 @@ export type Database = {
           votes: number
         }[]
       }
+      record_post_view: { Args: { post: string }; Returns: undefined }
       review_role_application: {
         Args: { application: string; approve: boolean }
         Returns: undefined
@@ -582,6 +630,30 @@ export type Database = {
       set_role_publish: {
         Args: { allowed: boolean; target_role: string }
         Returns: undefined
+      }
+      student_names: {
+        Args: { user_ids: string[] }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          id: string
+        }[]
+      }
+      student_profile: {
+        Args: { student: string }
+        Returns: {
+          avatar_url: string
+          department: string
+          display_name: string
+          faculty: string
+          followers: number
+          following: number
+          id: string
+          level: string
+          likes: number
+          stories: number
+          views: number
+        }[]
       }
       verified_roles: {
         Args: { user_ids: string[] }

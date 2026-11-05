@@ -36,6 +36,13 @@
       "when": 1793919041071,
       "tag": "0004_admin_dashboard_publish_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793919275817,
+      "tag": "0005_social_follows_likes_views",
+      "breakpoints": true
     }
   ]
 }
