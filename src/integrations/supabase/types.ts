@@ -267,6 +267,7 @@ export type Database = {
         Row: {
           author_id: string
           author_name: string
+          blog_section: string
           body: string
           category: string
           correction: string
@@ -287,6 +288,7 @@ export type Database = {
         Insert: {
           author_id?: string
           author_name?: string
+          blog_section?: string
           body: string
           category?: string
           correction?: string
@@ -307,6 +309,7 @@ export type Database = {
         Update: {
           author_id?: string
           author_name?: string
+          blog_section?: string
           body?: string
           category?: string
           correction?: string
@@ -602,10 +605,20 @@ export type Database = {
       }
       admin_revoke_role: { Args: { role_row: string }; Returns: undefined }
       delete_my_blog: { Args: { post: string }; Returns: undefined }
-      edit_my_blog: {
-        Args: { new_body: string; new_title: string; post: string }
-        Returns: undefined
-      }
+      edit_my_blog:
+        | {
+            Args: { new_body: string; new_title: string; post: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              new_body: string
+              new_section: string
+              new_title: string
+              post: string
+            }
+            Returns: undefined
+          }
       is_admin: { Args: never; Returns: boolean }
       is_editor: { Args: never; Returns: boolean }
       poll_results: {
