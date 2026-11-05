@@ -1,8 +1,43 @@
-import { createServerFn } from '@tanstack/react-start';
+import { createMiddleware, createServerFn } from '@tanstack/react-start';
+import { getRequest } from '@tanstack/react-start/server';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import type { Database } from '@/integrations/supabase/types';
 
 type SoftResult = { sent: boolean; reason?: string };
+
+type SoftAuthContext = {
+  supabase: SupabaseClient<Database> | null;
+  userId: string | null;
+  claims: Record<string, unknown> | null;
+};
+
+// Soft variant of requireSupabaseAuth for fire-and-forget email triggers.
+// A missing/expired session must never turn a profile save into a 500 —
+// the handler just skips the email instead.
+const optionalSupabaseAuth = createMiddleware({ type: 'function' }).server(async ({ next }) => {
+  const anonymous: SoftAuthContext = { supabase: null, userId: null, claims: null };
+  const SUPABASE_URL = process.env['SUPABASE_URL'];
+  const SUPABASE_PUBLISHABLE_KEY = process.env['SUPABASE_PUBLISHABLE_KEY'];
+  const request = getRequest();
+  const authHeader = request?.headers.get('authorization') ?? '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || !token || token.split('.').length !== 3) {
+    return next({ context: anonymous });
+  }
+  const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await supabase.auth.getClaims(token);
+  if (error || !data?.claims?.sub) {
+    return next({ context: anonymous });
+  }
+  return next({
+    context: { supabase, userId: data.claims.sub, claims: data.claims as Record<string, unknown> },
+  });
+});
 
 // Sends the one-time welcome email to the signed-in student after they save
 // their profile. Safe to call on every save — it only sends once.
