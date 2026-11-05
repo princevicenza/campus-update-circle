@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { Megaphone, Send, ArrowUpRight, ImagePlus, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Shell } from '@/components/Shell';
 import { PageIntro } from './Forms';
 import { supabase } from '@/integrations/supabase/client';
-import { initializeAdPayment } from '@/lib/campus/ads.functions';
+import { initializeAdPayment, verifyAdPayment as verifyAdPaymentFn } from '@/lib/campus/ads.functions';
 import { adPlacements, adPrice, naira, type AdPlacement } from '@/lib/campus/data';
 import { toast } from 'sonner';
 
@@ -202,7 +202,7 @@ export function AdvertiseCallback({ reference }: { reference: string }) {
   const verify = useServerFn(verifyAdPaymentFn);
   const [state, setState] = useState<'checking' | 'ok' | 'error'>('checking');
   const [message, setMessage] = useState('');
-  useState(() => {
+  useEffect(() => {
     if (!reference) {
       setState('error');
       setMessage('No payment reference found. If you paid, contact us with your receipt.');
@@ -219,7 +219,7 @@ export function AdvertiseCallback({ reference }: { reference: string }) {
         setState('error');
         setMessage('Could not confirm your payment. If money left your account, contact us with your reference.');
       });
-  });
+  }, [reference, verify]);
   return (
     <Shell>
       <div className="campus-container max-w-2xl py-16 text-center">
@@ -256,4 +256,3 @@ export function AdvertiseCallback({ reference }: { reference: string }) {
   );
 }
 
-import { verifyAdPayment as verifyAdPaymentFn } from '@/lib/campus/ads.functions';
