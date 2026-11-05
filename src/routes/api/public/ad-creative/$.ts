@@ -10,6 +10,12 @@ export const Route = createFileRoute('/api/public/ad-creative/$')({
           return new Response('Not found', { status: 404 });
         }
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        // Only serve files that belong to a paid, currently running ad.
+        const nowIso = new Date().toISOString();
+        const { data: live } = await supabaseAdmin.from('ads').select('image_url')
+          .eq('status', 'active').lte('starts_at', nowIso).gt('ends_at', nowIso)
+          .like('image_url', `%/ad-creative/${path}`).limit(1);
+        if (!live?.length) return new Response('Not found', { status: 404 });
         const { data, error } = await supabaseAdmin.storage.from('ad-creatives').download(path);
         if (error || !data) return new Response('Not found', { status: 404 });
         return new Response(data, {
