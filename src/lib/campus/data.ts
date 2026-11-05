@@ -25,7 +25,8 @@ export const samples = [
 export const dateLabel=(date:string)=>new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 export const pollId='launch-priorities';
 export const pollChoices=['Study spaces','Campus events','Career opportunities','Class updates'];
-export function canPublish(roles: string[]) { return roles.some(role => role === 'admin' || role === 'editor'); }
+/** Admins always publish; other roles publish only when an admin enabled them (defaults to editors). */
+export function canPublish(roles: string[], publishRoles: string[] = ['editor']) { return roles.some(role => role === 'admin' || publishRoles.includes(role)); }
 export const applicableRoles = ['editor','class_rep','pro','senate','moderator'] as const;
 const roleNames: Record<string,string> = {admin:'Admin',editor:'Editor',class_rep:'Class rep',pro:'PRO',senate:'Student senate',moderator:'Moderator'};
 export const roleLabel = (role:string) => roleNames[role] ?? role;

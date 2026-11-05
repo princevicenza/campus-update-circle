@@ -392,6 +392,24 @@ export type Database = {
         }
         Relationships: []
       }
+      role_permissions: {
+        Row: {
+          can_publish: boolean
+          role: string
+          updated_at: string
+        }
+        Insert: {
+          can_publish?: boolean
+          role: string
+          updated_at?: string
+        }
+        Update: {
+          can_publish?: boolean
+          role?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       room_members: {
         Row: {
           created_at: string
@@ -510,6 +528,32 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_members: {
+        Args: never
+        Returns: {
+          area: string
+          department: string
+          display_name: string
+          faculty: string
+          id: string
+          level: string
+          role: string
+          user_id: string
+        }[]
+      }
+      admin_reviewed_applications: {
+        Args: never
+        Returns: {
+          area: string
+          display_name: string
+          id: string
+          position_title: string
+          reviewed_at: string
+          role: string
+          status: string
+        }[]
+      }
+      admin_revoke_role: { Args: { role_row: string }; Returns: undefined }
       is_admin: { Args: never; Returns: boolean }
       is_editor: { Args: never; Returns: boolean }
       poll_results: {
@@ -535,6 +579,10 @@ export type Database = {
       }
       room_access: { Args: { room: string }; Returns: boolean }
       room_moderator: { Args: { room: string }; Returns: boolean }
+      set_role_publish: {
+        Args: { allowed: boolean; target_role: string }
+        Returns: undefined
+      }
       verified_roles: {
         Args: { user_ids: string[] }
         Returns: {
