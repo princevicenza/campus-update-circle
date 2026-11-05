@@ -34,9 +34,12 @@ const optionalSupabaseAuth = createMiddleware({ type: 'function' }).server(async
   if (error || !data?.claims?.sub) {
     return next({ context: anonymous });
   }
-  return next({
-    context: { supabase, userId: data.claims.sub, claims: data.claims as Record<string, unknown> },
-  });
+  const authed: SoftAuthContext = {
+    supabase,
+    userId: data.claims.sub,
+    claims: data.claims as Record<string, unknown>,
+  };
+  return next({ context: authed });
 });
 
 // Sends the one-time welcome email to the signed-in student after they save
