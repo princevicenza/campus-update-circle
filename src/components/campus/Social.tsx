@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useStudent } from '@/components/campus/AuthProvider';
-import { compactCount } from '@/lib/campus/data';
+import { compactCount, blogSections } from '@/lib/campus/data';
 import { notifyBlogActivity } from '@/lib/campus/email.functions';
 
 /** Counts one view per story per browser session. */
@@ -79,7 +79,7 @@ export function FollowButton({ studentId }: { studentId: string }) {
 }
 
 /** Edit / delete controls shown only to the writer of a blog. */
-export function BlogOwnerTools({ postId, authorId, title, body }: { postId: string; authorId: string; title: string; body: string }) {
+export function BlogOwnerTools({ postId, authorId, title, body, section }: { postId: string; authorId: string; title: string; body: string; section: string }) {
   const { user } = useStudent();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -90,7 +90,7 @@ export function BlogOwnerTools({ postId, authorId, title, body }: { postId: stri
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setBusy(true);
-    const { error } = await supabase.rpc('edit_my_blog', { post: postId, new_title: String(f.get('title')), new_body: String(f.get('body')) });
+    const { error } = await supabase.rpc('edit_my_blog', { post: postId, new_title: String(f.get('title')), new_body: String(f.get('body')), new_section: String(f.get('section')) });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success('Blog updated.');
@@ -116,6 +116,7 @@ export function BlogOwnerTools({ postId, authorId, title, body }: { postId: stri
         </div>
       ) : (
         <form onSubmit={save} className="space-y-3 rounded-lg border border-border p-4">
+          <select name="section" defaultValue={section || ''} required className="field" aria-label="Blog section"><option value="" disabled>Choose a section</option>{blogSections.map((s) => <option key={s}>{s}</option>)}</select>
           <input name="title" defaultValue={title} required minLength={3} maxLength={160} className="field" aria-label="Blog title" />
           <textarea name="body" defaultValue={body} required minLength={20} maxLength={20000} rows={10} className="field" aria-label="Blog content" />
           <div className="flex gap-2"><Button disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</Button><Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button></div>

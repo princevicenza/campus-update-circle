@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { Shell } from '@/components/Shell';
 import { Button } from '@/components/ui/button';
 import { campusQuery, pageHead } from '@/lib/campus/queries';
-import { dateLabel } from '@/lib/campus/data';
+import { dateLabel, blogSections } from '@/lib/campus/data';
 import { supabase } from '@/integrations/supabase/client';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { SignInPrompt } from '@/components/campus/Forms';
@@ -20,7 +20,8 @@ export const Route = createFileRoute('/blogs')({
 
 function Blogs() {
   const { data } = useSuspenseQuery(campusQuery);
-  const blogs = data.posts.filter((p) => p.category === 'Blog');
+  const [section, setSection] = useState('');
+  const blogs = data.posts.filter((p) => p.category === 'Blog' && (!section || p.blog_section === section));
   const { user } = useStudent();
   const [busy, setBusy] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -36,7 +37,7 @@ function Blogs() {
     const { data: row, error } = await supabase.from('posts').insert({
       author_id: user.id, author_name: p?.display_name || 'Student', faculty: p?.faculty || '',
       title: String(f.get('title')).trim(), body: String(f.get('body')).trim(),
-      category: 'Blog', status: 'published', source: 'Student blog',
+      category: 'Blog', blog_section: String(f.get('section')), status: 'published', source: 'Student blog',
     }).select('id').single();
     setBusy(false);
     if (error) { toast.error(error.message); return; }
@@ -56,17 +57,20 @@ function Blogs() {
             <Button onClick={() => setWriting(true)}><PenLine />Write a blog</Button>
           ) : (
             <form onSubmit={publish} className="space-y-3 rounded-lg border border-border p-4">
+              <select name="section" required defaultValue="" className="field" aria-label="Blog section"><option value="" disabled>Choose a section</option>{blogSections.map((s) => <option key={s}>{s}</option>)}</select>
               <input name="title" required minLength={3} maxLength={160} className="field" placeholder="Blog title" aria-label="Blog title" />
               <textarea name="body" required minLength={20} maxLength={20000} rows={10} className="field" placeholder="Write your blog…" aria-label="Blog content" />
               <div className="flex gap-2"><Button disabled={busy}><Send />{busy ? 'Publishing…' : 'Publish now'}</Button><Button type="button" variant="ghost" onClick={() => setWriting(false)}>Cancel</Button></div>
             </form>
           )}
         </div>
-        <div className="mt-8 divide-y divide-border border-t border-border">
+        <div className="mt-8 flex gap-1 overflow-x-auto">{['', ...blogSections].map((s) => <Button key={s || 'all'} size="sm" variant={s === section ? 'default' : 'ghost'} onClick={() => setSection(s)} className="shrink-0">{s || 'All sections'}</Button>)}</div>
+        <div className="mt-3 divide-y divide-border border-t border-border">
           {blogs.length === 0 && <p className="py-8 text-sm text-muted-foreground">No blogs yet. Be the first to write one!</p>}
           {blogs.map((b) => (
             <Link key={b.id} to="/stories/$id" params={{ id: b.id }} className="block py-5 hover:text-primary">
-              <h2 className="text-xl leading-snug">{b.title}</h2>
+              {b.blog_section && <p className="text-[10px] font-bold uppercase text-primary">{b.blog_section}</p>}
+              <h2 className="mt-1 text-xl leading-snug">{b.title}</h2>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{b.body}</p>
               <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">{b.author_name} · {dateLabel(b.created_at)} · <ViewCount views={b.views} /></p>
             </Link>
