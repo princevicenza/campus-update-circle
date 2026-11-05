@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { compactCount } from '@/lib/campus/data';
+import { notifyBlogActivity } from '@/lib/campus/email.functions';
 
 /** Counts one view per story per browser session. */
 export function useRecordView(postId: string | null) {
@@ -14,7 +15,7 @@ export function useRecordView(postId: string | null) {
     if (!postId) return;
     const key = `campulse-viewed-${postId}`;
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* storage blocked: still count */ }
-    void supabase.rpc('record_post_view', { post: postId });
+    void supabase.rpc('record_post_view', { post: postId }).then(() => notifyBlogActivity({ data: { postId, kind: 'views' } })).catch(() => {});
   }, [postId]);
 }
 
@@ -40,6 +41,7 @@ export function LikeButton({ postId }: { postId: string }) {
       ? await supabase.from('post_likes').delete().eq('post_id', postId).eq('user_id', user.id)
       : await supabase.from('post_likes').insert({ post_id: postId, user_id: user.id });
     if (error) toast.error(error.message);
+    else if (!data?.mine) void notifyBlogActivity({ data: { postId, kind: 'like' } }).catch(() => {});
     void qc.invalidateQueries({ queryKey: ['likes', postId] });
   }
   return (

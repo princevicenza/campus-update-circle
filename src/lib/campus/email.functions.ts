@@ -121,3 +121,55 @@ export const notifySubmissionStatus = createServerFn({ method: 'POST' })
       return { sent: false, reason: 'send_failed' };
     }
   });
+
+const VIEW_MILESTONES = [10, 50, 100, 250, 500, 1000, 5000, 10000];
+
+// Emails a blog author about a like, comment, or view milestone. Every event is
+// re-checked in the database so callers cannot trigger fake alerts.
+export const notifyBlogActivity = createServerFn({ method: 'POST' })
+  .middleware([optionalSupabaseAuth])
+  .inputValidator(z.object({ postId: z.string().uuid(), kind: z.enum(['like', 'comment', 'views']), commentId: z.string().uuid().optional() }))
+  .handler(async ({ context, data }): Promise<SoftResult> => {
+    try {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { data: post } = await supabaseAdmin.from('posts').select('id,title,author_id,author_name,category,status,views').eq('id', data.postId).maybeSingle();
+      if (!post || post.category !== 'Blog' || post.status !== 'published') return { sent: false, reason: 'not_blog' };
+
+      let actor = '', comment = '', key = '';
+      if (data.kind === 'views') {
+        if (!VIEW_MILESTONES.includes(post.views)) return { sent: false, reason: 'no_milestone' };
+        key = `blog-views-${post.id}-${post.views}`;
+      } else {
+        const userId = context.userId;
+        if (!userId) return { sent: false, reason: 'unauthorized' };
+        if (userId === post.author_id) return { sent: false, reason: 'self' };
+        if (data.kind === 'like') {
+          const { data: like } = await supabaseAdmin.from('post_likes').select('user_id').eq('post_id', post.id).eq('user_id', userId).maybeSingle();
+          if (!like) return { sent: false, reason: 'no_like' };
+          key = `blog-like-${post.id}-${userId}`;
+        } else {
+          if (!data.commentId) return { sent: false, reason: 'no_comment' };
+          const { data: c } = await supabaseAdmin.from('comments').select('id,author_id,body,author_name').eq('id', data.commentId).eq('post_id', post.id).maybeSingle();
+          if (!c || c.author_id !== userId) return { sent: false, reason: 'no_comment' };
+          comment = c.body.slice(0, 280); actor = c.author_name;
+          key = `blog-comment-${c.id}`;
+        }
+        if (!actor) {
+          const { data: p } = await supabaseAdmin.from('profiles').select('display_name').eq('id', userId).maybeSingle();
+          actor = p?.display_name || 'A student';
+        }
+      }
+
+      const { data: author } = await supabaseAdmin.auth.admin.getUserById(post.author_id);
+      const email = author.user?.email;
+      if (!email) return { sent: false, reason: 'no_email' };
+      const { sendTemplateEmail } = await import('@/lib/email-templates/send-email');
+      return await sendTemplateEmail('blog-activity', email, {
+        templateData: { name: post.author_name, title: post.title, kind: data.kind, actor, comment, views: post.views, link: `https://mycampulse.app/stories/${post.id}` },
+        idempotencyKey: key,
+      });
+    } catch (error) {
+      console.error('[email] blog activity send failed', error);
+      return { sent: false, reason: 'send_failed' };
+    }
+  });
