@@ -8,7 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { canPublish,canApproveRoles } from '@/lib/campus/data';
 import { ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
-const nav=[{to:'/',label:'Campus feed'},{to:'/events',label:'Events'},{to:'/opportunities',label:'Opportunities'},{to:'/lecture-room',label:'Lecture Room'},{to:'/directory',label:'Explore campus'}] as const;
+const nav=[{to:'/',label:'Campus feed'},{to:'/blogs',label:'Blogs'},{to:'/events',label:'Events'},{to:'/opportunities',label:'Opportunities'},{to:'/lecture-room',label:'Lecture Room'},{to:'/directory',label:'Explore campus'}] as const;
 export function Shell({children}:{children:ReactNode}) {
  const [open,setOpen]=useState(false);const {user}=useStudent();const qc=useQueryClient();const navigate=useNavigate();
  const {data:roles=[]}=useQuery({queryKey:['my-roles',user?.id],enabled:!!user,queryFn:async()=>{const {data}=await supabase.from('user_roles').select('role').eq('user_id',user!.id);return (data??[]).map(r=>r.role);}});const {data:publishRoles}=useQuery({queryKey:['role-permissions'],queryFn:async()=>{const {data}=await supabase.from('role_permissions').select('role,can_publish');return (data??[]).filter(r=>r.can_publish).map(r=>r.role);}});const isEditor=canPublish(roles,publishRoles);const isAdmin=canApproveRoles(roles);
