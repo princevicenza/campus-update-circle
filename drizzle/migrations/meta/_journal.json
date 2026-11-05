@@ -29,6 +29,13 @@
       "when": 1793918664607,
       "tag": "0003_role_applications_and_verified_badges",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793919041071,
+      "tag": "0004_admin_dashboard_publish_permissions",
+      "breakpoints": true
     }
   ]
 }
