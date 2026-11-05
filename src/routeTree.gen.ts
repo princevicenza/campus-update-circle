@@ -30,6 +30,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callback'
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
+import { Route as StudentsIdRouteImport } from './routes/students.$id'
 import { Route as ApiPublicAdCreativeSplatRouteImport } from './routes/api/public/ad-creative/$'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -138,6 +139,11 @@ const StoriesIdRoute = StoriesIdRouteImport.update({
   path: '/stories/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudentsIdRoute = StudentsIdRouteImport.update({
+  id: '/students/$id',
+  path: '/students/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAdCreativeSplatRoute =
   ApiPublicAdCreativeSplatRouteImport.update({
     id: '/api/public/ad-creative/$',
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/submit': typeof SubmitRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
+  '/students/$id': typeof StudentsIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/submit': typeof SubmitRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
+  '/students/$id': typeof StudentsIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/submit': typeof SubmitRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
+  '/students/$id': typeof StudentsIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -251,6 +260,7 @@ export interface FileRouteTypes {
     | '/submit'
     | '/advertise/callback'
     | '/stories/$id'
+    | '/students/$id'
     | '/api/public/ad-creative/$'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -276,6 +286,7 @@ export interface FileRouteTypes {
     | '/submit'
     | '/advertise/callback'
     | '/stories/$id'
+    | '/students/$id'
     | '/api/public/ad-creative/$'
     | '/lovable/email/transactional/preview'
   id:
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
     | '/submit'
     | '/advertise/callback'
     | '/stories/$id'
+    | '/students/$id'
     | '/api/public/ad-creative/$'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -326,6 +338,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SubmitRoute: typeof SubmitRoute
   StoriesIdRoute: typeof StoriesIdRoute
+  StudentsIdRoute: typeof StudentsIdRoute
   ApiPublicAdCreativeSplatRoute: typeof ApiPublicAdCreativeSplatRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoriesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/students/$id': {
+      id: '/students/$id'
+      path: '/students/$id'
+      fullPath: '/students/$id'
+      preLoaderRoute: typeof StudentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ad-creative/$': {
       id: '/api/public/ad-creative/$'
       path: '/api/public/ad-creative/$'
@@ -529,6 +549,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SubmitRoute: SubmitRoute,
   StoriesIdRoute: StoriesIdRoute,
+  StudentsIdRoute: StudentsIdRoute,
   ApiPublicAdCreativeSplatRoute: ApiPublicAdCreativeSplatRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
