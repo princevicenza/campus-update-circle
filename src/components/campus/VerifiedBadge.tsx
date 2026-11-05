@@ -20,7 +20,7 @@ export function useVerifiedRoles(userIds: (string | null | undefined)[]) {
   }).data ?? {};
 }
 
-export function VerifiedBadge({ roles }: { roles?: { role: string; area: string }[] }) {
+export function VerifiedBadge({ roles }: { roles?: { role: string; area: string }[] | undefined }) {
   const top = topRole(roles ?? []);
   if (!top) return null;
   const title = `Verified ${roleLabel(top.role)}${top.area ? ` · ${top.area}` : ''}`;
