@@ -601,6 +601,11 @@ export type Database = {
         }[]
       }
       admin_revoke_role: { Args: { role_row: string }; Returns: undefined }
+      delete_my_blog: { Args: { post: string }; Returns: undefined }
+      edit_my_blog: {
+        Args: { new_body: string; new_title: string; post: string }
+        Returns: undefined
+      }
       is_admin: { Args: never; Returns: boolean }
       is_editor: { Args: never; Returns: boolean }
       poll_results: {
