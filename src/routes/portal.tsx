@@ -11,6 +11,7 @@ import { campusQuery, pageHead } from '@/lib/campus/queries';
 import { dateLabel } from '@/lib/campus/data';
 import { forYou } from '@/lib/campus/portal';
 import { FollowersPanel } from '@/components/campus/Social';
+import { AvatarImage } from '@/components/campus/AvatarImage';
 
 export const Route = createFileRoute('/portal')({
   head: () => pageHead('Student portal', 'Your Campulse dashboard: profile, submissions, saved stories, reminders and notifications.'),
@@ -59,7 +60,7 @@ function Portal() {
 
   return <Shell><div className="campus-container py-8">
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-      <div className="flex items-center gap-4">{p?.avatar_url ? <AvatarImage path={p.avatar_url} className="size-16 rounded-full object-cover" /> : <div className="flex size-16 items-center justify-center rounded-full bg-secondary"><UserRound className="size-7 text-muted-foreground" /></div>}<div><p className="text-xs font-bold uppercase text-primary">STUDENT PORTAL</p><h1 className="mt-2 text-3xl sm:text-4xl">Hi, {p?.display_name || 'Student'}.</h1><p className="mt-2 text-sm text-muted-foreground">{[p?.faculty, p?.department, p?.level].filter(Boolean).join(' · ') || 'Add your faculty and level to personalise your portal.'}</p>{data.roles.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{data.roles.map(r => <span key={r.role + r.area} className="rounded-sm bg-secondary px-2 py-1 text-xs capitalize">Verified {r.role.replace('_', ' ')}{r.area ? ` · ${r.area}` : ''}</span>)}</div>}</div>
+      <div className="flex items-center gap-4">{p?.avatar_url ? <AvatarImage path={p.avatar_url} className="size-16 rounded-full object-cover" /> : <div className="flex size-16 items-center justify-center rounded-full bg-secondary"><UserRound className="size-7 text-muted-foreground" /></div>}<div><p className="text-xs font-bold uppercase text-primary">STUDENT PORTAL</p><h1 className="mt-2 text-3xl sm:text-4xl">Hi, {p?.display_name || 'Student'}.</h1><p className="mt-2 text-sm text-muted-foreground">{[p?.faculty, p?.department, p?.level].filter(Boolean).join(' · ') || 'Add your faculty and level to personalise your portal.'}</p>{data.roles.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{data.roles.map(r => <span key={r.role + r.area} className="rounded-sm bg-secondary px-2 py-1 text-xs capitalize">Verified {r.role.replace('_', ' ')}{r.area ? ` · ${r.area}` : ''}</span>)}</div>}</div></div>
       <div className="flex gap-2"><Button asChild variant="outline"><Link to="/account"><Settings /> Edit profile</Link></Button><Button asChild><Link to="/submit">Submit a story</Link></Button></div>
     </div>
     {incomplete && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm"><span className="flex items-center gap-2"><UserRound className="size-4 text-primary" />Finish your profile so we can show updates for your faculty and level.</span><Button asChild size="sm"><Link to="/account">Complete profile</Link></Button></div>}
