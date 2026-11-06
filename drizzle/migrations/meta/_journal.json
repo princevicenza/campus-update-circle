@@ -113,6 +113,13 @@
       "when": 1793942583784,
       "tag": "0015_sponsored_admin_only",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793943236550,
+      "tag": "0016_admins_delete_post_images",
+      "breakpoints": true
     }
   ]
 }
