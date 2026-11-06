@@ -345,6 +345,8 @@ export type Database = {
         Row: {
           avatar_url: string
           department: string
+          digest_daily: boolean
+          digest_weekly: boolean
           display_name: string
           faculty: string
           id: string
@@ -354,6 +356,8 @@ export type Database = {
         Insert: {
           avatar_url?: string
           department?: string
+          digest_daily?: boolean
+          digest_weekly?: boolean
           display_name?: string
           faculty?: string
           id: string
@@ -363,6 +367,8 @@ export type Database = {
         Update: {
           avatar_url?: string
           department?: string
+          digest_daily?: boolean
+          digest_weekly?: boolean
           display_name?: string
           faculty?: string
           id?: string
