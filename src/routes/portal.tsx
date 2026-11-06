@@ -78,7 +78,7 @@ function Portal() {
       'One day at a time — you are doing great.',
     ];
     const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
-    setTagline(lines[dayOfYear % lines.length]);
+    setTagline(lines[dayOfYear % lines.length] ?? lines[0]!);
   }, []);
 
   if (!ready || (user && isLoading)) return <Shell><p className="campus-container py-12 text-sm">Loading your portal…</p></Shell>;
