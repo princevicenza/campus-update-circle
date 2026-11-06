@@ -78,6 +78,13 @@
       "when": 1793922002739,
       "tag": "0010_tighten_follows_permissions_ad_files",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793933711781,
+      "tag": "0011_opportunity_image_link",
+      "breakpoints": true
     }
   ]
 }
