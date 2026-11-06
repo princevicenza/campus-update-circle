@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { adPrice, isAdLive, adsAllowed } from '@/lib/campus/data';
+import { getLaunchAds } from '@/lib/campus/launch-placement';
 
 describe('self-serve advertising rules', () => {
+  it('keeps the launch video in both upper and lower placements without expiry', () => {
+    const ads = getLaunchAds();
+    expect(ads.map((ad) => ad.placement)).toEqual(['top', 'bottom']);
+    expect(ads[0]?.image_url).toEqual(ads[1]?.image_url);
+    expect(ads[0]?.image_url).toMatch(/campulse-launch\.mp4$/);
+    expect(ads.every((ad) => !('ends_at' in ad))).toBe(true);
+  });
   it('charges ₦15,000 per week for a top placement', () => {
     expect(adPrice('top', 1)).toBe(15000);
     expect(adPrice('top', 2)).toBe(30000);
