@@ -1,0 +1,1 @@
+CREATE POLICY editors_read_post_images ON storage.objects FOR SELECT TO authenticated USING (bucket_id='post-images' AND (public.is_editor() OR (storage.foldername(name))[1]=auth.uid()::text));
