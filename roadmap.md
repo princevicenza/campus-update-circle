@@ -20,4 +20,4 @@
 - [ ] Remove temporary digest-debug page and function after delivery is confirmed
 
 ## Launch video
-- [ ] Create the approved Campulse launch video using real OAU campus footage and a real OAU student presenter, not generated substitutes (blocked: owner supplies permissioned campus clips and the consenting student's recorded presentation).
+- [ ] Create the approved Campulse launch video using the prepared generated presenter and campus scenes; owner approved continuing with existing assets instead of waiting for real footage.
