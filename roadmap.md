@@ -20,4 +20,4 @@
 - [ ] Remove temporary digest-debug page and function after delivery is confirmed
 
 ## Launch video
-- [ ] Create the approved Campulse launch video using the prepared generated presenter and campus scenes; owner approved continuing with existing assets instead of waiting for real footage.
+- [x] Create the approved Campulse launch video using the prepared generated presenter and campus scenes; 27.76-second 1080p MP4 with speech, captions and logo exported, sampled frames and audio levels checked. User sound/lip-sync review remains recommended.
