@@ -13,3 +13,4 @@
 - [x] 8. Search — new /search page querying all published posts, header + menu links
 - [x] 9. Sponsored badge flow — editor can mark/unmark posts; badge shows on feed, lists, story, search
 - [x] 10. Brevo 300/day cap — digest capped at 280 recipients, batched sends (500/call)
+- [ ] Proxify r.mail CNAME in Cloudflare so email tracking links stop showing certificate errors (blocked: Cloudflare token sees no zones)
