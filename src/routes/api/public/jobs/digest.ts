@@ -100,21 +100,29 @@ export const Route = createFileRoute('/api/public/jobs/digest')({
   </div>
 </div>`;
 
+          queue.push({ email, html });
+        }
+
+        // Send in batched Brevo calls: one API request per BATCH_SIZE students,
+        // each with its own personalized content.
+        let sent = 0, failed = 0;
+        for (let i = 0; i < queue.length; i += BATCH_SIZE) {
+          const chunk = queue.slice(i, i + BATCH_SIZE);
           const res = await fetch('https://api.brevo.com/v3/smtp/email', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'api-key': BREVO_API_KEY },
             body: JSON.stringify({
               sender: { name: 'Campulse', email: 'hello@mycampulse.app' },
-              to: [{ email }],
-              subject: kind === 'weekly' ? `Your week on campus — ${day}` : `Your campus day in one minute — ${day}`,
-              htmlContent: html,
+              subject,
+              htmlContent: chunk[0]?.html ?? '',
+              messageVersions: chunk.map((c) => ({ to: [{ email: c.email }], subject, htmlContent: c.html })),
             }),
           });
-          if (res.ok) sent++;
-          else { failed++; console.error('[digest] send failed', res.status, await res.text()); }
+          if (res.ok) sent += chunk.length;
+          else { failed += chunk.length; console.error('[digest] batch send failed', res.status, await res.text()); }
         }
 
-        return Response.json({ kind, recipients: (profiles ?? []).length, sent, skipped, failed });
+        return Response.json({ kind, recipients: (profiles ?? []).length, sent, skipped, failed, capped: (profiles ?? []).length >= MAX_RECIPIENTS });
       },
     },
   },
