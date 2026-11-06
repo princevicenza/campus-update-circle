@@ -85,7 +85,6 @@ export const Route = createFileRoute('/api/public/jobs/digest')({
 
           if (!storyRows.length && !activity.length) { skipped++; continue; }
 
-          const day = new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' });
           const html = `<div style="max-width:560px;margin:0 auto;font-family:Arial,sans-serif;background:#ffffff;">
   <div style="padding:20px 24px;border-bottom:3px solid #e4573d;">
     <span style="font-size:22px;font-weight:800;color:#1a2233;">cam<span style="color:#e4573d;">pulse.</span></span>
