@@ -6,6 +6,7 @@ import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {Shell} from '@/components/Shell';
 import {Button} from '@/components/ui/button';
 import {PageIntro,SignInPrompt} from '@/components/campus/Forms';
+import {AvatarImage} from '@/components/campus/AvatarImage';
 import {useStudent} from '@/components/campus/AuthProvider';
 import {supabase} from '@/integrations/supabase/client';
 import {faculties,directory,levels,dateLabel} from '@/lib/campus/data';

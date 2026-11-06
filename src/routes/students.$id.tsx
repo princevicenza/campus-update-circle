@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/campus/queries';
 import { compactCount, dateLabel } from '@/lib/campus/data';
 import { VerifiedBadge, useVerifiedRoles } from '@/components/campus/VerifiedBadge';
+import { AvatarImage } from '@/components/campus/AvatarImage';
 import { FollowButton, ViewCount } from '@/components/campus/Social';
 
 export const Route = createFileRoute('/students/$id')({
@@ -32,7 +33,7 @@ function StudentProfile() {
       <div className="campus-container max-w-3xl py-10">
         {isLoading ? <p className="text-sm">Loading profile…</p> : !p ? <h1 className="text-2xl">This student profile is not available.</h1> : <>
           <div className="flex flex-wrap items-center gap-5">
-            {p.avatar_url ? <img src={p.avatar_url} alt="" className="size-20 rounded-full object-cover" /> : <div className="flex size-20 items-center justify-center rounded-full bg-secondary"><UserRound className="size-9 text-muted-foreground" /></div>}
+            {p.avatar_url ? <AvatarImage path={p.avatar_url} className="size-20 rounded-full object-cover" /> : <div className="flex size-20 items-center justify-center rounded-full bg-secondary"><UserRound className="size-9 text-muted-foreground" /></div>}
             <div className="min-w-0 flex-1">
               <h1 className="text-3xl">{p.display_name}<VerifiedBadge roles={badges[id]} /></h1>
               <p className="mt-1 text-sm text-muted-foreground">{[p.faculty, p.department, p.level].filter(Boolean).join(' · ') || 'OAU student'}</p>
