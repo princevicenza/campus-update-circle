@@ -44,7 +44,10 @@ export const Route = createFileRoute('/api/public/jobs/digest')({
           .eq(kind === 'weekly' ? 'digest_weekly' : 'digest_daily', true)
           .limit(MAX_RECIPIENTS);
 
-        let sent = 0, skipped = 0, failed = 0;
+        let skipped = 0;
+        const day = new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' });
+        const subject = kind === 'weekly' ? `Your week on campus — ${day}` : `Your campus day in one minute — ${day}`;
+        const queue: { email: string; html: string }[] = [];
 
         for (const p of profiles ?? []) {
           const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(p.id);
