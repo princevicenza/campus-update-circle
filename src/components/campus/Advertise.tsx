@@ -20,16 +20,18 @@ export type Ad = {
 };
 
 export function adImageSrc(imagePath: string) {
+  if (imagePath.startsWith('/__l5e/assets-v1/')) return imagePath;
   return imagePath ? `/api/public/ad-creative/${imagePath}` : '';
 }
 
 export const isAdVideo = (path: string) => /\.(mp4|webm|mov|m4v)$/i.test(path);
 
 export function SponsoredAd({ ad }: { ad: Ad }) {
+  const video = isAdVideo(ad.image_url);
   const inner = (
     <>
       <p className="text-[10px] font-bold uppercase text-primary">Sponsored</p>
-      <div className="mt-2 flex items-start gap-4">
+      <div className="mt-2 flex flex-wrap items-start gap-4 sm:flex-nowrap">
         {ad.image_url && isAdVideo(ad.image_url) ? (
           <video
             src={adImageSrc(ad.image_url)}
@@ -66,6 +68,8 @@ export function SponsoredAd({ ad }: { ad: Ad }) {
     </>
   );
   const className = 'block rounded-lg border border-border bg-secondary/40 p-5';
+  // Video controls must not sit inside a link: play/unmute should not navigate.
+  if (video) return <div className={className}>{inner}{ad.link_url && <a href={ad.link_url} target="_blank" rel="sponsored noopener" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">Visit {ad.business}<ArrowUpRight className="size-3" /></a>}</div>;
   return ad.link_url ? (
     <a href={ad.link_url} target="_blank" rel="sponsored noopener" className={className}>
       {inner}

@@ -13,3 +13,4 @@
 - Persist user participation in Cloud tables protected by RLS; roles live separately from editable profiles and publishing requires an editor/admin role.
 - Keep public pages readable without sign-in and require verified sessions for participation; private Lecture Room content is restricted by membership policies.
 - Public community totals use restricted aggregate RPCs; anonymous visit IDs deduplicate production browser visits, while preview traffic is excluded and account identities never leave the count function.
+- Owner-managed house promotions use browser-safe placement data and the shared SponsoredAd renderer; CDN video pointers stay in project assets, and video controls remain outside navigation links.
