@@ -91,7 +91,7 @@ export const Route = createFileRoute('/api/public/jobs/digest')({
     ${section('Your activity', activity)}
     ${section(kind === 'weekly' ? 'This week on campus' : 'Today on campus', storyRows)}
     <p style="margin-top:24px;"><a href="${SITE}/portal" style="display:inline-block;background:#e4573d;color:#ffffff;padding:10px 18px;border-radius:6px;font-size:13px;font-weight:bold;text-decoration:none;">Open your student portal</a></p>
-    <p style="margin-top:24px;font-size:11px;color:#999;">You asked for ${kind} summaries in your Campulse profile. Turn them off anytime on your <a href="${SITE}/account" style="color:#e4573d;">profile page</a>. {{{unsubscribe}}}</p>
+    <p style="margin-top:24px;font-size:11px;color:#999;">You asked for ${kind} summaries in your Campulse profile. Turn them off anytime on your <a href="${SITE}/account" style="color:#e4573d;">profile page</a>. {{ unsubscribe }}</p>
   </div>
 </div>`;
 
