@@ -33,6 +33,7 @@ import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callba
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
 import { Route as StudentsIdRouteImport } from './routes/students.$id'
 import { Route as ApiPublicAdCreativeSplatRouteImport } from './routes/api/public/ad-creative/$'
+import { Route as ApiPublicPostImageSplatRouteImport } from './routes/api/public/post-image/$'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -156,6 +157,11 @@ const ApiPublicAdCreativeSplatRoute =
     path: '/api/public/ad-creative/$',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPostImageSplatRoute = ApiPublicPostImageSplatRouteImport.update({
+  id: '/api/public/post-image/$',
+  path: '/api/public/post-image/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
+  '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
+  '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
+  '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
@@ -272,6 +281,7 @@ export interface FileRouteTypes {
     | '/stories/$id'
     | '/students/$id'
     | '/api/public/ad-creative/$'
+    | '/api/public/post-image/$'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -299,6 +309,7 @@ export interface FileRouteTypes {
     | '/stories/$id'
     | '/students/$id'
     | '/api/public/ad-creative/$'
+    | '/api/public/post-image/$'
     | '/lovable/email/transactional/preview'
   id:
     | '__root__'
@@ -326,6 +337,7 @@ export interface FileRouteTypes {
     | '/stories/$id'
     | '/students/$id'
     | '/api/public/ad-creative/$'
+    | '/api/public/post-image/$'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
@@ -353,6 +365,7 @@ export interface RootRouteChildren {
   StoriesIdRoute: typeof StoriesIdRoute
   StudentsIdRoute: typeof StudentsIdRoute
   ApiPublicAdCreativeSplatRoute: typeof ApiPublicAdCreativeSplatRoute
+  ApiPublicPostImageSplatRoute: typeof ApiPublicPostImageSplatRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -526,6 +539,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAdCreativeSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/post-image/$': {
+      id: '/api/public/post-image/$'
+      path: '/api/public/post-image/$'
+      fullPath: '/api/public/post-image/$'
+      preLoaderRoute: typeof ApiPublicPostImageSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -572,6 +592,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoriesIdRoute: StoriesIdRoute,
   StudentsIdRoute: StudentsIdRoute,
   ApiPublicAdCreativeSplatRoute: ApiPublicAdCreativeSplatRoute,
+  ApiPublicPostImageSplatRoute: ApiPublicPostImageSplatRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport

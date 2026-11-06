@@ -56,8 +56,14 @@ export function Listings({ type }: { type: 'Events' | 'Opportunities' }) {
         {list.length ? (
           <div className="grid gap-5 md:grid-cols-3">
             {list.map((p) => (
-              <Link key={p.id} to="/stories/$id" params={{ id: p.id }} className="rounded-lg border border-border p-6">
-                <Icon className="size-6 text-primary" />
+              <div key={p.id} className="flex flex-col overflow-hidden rounded-lg border border-border">
+                {p.image_url && (
+                  <Link to="/stories/$id" params={{ id: p.id }}>
+                    <img src={`/api/public/post-image/${p.image_url}`} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+                  </Link>
+                )}
+                <Link to="/stories/$id" params={{ id: p.id }} className="block flex-1 p-6">
+                {!p.image_url && <Icon className="size-6 text-primary" />}
                 <p className="mt-4 text-[10px] font-bold text-primary">
                   {p.sponsored ? 'SPONSORED · ' : ''}
                   {p.faculty || 'CAMPUS-WIDE'}
@@ -80,7 +86,17 @@ export function Listings({ type }: { type: 'Events' | 'Opportunities' }) {
                 <p className="mt-4 text-[10px] text-muted-foreground">
                   Source: {p.source} · {dateLabel(p.created_at)}
                 </p>
-              </Link>
+                </Link>
+                {p.link_url && (
+                  <div className="px-6 pb-6">
+                    <Button asChild size="sm" className="w-full">
+                      <a href={p.link_url} target="_blank" rel="noopener noreferrer">
+                        Apply / open link <ArrowUpRight />
+                      </a>
+                    </Button>
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         ) : (

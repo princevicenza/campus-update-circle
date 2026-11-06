@@ -276,7 +276,9 @@ export type Database = {
           event_date: string | null
           faculty: string
           id: string
+          image_url: string
           level: string
+          link_url: string
           location: string
           source: string
           sponsored: boolean
@@ -297,7 +299,9 @@ export type Database = {
           event_date?: string | null
           faculty?: string
           id?: string
+          image_url?: string
           level?: string
+          link_url?: string
           location?: string
           source: string
           sponsored?: boolean
@@ -318,7 +322,9 @@ export type Database = {
           event_date?: string | null
           faculty?: string
           id?: string
+          image_url?: string
           level?: string
+          link_url?: string
           location?: string
           source?: string
           sponsored?: boolean
