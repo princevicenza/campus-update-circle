@@ -92,6 +92,13 @@
       "when": 1793934181779,
       "tag": "0012_editors_view_post_images",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793934808994,
+      "tag": "0013_lecture_room_upgrades",
+      "breakpoints": true
     }
   ]
 }
