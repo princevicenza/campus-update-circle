@@ -57,6 +57,9 @@ function Portal() {
   const feed = forYou(campus.posts, p ?? { faculty: '', department: '', level: '' }).slice(0, 6);
   const reminders = data.saved.filter(s => s.remind_at && new Date(s.remind_at) > new Date()).sort((a, b) => a.remind_at!.localeCompare(b.remind_at!));
   const incomplete = !p?.faculty || !p?.level;
+  // Greeting follows the visitor's own device clock (their time zone).
+  const hour = new Date().getHours();
+  const greeting = () => hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return <Shell><div className="campus-container py-8">
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
