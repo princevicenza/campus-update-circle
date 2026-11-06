@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS digest_daily boolean NOT NULL DEFAULT false, ADD COLUMN IF NOT EXISTS digest_weekly boolean NOT NULL DEFAULT false;
