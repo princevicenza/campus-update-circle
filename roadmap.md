@@ -7,6 +7,7 @@
 - [ ] Owner supplies permissioned campus photos, real news, official contact/social links, and first editor account.
 
 ## Current batch (owner approved)
+- [x] Add public running visit and registered-subscriber totals without identities; verified real counts, repeat-visit deduplication and phone layout. Publishing required for production counting.
 - [x] 5. Mobile layout pass — all 19 pages tested at 390px, no overflow; menu/search verified
 - [x] 6. Weekly newsletter live test — fired 04:34 UTC, sent OK, schedule restored to Sat 08:37
 - [x] 7. Email-change form added to account page; forgot-password flow verified working

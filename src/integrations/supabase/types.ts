@@ -608,6 +608,21 @@ export type Database = {
         }
         Relationships: []
       }
+      site_visits: {
+        Row: {
+          session_id: string
+          started_at: string
+        }
+        Insert: {
+          session_id: string
+          started_at?: string
+        }
+        Update: {
+          session_id?: string
+          started_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           area: string
@@ -660,6 +675,14 @@ export type Database = {
         }[]
       }
       admin_revoke_role: { Args: { role_row: string }; Returns: undefined }
+      community_totals: {
+        Args: never
+        Returns: {
+          counting_since: string
+          registered_subscribers: number
+          total_visits: number
+        }[]
+      }
       delete_my_blog: { Args: { post: string }; Returns: undefined }
       delete_my_room: { Args: { room: string }; Returns: undefined }
       edit_my_blog:
@@ -687,6 +710,7 @@ export type Database = {
         }[]
       }
       record_post_view: { Args: { post: string }; Returns: undefined }
+      record_site_visit: { Args: { visit_id: string }; Returns: undefined }
       reset_room_invite: { Args: { room: string }; Returns: string }
       review_role_application: {
         Args: { application: string; approve: boolean }
