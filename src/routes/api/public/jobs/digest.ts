@@ -6,7 +6,10 @@ import { authenticateCronRequest } from '@/integrations/supabase/cron-auth';
 // Sender hello@mycampulse.app must be verified in the Brevo dashboard.
 
 const SITE = 'https://mycampulse.app';
-const MAX_RECIPIENTS = 200;
+// Brevo's free plan allows 300 emails/day. Stay under it: each digest run
+// caps recipients and sends in batched API calls (up to 500 per call).
+const MAX_RECIPIENTS = 280;
+const BATCH_SIZE = 500;
 
 function esc(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -41,7 +44,10 @@ export const Route = createFileRoute('/api/public/jobs/digest')({
           .eq(kind === 'weekly' ? 'digest_weekly' : 'digest_daily', true)
           .limit(MAX_RECIPIENTS);
 
-        let sent = 0, skipped = 0, failed = 0;
+        let skipped = 0;
+        const day = new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' });
+        const subject = kind === 'weekly' ? `Your week on campus — ${day}` : `Your campus day in one minute — ${day}`;
+        const queue: { email: string; html: string }[] = [];
 
         for (const p of profiles ?? []) {
           const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(p.id);
@@ -79,7 +85,6 @@ export const Route = createFileRoute('/api/public/jobs/digest')({
 
           if (!storyRows.length && !activity.length) { skipped++; continue; }
 
-          const day = new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' });
           const html = `<div style="max-width:560px;margin:0 auto;font-family:Arial,sans-serif;background:#ffffff;">
   <div style="padding:20px 24px;border-bottom:3px solid #e4573d;">
     <span style="font-size:22px;font-weight:800;color:#1a2233;">cam<span style="color:#e4573d;">pulse.</span></span>
@@ -95,21 +100,29 @@ export const Route = createFileRoute('/api/public/jobs/digest')({
   </div>
 </div>`;
 
+          queue.push({ email, html });
+        }
+
+        // Send in batched Brevo calls: one API request per BATCH_SIZE students,
+        // each with its own personalized content.
+        let sent = 0, failed = 0;
+        for (let i = 0; i < queue.length; i += BATCH_SIZE) {
+          const chunk = queue.slice(i, i + BATCH_SIZE);
           const res = await fetch('https://api.brevo.com/v3/smtp/email', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'api-key': BREVO_API_KEY },
             body: JSON.stringify({
               sender: { name: 'Campulse', email: 'hello@mycampulse.app' },
-              to: [{ email }],
-              subject: kind === 'weekly' ? `Your week on campus — ${day}` : `Your campus day in one minute — ${day}`,
-              htmlContent: html,
+              subject,
+              htmlContent: chunk[0]?.html ?? '',
+              messageVersions: chunk.map((c) => ({ to: [{ email: c.email }], subject, htmlContent: c.html })),
             }),
           });
-          if (res.ok) sent++;
-          else { failed++; console.error('[digest] send failed', res.status, await res.text()); }
+          if (res.ok) sent += chunk.length;
+          else { failed += chunk.length; console.error('[digest] batch send failed', res.status, await res.text()); }
         }
 
-        return Response.json({ kind, recipients: (profiles ?? []).length, sent, skipped, failed });
+        return Response.json({ kind, recipients: (profiles ?? []).length, sent, skipped, failed, capped: (profiles ?? []).length >= MAX_RECIPIENTS });
       },
     },
   },
