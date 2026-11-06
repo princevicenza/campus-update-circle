@@ -18,3 +18,6 @@
 - [ ] Publish the app — live site still runs the old digest template ({{{unsubscribe}}} error), so scheduled emails fail until published
 - [ ] Create first real editor accounts and assign editorial roles (blocked: need their names + emails from owner)
 - [ ] Remove temporary digest-debug page and function after delivery is confirmed
+
+## Launch video
+- [ ] Create the approved Campulse launch video using real OAU campus footage and a real OAU student presenter, not generated substitutes (blocked: owner supplies permissioned campus clips and the consenting student's recorded presentation).
