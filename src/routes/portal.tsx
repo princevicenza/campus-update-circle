@@ -50,9 +50,35 @@ function Portal() {
   // Greeting follows the visitor's own device clock (their time zone).
   // Set after hydration so server and browser never render different text.
   const [greeting, setGreeting] = useState('Hi');
+  const [tagline, setTagline] = useState('');
   useEffect(() => {
-    const h = new Date().getHours();
+    const now = new Date();
+    const h = now.getHours();
     setGreeting(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
+    // Special calendar days first, then Friday/Monday flavor, then a daily rotating line.
+    const md = `${now.getMonth() + 1}-${now.getDate()}`;
+    const special: Record<string, string> = {
+      '1-1': 'Happy New Year — may this one be your best on campus.',
+      '2-14': "Happy Valentine's Day — spread a little love today.",
+      '10-1': 'Happy Independence Day, Nigeria.',
+      '12-25': 'Merry Christmas — enjoy the break, you earned it.',
+      '12-26': 'Happy Boxing Day — rest well.',
+    };
+    if (special[md]) { setTagline(special[md]); return; }
+    const day = now.getDay();
+    if (day === 5) { setTagline('TGIF — you made it through the week.'); return; }
+    if (day === 1) { setTagline('Fresh week, fresh signal. Make it count.'); return; }
+    const lines = [
+      'Campus is buzzing — stay plugged in.',
+      'Another day, another signal.',
+      'Your campus, your story. Own today.',
+      'Something is always happening — check the feed.',
+      'Small steps today, big wins by semester end.',
+      'Stay curious, stay connected.',
+      'One day at a time — you are doing great.',
+    ];
+    const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
+    setTagline(lines[dayOfYear % lines.length] ?? lines[0]!);
   }, []);
 
   if (!ready || (user && isLoading)) return <Shell><p className="campus-container py-12 text-sm">Loading your portal…</p></Shell>;
@@ -68,7 +94,7 @@ function Portal() {
 
   return <Shell><div className="campus-container py-8">
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-      <div className="flex items-center gap-4">{p?.avatar_url ? <AvatarImage path={p.avatar_url} className="size-16 rounded-full object-cover" /> : <div className="flex size-16 items-center justify-center rounded-full bg-secondary"><UserRound className="size-7 text-muted-foreground" /></div>}<div><p className="text-xs font-bold uppercase text-primary">STUDENT PORTAL</p><h1 className="mt-2 text-3xl sm:text-4xl">{greeting}, {p?.display_name || 'Student'}.</h1><p className="mt-2 text-sm text-muted-foreground">{[p?.faculty, p?.department, p?.level].filter(Boolean).join(' · ') || 'Add your faculty and level to personalise your portal.'}</p>{data.roles.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{data.roles.map(r => <span key={r.role + r.area} className="rounded-sm bg-secondary px-2 py-1 text-xs capitalize">Verified {r.role.replace('_', ' ')}{r.area ? ` · ${r.area}` : ''}</span>)}</div>}</div></div>
+      <div className="flex items-center gap-4">{p?.avatar_url ? <AvatarImage path={p.avatar_url} className="size-16 rounded-full object-cover" /> : <div className="flex size-16 items-center justify-center rounded-full bg-secondary"><UserRound className="size-7 text-muted-foreground" /></div>}<div><p className="text-xs font-bold uppercase text-primary">STUDENT PORTAL</p><h1 className="mt-2 text-3xl sm:text-4xl">{greeting}, {p?.display_name || 'Student'}.</h1>{tagline && <p className="mt-1 text-sm font-medium text-primary">{tagline}</p>}<p className="mt-2 text-sm text-muted-foreground">{[p?.faculty, p?.department, p?.level].filter(Boolean).join(' · ') || 'Add your faculty and level to personalise your portal.'}</p>{data.roles.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{data.roles.map(r => <span key={r.role + r.area} className="rounded-sm bg-secondary px-2 py-1 text-xs capitalize">Verified {r.role.replace('_', ' ')}{r.area ? ` · ${r.area}` : ''}</span>)}</div>}</div></div>
       <div className="flex gap-2"><Button asChild variant="outline"><Link to="/account"><Settings /> Edit profile</Link></Button><Button asChild><Link to="/submit">Submit a story</Link></Button></div>
     </div>
     {incomplete && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm"><span className="flex items-center gap-2"><UserRound className="size-4 text-primary" />Finish your profile so we can show updates for your faculty and level.</span><Button asChild size="sm"><Link to="/account">Complete profile</Link></Button></div>}
