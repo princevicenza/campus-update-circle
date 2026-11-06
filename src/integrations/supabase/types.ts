@@ -133,6 +133,8 @@ export type Database = {
           author_name: string
           body: string
           created_at: string
+          file_name: string
+          file_path: string
           id: string
           kind: string
           pinned: boolean
@@ -144,6 +146,8 @@ export type Database = {
           author_name: string
           body: string
           created_at?: string
+          file_name?: string
+          file_path?: string
           id?: string
           kind?: string
           pinned?: boolean
@@ -155,6 +159,8 @@ export type Database = {
           author_name?: string
           body?: string
           created_at?: string
+          file_name?: string
+          file_path?: string
           id?: string
           kind?: string
           pinned?: boolean
@@ -466,20 +472,49 @@ export type Database = {
         }
         Relationships: []
       }
+      room_invites: {
+        Row: {
+          code: string
+          created_at: string
+          room_id: string
+        }
+        Insert: {
+          code?: string
+          created_at?: string
+          room_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_invites_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: true
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       room_members: {
         Row: {
           created_at: string
           room_id: string
+          status: string
           user_id: string
         }
         Insert: {
           created_at?: string
           room_id: string
+          status?: string
           user_id?: string
         }
         Update: {
           created_at?: string
           room_id?: string
+          status?: string
           user_id?: string
         }
         Relationships: [
@@ -500,8 +535,11 @@ export type Database = {
           id: string
           kind: string
           level: string
+          locked: boolean
           name: string
           owner_id: string
+          privacy: string
+          require_approval: boolean
           rules: string
         }
         Insert: {
@@ -511,8 +549,11 @@ export type Database = {
           id?: string
           kind?: string
           level?: string
+          locked?: boolean
           name: string
           owner_id?: string
+          privacy?: string
+          require_approval?: boolean
           rules?: string
         }
         Update: {
@@ -522,8 +563,11 @@ export type Database = {
           id?: string
           kind?: string
           level?: string
+          locked?: boolean
           name?: string
           owner_id?: string
+          privacy?: string
+          require_approval?: boolean
           rules?: string
         }
         Relationships: []
@@ -611,6 +655,7 @@ export type Database = {
       }
       admin_revoke_role: { Args: { role_row: string }; Returns: undefined }
       delete_my_blog: { Args: { post: string }; Returns: undefined }
+      delete_my_room: { Args: { room: string }; Returns: undefined }
       edit_my_blog:
         | {
             Args: { new_body: string; new_title: string; post: string }
@@ -627,6 +672,7 @@ export type Database = {
           }
       is_admin: { Args: never; Returns: boolean }
       is_editor: { Args: never; Returns: boolean }
+      join_room_with_code: { Args: { invite: string }; Returns: string }
       poll_results: {
         Args: { poll: string }
         Returns: {
@@ -635,6 +681,7 @@ export type Database = {
         }[]
       }
       record_post_view: { Args: { post: string }; Returns: undefined }
+      reset_room_invite: { Args: { room: string }; Returns: string }
       review_role_application: {
         Args: { application: string; approve: boolean }
         Returns: undefined
@@ -650,7 +697,17 @@ export type Database = {
         }[]
       }
       room_access: { Args: { room: string }; Returns: boolean }
+      room_locked: { Args: { room: string }; Returns: boolean }
+      room_member_list: {
+        Args: { room: string }
+        Returns: {
+          display_name: string
+          status: string
+          user_id: string
+        }[]
+      }
       room_moderator: { Args: { room: string }; Returns: boolean }
+      room_owner: { Args: { room: string }; Returns: boolean }
       set_role_publish: {
         Args: { allowed: boolean; target_role: string }
         Returns: undefined
