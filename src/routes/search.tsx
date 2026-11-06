@@ -9,7 +9,7 @@ import {pageHead} from '@/lib/campus/queries';
 import {dateLabel,blogLabel} from '@/lib/campus/data';
 
 export const Route=createFileRoute('/search')({
-  validateSearch:(s:Record<string,unknown>)=>({q:typeof s.q==='string'?s.q:''}),
+  validateSearch:(s:Record<string,unknown>):{q:string}=>({q:typeof s['q']==='string'?s['q']:''}),
   head:()=>pageHead('Search Campulse','Search stories, events, and opportunities across Campulse.'),
   component:SearchPage});
 
