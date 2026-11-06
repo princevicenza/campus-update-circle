@@ -4,7 +4,12 @@
 - [ ] Add Lecture Room memberships, discussion, resources, anonymous questions, and study groups.
 - [ ] Add editorial moderation and advertising inquiries.
 - [ ] Verify key flows and phone/computer layouts.
-- [ ] Owner supplies permissioned campus photos, real news, official contact/social links, and first editor account.- [x] Investigate user report: app verified healthy (build OK, pages 200, JS alive, no errors) — likely the brief preview restart during email setup
-- [x] Send user's welcome email end-to-end — sent 22:17 UTC, confirmed in delivery log
+- [ ] Owner supplies permissioned campus photos, real news, official contact/social links, and first editor account.
 
-- [x] Blog sections (News, Opinion, Tech, Lifestyle) shown in the campus feed
+## Current batch (owner approved)
+- [ ] 5. Mobile layout pass — test every page at phone width, fix breakage
+- [ ] 6. Weekly newsletter live test — trigger Saturday digest, confirm delivery
+- [ ] 7. Forgot-password and email-change polish
+- [ ] 8. Search for stories/updates
+- [ ] 9. Sponsored badge flow for paid posts
+- [ ] 10. Brevo 300/day cap — batch sending + monitoring
