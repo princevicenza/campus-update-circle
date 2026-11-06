@@ -6,7 +6,10 @@ import { authenticateCronRequest } from '@/integrations/supabase/cron-auth';
 // Sender hello@mycampulse.app must be verified in the Brevo dashboard.
 
 const SITE = 'https://mycampulse.app';
-const MAX_RECIPIENTS = 200;
+// Brevo's free plan allows 300 emails/day. Stay under it: each digest run
+// caps recipients and sends in batched API calls (up to 500 per call).
+const MAX_RECIPIENTS = 280;
+const BATCH_SIZE = 500;
 
 function esc(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);

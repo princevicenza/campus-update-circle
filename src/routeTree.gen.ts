@@ -28,6 +28,7 @@ import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RelationshipRouteImport } from './routes/relationship'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callback'
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
@@ -132,6 +133,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubmitRoute = SubmitRouteImport.update({
   id: '/submit',
   path: '/submit',
@@ -195,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
   '/submit': typeof SubmitRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
@@ -224,6 +231,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
   '/submit': typeof SubmitRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
   '/submit': typeof SubmitRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/relationship'
     | '/reset-password'
+    | '/search'
     | '/submit'
     | '/advertise/callback'
     | '/stories/$id'
@@ -314,6 +324,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/relationship'
     | '/reset-password'
+    | '/search'
     | '/submit'
     | '/advertise/callback'
     | '/stories/$id'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/relationship'
     | '/reset-password'
+    | '/search'
     | '/submit'
     | '/advertise/callback'
     | '/stories/$id'
@@ -373,6 +385,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RelationshipRoute: typeof RelationshipRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SearchRoute: typeof SearchRoute
   SubmitRoute: typeof SubmitRoute
   StoriesIdRoute: typeof StoriesIdRoute
   StudentsIdRoute: typeof StudentsIdRoute
@@ -517,6 +530,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/submit': {
       id: '/submit'
       path: '/submit'
@@ -608,6 +628,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RelationshipRoute: RelationshipRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SearchRoute: SearchRoute,
   SubmitRoute: SubmitRoute,
   StoriesIdRoute: StoriesIdRoute,
   StudentsIdRoute: StudentsIdRoute,
