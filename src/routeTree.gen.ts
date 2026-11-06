@@ -33,6 +33,7 @@ import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callba
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
 import { Route as StudentsIdRouteImport } from './routes/students.$id'
 import { Route as ApiPublicAdCreativeSplatRouteImport } from './routes/api/public/ad-creative/$'
+import { Route as ApiPublicJobsDigestRouteImport } from './routes/api/public/jobs/digest'
 import { Route as ApiPublicPostImageSplatRouteImport } from './routes/api/public/post-image/$'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -157,6 +158,11 @@ const ApiPublicAdCreativeSplatRoute =
     path: '/api/public/ad-creative/$',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicJobsDigestRoute = ApiPublicJobsDigestRouteImport.update({
+  id: '/api/public/jobs/digest',
+  path: '/api/public/jobs/digest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPostImageSplatRoute = ApiPublicPostImageSplatRouteImport.update({
   id: '/api/public/post-image/$',
   path: '/api/public/post-image/$',
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
+  '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
   '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
+  '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
   '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -251,6 +259,7 @@ export interface FileRoutesById {
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
+  '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
   '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -281,6 +290,7 @@ export interface FileRouteTypes {
     | '/stories/$id'
     | '/students/$id'
     | '/api/public/ad-creative/$'
+    | '/api/public/jobs/digest'
     | '/api/public/post-image/$'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -309,6 +319,7 @@ export interface FileRouteTypes {
     | '/stories/$id'
     | '/students/$id'
     | '/api/public/ad-creative/$'
+    | '/api/public/jobs/digest'
     | '/api/public/post-image/$'
     | '/lovable/email/transactional/preview'
   id:
@@ -337,6 +348,7 @@ export interface FileRouteTypes {
     | '/stories/$id'
     | '/students/$id'
     | '/api/public/ad-creative/$'
+    | '/api/public/jobs/digest'
     | '/api/public/post-image/$'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -365,6 +377,7 @@ export interface RootRouteChildren {
   StoriesIdRoute: typeof StoriesIdRoute
   StudentsIdRoute: typeof StudentsIdRoute
   ApiPublicAdCreativeSplatRoute: typeof ApiPublicAdCreativeSplatRoute
+  ApiPublicJobsDigestRoute: typeof ApiPublicJobsDigestRoute
   ApiPublicPostImageSplatRoute: typeof ApiPublicPostImageSplatRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -539,6 +552,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAdCreativeSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/digest': {
+      id: '/api/public/jobs/digest'
+      path: '/api/public/jobs/digest'
+      fullPath: '/api/public/jobs/digest'
+      preLoaderRoute: typeof ApiPublicJobsDigestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/post-image/$': {
       id: '/api/public/post-image/$'
       path: '/api/public/post-image/$'
@@ -592,6 +612,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoriesIdRoute: StoriesIdRoute,
   StudentsIdRoute: StudentsIdRoute,
   ApiPublicAdCreativeSplatRoute: ApiPublicAdCreativeSplatRoute,
+  ApiPublicJobsDigestRoute: ApiPublicJobsDigestRoute,
   ApiPublicPostImageSplatRoute: ApiPublicPostImageSplatRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
