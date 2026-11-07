@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Eye, Heart, Pencil, Share2, Trash2, UserCheck, UserPlus } from 'lucide-react';
+import { Eye, Heart, Pencil, Share2, Trash2, UserCheck, UserPlus, UserRound, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { compactCount, blogSections } from '@/lib/campus/data';
+import { AvatarImage } from '@/components/campus/AvatarImage';
+import { MessageButton, useMemberCard } from '@/components/campus/DirectMessages';
 import { notifyBlogActivity } from '@/lib/campus/email.functions';
 
 /** Counts one view per story per browser session. */
@@ -126,10 +128,9 @@ export function BlogOwnerTools({ postId, authorId, title, body, section }: { pos
   );
 }
 
-/** Followers / following lists for a student's portal. */
-export function FollowersPanel({ userId }: { userId: string }) {
-  const [tab, setTab] = useState<'followers' | 'following'>('followers');
-  const { data } = useQuery({
+/** Followers / following lists (shared by the dashboard stats and community card). */
+export function useFollowLists(userId: string) {
+  return useQuery({
     queryKey: ['follow-lists', userId],
     queryFn: async () => {
       const [a, b] = await Promise.all([
@@ -140,25 +141,49 @@ export function FollowersPanel({ userId }: { userId: string }) {
       const following = (b.data ?? []).map((r) => r.following_id);
       const ids = [...new Set([...followers, ...following])];
       const { data: names } = ids.length ? await supabase.rpc('student_names', { user_ids: ids }) : { data: [] };
-      const nameOf = new Map((names ?? []).map((n) => [n.id, n.display_name]));
-      const toList = (l: string[]) => l.map((id) => ({ id, name: nameOf.get(id) || 'Student' }));
+      const byId = new Map((names ?? []).map((n) => [n.id, n]));
+      const toList = (l: string[]) => l.map((id) => ({ id, name: byId.get(id)?.display_name || 'Student', avatar: byId.get(id)?.avatar_url || '' }));
       return { followers: toList(followers), following: toList(following) };
     },
   });
+}
+
+function CommunityRow({ id, name, avatar }: { id: string; name: string; avatar: string }) {
+  const { data: card } = useMemberCard(id);
+  return (
+    <li className="flex items-center gap-3 py-3">
+      <Link to="/students/$id" params={{ id }} className="shrink-0">{avatar ? <AvatarImage path={avatar} className="size-10 rounded-full object-cover" /> : <span className="flex size-10 items-center justify-center rounded-full bg-secondary"><UserRound className="size-4 text-muted-foreground" /></span>}</Link>
+      <div className="min-w-0 flex-1"><Link to="/students/$id" params={{ id }} className="block truncate text-sm font-semibold hover:text-primary">{name}</Link>{card?.username && <p className="truncate text-xs text-muted-foreground">@{card.username}</p>}</div>
+      <MessageButton studentId={id} />
+    </li>
+  );
+}
+
+export function FollowersPanel({ userId }: { userId: string }) {
+  const [tab, setTab] = useState<'followers' | 'following'>('followers');
+  const { data } = useFollowLists(userId);
   const list = data?.[tab] ?? [];
   return (
-    <section className="mb-6 rounded-lg border border-border p-5">
+    <section id="community" className="mb-6 scroll-mt-24 rounded-lg border border-border p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg"><UserCheck className="size-4 text-primary" />Your community</h2>
-        <Button asChild variant="ghost" size="sm"><Link to="/students/$id" params={{ id: userId }}>View public profile</Link></Button>
+        <div className="flex flex-wrap gap-1">
+          <Button asChild variant="outline" size="sm"><Link to="/members"><Users />Explore members</Link></Button>
+          <Button asChild variant="ghost" size="sm"><Link to="/students/$id" params={{ id: userId }}>View public profile</Link></Button>
+        </div>
       </div>
-      <div className="mb-3 flex gap-2">
+      <div className="mb-1 flex gap-2">
         <Button size="sm" variant={tab === 'followers' ? 'default' : 'outline'} onClick={() => setTab('followers')}>{compactCount(data?.followers.length ?? 0)} Followers</Button>
         <Button size="sm" variant={tab === 'following' ? 'default' : 'outline'} onClick={() => setTab('following')}>{compactCount(data?.following.length ?? 0)} Following</Button>
       </div>
       {list.length ? (
-        <ul className="flex flex-wrap gap-2">{list.map((s) => <li key={s.id}><Link to="/students/$id" params={{ id: s.id }} className="inline-block rounded-full bg-secondary px-3 py-1 text-xs font-semibold hover:text-primary">{s.name}</Link></li>)}</ul>
-      ) : <p className="text-sm text-muted-foreground">{tab === 'followers' ? 'No followers yet. Share your blogs to grow your audience.' : 'You are not following anyone yet.'}</p>}
+        <ul className="divide-y divide-border">{list.map((s) => <CommunityRow key={s.id} {...s} />)}</ul>
+      ) : (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm">
+          <span className="text-muted-foreground">{tab === 'followers' ? 'No followers yet. Share your blogs and follow people to grow your circle.' : 'You are not following anyone yet.'}</span>
+          <Button asChild size="sm"><Link to="/members"><Users />Find people to follow</Link></Button>
+        </div>
+      )}
     </section>
   );
 }
