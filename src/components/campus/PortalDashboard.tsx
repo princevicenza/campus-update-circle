@@ -16,7 +16,7 @@ import { AvatarImage } from '@/components/campus/AvatarImage';
 import { GraduateUpdates } from '@/components/campus/GraduateUpdates';
 
 function Section({ icon: Icon, title, action, children }: { icon: typeof Bell; title: string; action?: React.ReactNode; children: React.ReactNode }) {
-  return <section className="rounded-lg border border-border p-5"><div className="mb-4 flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-lg"><Icon className="size-4 text-primary" />{title}</h2>{action}</div>{children}</section>;
+  return <section className="min-w-0 border-t border-border py-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-lg"><Icon className="size-4 text-primary" />{title}</h2>{action}</div>{children}</section>;
 }
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="text-sm text-muted-foreground">{children}</p>;
 
