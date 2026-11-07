@@ -4,9 +4,7 @@ import { Briefcase, GraduationCap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { dateLabel } from '@/lib/campus/data';
 import { forGraduates } from '@/lib/campus/portal';
-import type { campusQuery } from '@/lib/campus/queries';
 
-type Campus = Awaited<ReturnType<typeof campusQuery.queryFn & (() => Promise<unknown>)>>;
 type Update = { id: string; title: string; body: string; faculty: string; department: string; level: string; category: string; created_at: string; sponsored: boolean; source: string };
 const tabs = ['All', 'Opportunities', 'Resources', 'Events', 'Updates'] as const;
 
