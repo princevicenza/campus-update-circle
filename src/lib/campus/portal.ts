@@ -3,10 +3,14 @@ type Postish = { faculty: string; department: string; level: string };
 
 export const portalPath = (level: string) => level === 'Graduate' ? '/graduate-portal' as const : '/portal' as const;
 
-/** Explicit graduate updates plus open opportunities, resources and events, never undergraduate-only posts. */
+export function opportunitiesFor<T extends { category: string; level: string }>(posts: T[], audience: 'graduate' | 'undergraduate'): T[] {
+  return posts.filter(p => p.category === 'Opportunities' && (audience === 'graduate' ? p.level === 'Graduate' : p.level !== 'Graduate'));
+}
+
+/** Explicit graduate updates plus open resources and events; opportunities must be graduate-targeted. */
 export function forGraduates<T extends Postish & { category: string }>(posts: T[], profile: Profileish): T[] {
   return forYou(posts, { ...profile, level: 'Graduate' }).filter(p =>
-    p.level === 'Graduate' || ['Opportunities', 'Resources', 'Events'].includes(p.category)
+    p.level === 'Graduate' || ['Resources', 'Events'].includes(p.category)
   );
 }
 
