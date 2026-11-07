@@ -8,11 +8,14 @@ import { PageIntro } from './Forms';
 import { campusQuery } from '@/lib/campus/queries';
 import { directory, dateLabel } from '@/lib/campus/data';
 import { opportunitiesFor } from '@/lib/campus/portal';
+import { useStudent } from './AuthProvider';
+import { GatedLinkButton } from './ReadingGate';
 
 export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportunities'; graduate?: boolean }) {
   const { data } = useSuspenseQuery(campusQuery);
   const [q, setQ] = useState('');
   const [past, setPast] = useState(false);
+  const { user } = useStudent();
   const audiencePosts = type === 'Opportunities' ? opportunitiesFor(data.posts, graduate ? 'graduate' : 'undergraduate') : data.posts;
   const label = type === 'Events' ? 'events' : graduate ? 'graduate opportunities' : 'undergraduate opportunities';
   const list = audiencePosts.filter(
@@ -93,11 +96,7 @@ export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportu
                 </Link>
                 {p.link_url && (
                   <div className="px-6 pb-6">
-                    <Button asChild size="sm" className="w-full">
-                      <a href={p.link_url} target="_blank" rel="noopener noreferrer">
-                        Apply / open link <ArrowUpRight />
-                      </a>
-                    </Button>
+                    <GatedLinkButton href={p.link_url} signedIn={!!user} size="sm" className="w-full" />
                   </div>
                 )}
               </div>
