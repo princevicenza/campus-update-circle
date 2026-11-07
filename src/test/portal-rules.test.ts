@@ -12,9 +12,8 @@ describe('student portal "for you" feed', () => {
 });
 
 describe('graduate portal', () => {
-  it('offers Graduate immediately after 400L without removing longer programmes', () => {
-    expect(levels[levels.indexOf('400L') + 1]).toBe('Graduate');
-    expect(levels).toContain('600L');
+  it('offers Graduate after 600L, not after 400L', () => {
+    expect(levels).toEqual(['100L', '200L', '300L', '400L', '500L', '600L', 'Graduate']);
   });
   it('opens the graduate portal for graduate profiles', () => {
     expect(portalPath('Graduate')).toBe('/graduate-portal');
