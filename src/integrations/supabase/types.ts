@@ -109,6 +109,33 @@ export type Database = {
           },
         ]
       }
+      direct_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read: boolean
+          recipient_id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read?: boolean
+          recipient_id: string
+          sender_id?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read?: boolean
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: []
+      }
       follows: {
         Row: {
           created_at: string
@@ -347,10 +374,13 @@ export type Database = {
           department: string
           digest_daily: boolean
           digest_weekly: boolean
+          directory_visible: boolean
           display_name: string
+          dm_policy: string
           faculty: string
           id: string
           level: string
+          username: string | null
           welcome_email_sent_at: string | null
         }
         Insert: {
@@ -358,10 +388,13 @@ export type Database = {
           department?: string
           digest_daily?: boolean
           digest_weekly?: boolean
+          directory_visible?: boolean
           display_name?: string
+          dm_policy?: string
           faculty?: string
           id: string
           level?: string
+          username?: string | null
           welcome_email_sent_at?: string | null
         }
         Update: {
@@ -369,10 +402,13 @@ export type Database = {
           department?: string
           digest_daily?: boolean
           digest_weekly?: boolean
+          directory_visible?: boolean
           display_name?: string
+          dm_policy?: string
           faculty?: string
           id?: string
           level?: string
+          username?: string | null
           welcome_email_sent_at?: string | null
         }
         Relationships: []
@@ -623,6 +659,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           area: string
@@ -675,6 +729,7 @@ export type Database = {
         }[]
       }
       admin_revoke_role: { Args: { role_row: string }; Returns: undefined }
+      can_message: { Args: { recipient: string }; Returns: boolean }
       community_totals: {
         Args: never
         Returns: {
@@ -699,9 +754,31 @@ export type Database = {
             }
             Returns: undefined
           }
+      id_for_username: { Args: { handle: string }; Returns: string }
       is_admin: { Args: never; Returns: boolean }
       is_editor: { Args: never; Returns: boolean }
       join_room_with_code: { Args: { invite: string }; Returns: string }
+      member_card: {
+        Args: { student: string }
+        Returns: {
+          can_message: boolean
+          dm_policy: string
+          id: string
+          username: string
+        }[]
+      }
+      member_directory: {
+        Args: { only_level?: string; search?: string }
+        Returns: {
+          avatar_url: string
+          department: string
+          display_name: string
+          faculty: string
+          id: string
+          level: string
+          username: string
+        }[]
+      }
       poll_results: {
         Args: { poll: string }
         Returns: {
@@ -766,6 +843,7 @@ export type Database = {
           views: number
         }[]
       }
+      username_available: { Args: { handle: string }; Returns: boolean }
       verified_roles: {
         Args: { user_ids: string[] }
         Returns: {

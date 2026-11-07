@@ -134,6 +134,13 @@
       "when": 1793981620929,
       "tag": "0018_public_community_totals",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794062777184,
+      "tag": "0019_usernames_directory_dms",
+      "breakpoints": true
     }
   ]
 }
