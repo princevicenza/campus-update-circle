@@ -11,6 +11,7 @@
 
 - Keep reusable Campus Pulse UI in components and browser-safe editorial data in lib; route files own page metadata and composition.
 - Student and graduate portals share a dashboard; canonical profile-level routing and graduate audience filtering live in browser-safe helpers so saved profiles and portal links stay consistent.
+- Opportunity pages reuse the listings renderer and classify the audience by the post level; the shared audience helper keeps public pages and graduate portal opportunities separate without changing existing post storage.
 - Persist user participation in Cloud tables protected by RLS; roles live separately from editable profiles and publishing requires an editor/admin role.
 - Keep public pages readable without sign-in and require verified sessions for participation; private Lecture Room content is restricted by membership policies.
 - Public community totals use restricted aggregate RPCs; anonymous visit IDs deduplicate production browser visits, while preview traffic is excluded and account identities never leave the count function.

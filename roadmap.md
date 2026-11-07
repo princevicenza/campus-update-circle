@@ -1,5 +1,6 @@
 # Campus Pulse
 ## Graduate portal
+- [x] Add a separate public Graduate opportunities page, distinct undergraduate listings, navigation and submission audience choices; filtering tests and public desktop/phone checks passed.
 - [x] Add Graduate after 400L, keep 500L/600L, and connect saved graduate profiles to the after-school portal with opportunities, resources, events and graduate updates.
 - [x] Verify graduate filtering with 10 rule tests and signed-in profile save/read-back, automatic portal navigation, desktop and phone display; original test profile restored.
 

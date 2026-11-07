@@ -7,12 +7,15 @@ import { Button } from '@/components/ui/button';
 import { PageIntro } from './Forms';
 import { campusQuery } from '@/lib/campus/queries';
 import { directory, dateLabel } from '@/lib/campus/data';
+import { opportunitiesFor } from '@/lib/campus/portal';
 
-export function Listings({ type }: { type: 'Events' | 'Opportunities' }) {
+export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportunities'; graduate?: boolean }) {
   const { data } = useSuspenseQuery(campusQuery);
   const [q, setQ] = useState('');
   const [past, setPast] = useState(false);
-  const list = data.posts.filter(
+  const audiencePosts = type === 'Opportunities' ? opportunitiesFor(data.posts, graduate ? 'graduate' : 'undergraduate') : data.posts;
+  const label = type === 'Events' ? 'events' : graduate ? 'graduate opportunities' : 'undergraduate opportunities';
+  const list = audiencePosts.filter(
     (p) =>
       p.category === type &&
       (p.title + ' ' + p.body).toLowerCase().includes(q.toLowerCase()) &&
@@ -24,20 +27,21 @@ export function Listings({ type }: { type: 'Events' | 'Opportunities' }) {
       <div className="campus-container">
         <PageIntro
           eyebrow="THE STUDENT SIGNAL"
-          title={type === 'Events' ? 'On the campus calendar.' : 'Your next opportunity.'}
+          title={type === 'Events' ? 'On the campus calendar.' : graduate ? 'Graduate opportunities' : 'Undergraduate opportunities'}
           description={
             type === 'Events'
               ? 'Meetups, performances, student initiatives, and the dates that matter.'
-              : 'Internships, scholarships, jobs, and a little momentum for what comes next.'
+              : graduate ? 'Jobs, graduate programmes, postgraduate scholarships and opportunities after school.' : 'Internships, scholarships and opportunities while you are still studying.'
           }
         />
+        {type === 'Opportunities' && <nav aria-label="Opportunity pages" className="mb-6 flex flex-wrap gap-2"><Button asChild variant={graduate ? 'outline' : 'default'}><Link to="/opportunities">Undergraduate opportunities</Link></Button><Button asChild variant={graduate ? 'default' : 'outline'}><Link to="/graduate-opportunities">Graduate opportunities</Link></Button>{graduate && <Button asChild variant="ghost"><Link to="/graduate-portal">Graduate portal <ArrowUpRight /></Link></Button>}</nav>}
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <div className="relative min-w-0 flex-1">
+          <div className="relative w-full min-w-0 sm:flex-1">
             <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
             <input
-              className="field pl-10"
-              aria-label={`Search ${type.toLowerCase()}`}
-              placeholder={`Search ${type.toLowerCase()}…`}
+              className="field pl-10!"
+              aria-label={`Search ${label}`}
+              placeholder={`Search ${label}…`}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -103,7 +107,7 @@ export function Listings({ type }: { type: 'Events' | 'Opportunities' }) {
           <div className="py-20 text-center">
             <Icon className="mx-auto size-10 text-primary" />
             <h2 className="mt-4 text-xl">The next signal is on its way.</h2>
-            <p className="mt-3 text-sm text-muted-foreground">No published {type.toLowerCase()} match yet. Share one with the editors.</p>
+            <p className="mt-3 text-sm text-muted-foreground">No published {label} match yet.</p>
           </div>
         )}
       </div>
