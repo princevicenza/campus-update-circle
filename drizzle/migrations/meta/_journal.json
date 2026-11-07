@@ -141,6 +141,13 @@
       "when": 1794062777184,
       "tag": "0019_usernames_directory_dms",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794064561768,
+      "tag": "0020_tighten_storage_and_role_permissions",
+      "breakpoints": true
     }
   ]
 }
