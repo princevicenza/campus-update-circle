@@ -1,7 +1,7 @@
 # Campus Pulse
 ## Graduate portal
-- [ ] Add Graduate to study levels and connect graduate profiles to a dedicated after-school information portal.
-- [ ] Verify graduate filtering and portal navigation on phone and desktop.
+- [x] Add Graduate after 400L, keep 500L/600L, and connect saved graduate profiles to the after-school portal with opportunities, resources, events and graduate updates.
+- [x] Verify graduate filtering with 10 rule tests and signed-in profile save/read-back, automatic portal navigation, desktop and phone display; original test profile restored.
 
 - [ ] Rebrand and build the student-news experience with events, opportunities, directory, and policy pages.
 - [ ] Add student accounts, profiles, saved submissions, comments, polls, and newsletter interest.
