@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { canPublish,canApproveRoles } from '@/lib/campus/data';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck,MessageSquare } from 'lucide-react';
 import { toast } from 'sonner';
 import logoFull from '@/assets/campulse-logo-full.png';
 import { CommunityActivity } from '@/components/campus/CommunityActivity';
