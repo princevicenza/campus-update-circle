@@ -1,4 +1,8 @@
 # Campus Pulse
+## Graduate portal
+- [ ] Add Graduate to study levels and connect graduate profiles to a dedicated after-school information portal.
+- [ ] Verify graduate filtering and portal navigation on phone and desktop.
+
 - [ ] Rebrand and build the student-news experience with events, opportunities, directory, and policy pages.
 - [ ] Add student accounts, profiles, saved submissions, comments, polls, and newsletter interest.
 - [ ] Add Lecture Room memberships, discussion, resources, anonymous questions, and study groups.
