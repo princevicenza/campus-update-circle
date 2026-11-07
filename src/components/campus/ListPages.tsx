@@ -10,6 +10,7 @@ import { directory, dateLabel } from '@/lib/campus/data';
 import { opportunitiesFor } from '@/lib/campus/portal';
 import { useStudent } from './AuthProvider';
 import { GatedLinkButton } from './ReadingGate';
+import { ShareButton } from './Social';
 
 export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportunities'; graduate?: boolean }) {
   const { data } = useSuspenseQuery(campusQuery);
@@ -94,11 +95,10 @@ export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportu
                   Source: {p.source} · {dateLabel(p.created_at)}
                 </p>
                 </Link>
-                {p.link_url && (
-                  <div className="px-6 pb-6">
-                    <GatedLinkButton href={p.link_url} signedIn={!!user} size="sm" className="w-full" />
-                  </div>
-                )}
+                <div className="flex gap-2 px-6 pb-6">
+                  {p.link_url && <GatedLinkButton href={p.link_url} signedIn={!!user} size="sm" className="flex-1" />}
+                  <ShareButton postId={p.id} title={p.title} />
+                </div>
               </div>
             ))}
           </div>
