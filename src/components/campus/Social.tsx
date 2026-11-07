@@ -132,6 +132,7 @@ export function BlogOwnerTools({ postId, authorId, title, body, section }: { pos
 export function useFollowLists(userId: string) {
   return useQuery({
     queryKey: ['follow-lists', userId],
+    enabled: !!userId,
     queryFn: async () => {
       const [a, b] = await Promise.all([
         supabase.from('follows').select('follower_id').eq('following_id', userId),
