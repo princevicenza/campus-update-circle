@@ -36,10 +36,10 @@ export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportu
         />
         {type === 'Opportunities' && <nav aria-label="Opportunity pages" className="mb-6 flex flex-wrap gap-2"><Button asChild variant={graduate ? 'outline' : 'default'}><Link to="/opportunities">Undergraduate opportunities</Link></Button><Button asChild variant={graduate ? 'default' : 'outline'}><Link to="/graduate-opportunities">Graduate opportunities</Link></Button>{graduate && <Button asChild variant="ghost"><Link to="/graduate-portal">Graduate portal <ArrowUpRight /></Link></Button>}</nav>}
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <div className="relative min-w-0 flex-1">
+          <div className="relative w-full min-w-0 sm:flex-1">
             <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
             <input
-              className="field pl-10"
+              className="field pl-10!"
               aria-label={`Search ${label}`}
               placeholder={`Search ${label}…`}
               value={q}
