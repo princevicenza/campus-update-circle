@@ -90,6 +90,7 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
   const isArticle = (c: string) => c === 'Student stories';
   const articles = data.posts.filter(x => isArticle(x.category));
   const shownPosts = graduate ? data.posts.filter(x => !isArticle(x.category)) : data.posts;
+  const openCircles = campus.rooms.filter(r => /circle/i.test(r.kind) && r.privacy !== 'private' && !r.locked && !data.roomIds.includes(r.id)).slice(0, 5);
   const shownRooms = graduate ? rooms.filter(r => /circle/i.test(r.kind)) : rooms;
   const incomplete = !p?.faculty || !p?.level;
 
@@ -125,6 +126,9 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
       <Section icon={MessagesSquare} title={graduate ? 'Alumni & professional circles' : 'Your class rooms'} action={<Button asChild variant="link" size="sm"><Link to="/lecture-room">{graduate ? 'Find or start a circle' : 'Lecture Room'}</Link></Button>}>
         {graduate && !shownRooms.length ? <Empty>Join or start a circle for NYSC prep, professional exams (ICAN, Bar finals), job hunting or industry networking. In the Lecture Room, create a space and pick "Alumni circle" or "Professional circle".</Empty> : shownRooms.length ? <ul className="divide-y divide-border">{shownRooms.map(r => <li key={r.id} className="py-3"><Link to="/lecture-room" className="text-sm font-semibold hover:text-primary">{r.name}</Link><p className="text-xs text-muted-foreground">{[r.kind, r.faculty, r.level].filter(Boolean).join(' · ')}</p></li>)}</ul> : <Empty>You haven't joined any class rooms yet.</Empty>}
       </Section>
+      {graduate && <Section icon={MessagesSquare} title="Open circles you can join" action={<Button asChild variant="link" size="sm"><Link to="/lecture-room" search={{ circles: true }}>See all circles</Link></Button>}>
+        {openCircles.length ? <ul className="divide-y divide-border">{openCircles.map(r => <li key={r.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{r.name}</p><p className="text-xs text-muted-foreground">{[r.kind, r.faculty, r.level].filter(Boolean).join(' · ')}</p></div><Button asChild size="sm" variant="outline"><Link to="/lecture-room" search={{ room: r.id }}>View</Link></Button></li>)}</ul> : <Empty>No open circles yet. Be the first to start one for NYSC prep or professional exams.</Empty>}
+      </Section>}
       <Section icon={Inbox} title="Your messages & questions">
         {data.requests.length ? <ul className="divide-y divide-border">{data.requests.map(r => <li key={r.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{r.subject}</p><p className="text-xs text-muted-foreground">{r.kind} · {dateLabel(r.created_at)}</p></div><span className="rounded-sm bg-secondary px-2 py-1 text-xs capitalize">{r.status}</span></li>)}</ul> : <Empty>Messages, reports and questions you send will show here with their status.</Empty>}
       </Section>

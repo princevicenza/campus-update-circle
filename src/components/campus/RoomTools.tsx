@@ -51,8 +51,9 @@ export function RoomSettings({room,isOwner,onDeleted}:{room:Room;isOwner:boolean
     {open&&<div className="mt-3 space-y-5 rounded-lg border border-border p-4 text-sm">
       <div><p className="text-xs font-semibold">Invite code</p><div className="mt-2 flex flex-wrap items-center gap-2"><code className="rounded bg-secondary px-3 py-1.5 text-base font-bold tracking-widest">{code||'…'}</code>
         <Button size="sm" variant="ghost" onClick={()=>{void navigator.clipboard.writeText(code||'');toast.success('Invite code copied.');}}><Copy/>Copy</Button>
+        <Button size="sm" variant="ghost" onClick={()=>{void navigator.clipboard.writeText(window.location.origin+'/lecture-room?join='+(code||''));toast.success('Invite link copied. Paste it in WhatsApp.');}}><Copy/>Copy invite link</Button>
         {isOwner&&<Button size="sm" variant="ghost" onClick={async()=>{const {error}=await supabase.rpc('reset_room_invite',{room:room.id});if(error)toast.error(error.message);else{toast.success('New code made. The old one no longer works.');void qc.invalidateQueries({queryKey:['room-invite',room.id]});}}}><RefreshCw/>New code</Button>}</div>
-        <p className="mt-1 text-[11px] text-muted-foreground">Share this code with classmates. They enter it under "Join with invite code".</p></div>
+        <p className="mt-1 text-[11px] text-muted-foreground">Share this code with classmates. They enter it under "Join with invite code", or just tap the invite link.</p></div>
       {isOwner&&<div className="grid gap-3 sm:grid-cols-3">
         <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={room.privacy==='private'} onChange={e=>void setField({privacy:e.target.checked?'private':'public'})}/>Private (invite code only)</label>
         <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={room.require_approval} onChange={e=>void setField({require_approval:e.target.checked})}/>Approve members first</label>
