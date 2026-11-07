@@ -33,6 +33,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RelationshipRouteImport } from './routes/relationship'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callback'
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
@@ -162,6 +163,11 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubmitRoute = SubmitRouteImport.update({
   id: '/submit',
   path: '/submit',
@@ -230,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit': typeof SubmitRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
@@ -264,6 +271,7 @@ export interface FileRoutesByTo {
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit': typeof SubmitRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
@@ -299,6 +307,7 @@ export interface FileRoutesById {
   '/relationship': typeof RelationshipRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit': typeof SubmitRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
@@ -335,6 +344,7 @@ export interface FileRouteTypes {
     | '/relationship'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/submit'
     | '/advertise/callback'
     | '/stories/$id'
@@ -369,6 +379,7 @@ export interface FileRouteTypes {
     | '/relationship'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/submit'
     | '/advertise/callback'
     | '/stories/$id'
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | '/relationship'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/submit'
     | '/advertise/callback'
     | '/stories/$id'
@@ -438,6 +450,7 @@ export interface RootRouteChildren {
   RelationshipRoute: typeof RelationshipRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubmitRoute: typeof SubmitRoute
   StoriesIdRoute: typeof StoriesIdRoute
   StudentsIdRoute: typeof StudentsIdRoute
@@ -617,6 +630,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/submit': {
       id: '/submit'
       path: '/submit'
@@ -713,6 +733,7 @@ const rootRouteChildren: RootRouteChildren = {
   RelationshipRoute: RelationshipRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubmitRoute: SubmitRoute,
   StoriesIdRoute: StoriesIdRoute,
   StudentsIdRoute: StudentsIdRoute,
