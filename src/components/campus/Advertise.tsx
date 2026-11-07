@@ -119,7 +119,9 @@ export function AdvertisePage() {
               if (image) {
                 const raw = image.name.split('.').pop()?.toLowerCase() || '';
                 const ext = /^[a-z0-9]{2,5}$/.test(raw) ? raw : image.type.startsWith('video/') ? 'mp4' : 'jpg';
-                image_path = `${crypto.randomUUID()}.${ext}`;
+                const { data: auth } = await supabase.auth.getUser();
+                if (!auth.user) throw new Error('Please sign in to upload an image for your advert.');
+                image_path = `${auth.user.id}/${crypto.randomUUID()}.${ext}`;
                 const { error: upError } = await supabase.storage.from('ad-creatives').upload(image_path, image, image.type ? { contentType: image.type } : {});
                 if (upError) throw new Error('Could not upload your image. Try a smaller file (images max 5 MB, videos max 50 MB).');
               }
