@@ -24,6 +24,7 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
   const { user, ready } = useStudent();
   const { data: campus } = useSuspenseQuery(campusQuery);
   const qc = useQueryClient();
+  const { data: follows } = useFollowLists(user?.id ?? '');
   const { data, isLoading } = useQuery({
     queryKey: ['portal', user?.id],
     enabled: !!user,
