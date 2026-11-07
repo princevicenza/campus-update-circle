@@ -1,20 +1,8 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-
 // Renders a profile photo. avatar_url may be a full https link (older
-// profiles) or a path inside the private `avatars` storage bucket, which
-// needs a short-lived signed URL to display.
+// profiles) or a path inside the private `avatars` bucket, served through
+// a route that only returns files currently used as a profile photo.
 export function AvatarImage({ path, className, alt = '' }: { path: string; className?: string; alt?: string }) {
-  const isLink = path.startsWith('http');
-  const [url, setUrl] = useState(isLink ? path : '');
-  useEffect(() => {
-    if (isLink) { setUrl(path); return; }
-    let alive = true;
-    supabase.storage.from('avatars').createSignedUrl(path, 3600).then(({ data }) => {
-      if (alive && data?.signedUrl) setUrl(data.signedUrl);
-    });
-    return () => { alive = false; };
-  }, [path, isLink]);
-  if (!url) return null;
+  if (!path) return null;
+  const url = path.startsWith('http') ? path : `/api/public/avatar/${path}`;
   return <img src={url} alt={alt} className={className} />;
 }
