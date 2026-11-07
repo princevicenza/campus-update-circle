@@ -15,7 +15,7 @@ import { dateLabel } from '@/lib/campus/data';
 
 export const Route = createFileRoute('/messages')({
   validateSearch: (s: Record<string, unknown>): { to?: string } => ({ to: typeof s['to'] === 'string' && /^[0-9a-f-]{36}$/i.test(s['to']) ? s['to'] : undefined }),
-  head: () => ({ ...pageHead('Messages', 'Private one-on-one conversations on Campulse.'), meta: [...(pageHead('Messages', 'Private one-on-one conversations on Campulse.').meta ?? []), { name: 'robots', content: 'noindex' }] }),
+  head: () => pageHead('Messages', 'Private one-on-one conversations on Campulse.'),
   component: Messages,
 });
 

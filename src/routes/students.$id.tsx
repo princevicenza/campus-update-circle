@@ -8,6 +8,7 @@ import { compactCount, dateLabel } from '@/lib/campus/data';
 import { VerifiedBadge, useVerifiedRoles } from '@/components/campus/VerifiedBadge';
 import { AvatarImage } from '@/components/campus/AvatarImage';
 import { FollowButton, ViewCount } from '@/components/campus/Social';
+import { BlockReportButtons, MessageButton, useMemberCard } from '@/components/campus/DirectMessages';
 
 export const Route = createFileRoute('/students/$id')({
   head: () => pageHead('Student profile', 'Stories, followers and activity from a Campulse student.'),
@@ -27,6 +28,7 @@ function StudentProfile() {
     },
   });
   const badges = useVerifiedRoles([id]);
+  const { data: card } = useMemberCard(id);
   const p = data?.profile;
   return (
     <Shell>
@@ -38,8 +40,10 @@ function StudentProfile() {
               <h1 className="text-3xl">{p.display_name}<VerifiedBadge roles={badges[id]} /></h1>
               <p className="mt-1 text-sm text-muted-foreground">{[p.faculty, p.department, p.level].filter(Boolean).join(' · ') || 'OAU student'}</p>
             </div>
-            <FollowButton studentId={id} />
+            <div className="flex flex-wrap gap-2"><FollowButton studentId={id} /><MessageButton studentId={id} /></div>
           </div>
+          {card?.username && <p className="mt-2 text-sm text-muted-foreground">@{card.username}</p>}
+          <div className="mt-2"><BlockReportButtons studentId={id} /></div>
           <dl className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-5">
             {[['Followers', p.followers], ['Following', p.following], ['Stories', p.stories], ['Likes', p.likes], ['Views', p.views]].map(([label, n]) => (
               <div key={label as string} className="rounded-lg border border-border p-3 text-center">
