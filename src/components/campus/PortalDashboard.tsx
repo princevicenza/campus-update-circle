@@ -1,7 +1,7 @@
 import { Link, Navigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { Bell, Bookmark, CalendarClock, FileText, MessagesSquare, Settings, Sparkles, Trash2, UserRound, Inbox } from 'lucide-react';
+import { Bell, Bookmark, CalendarClock, FileText, MessagesSquare, Settings, Sparkles, Trash2, UserRound, Inbox, PenLine } from 'lucide-react';
 import { toast } from 'sonner';
 import { Shell } from '@/components/Shell';
 import { Button } from '@/components/ui/button';
@@ -87,6 +87,10 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
   const rooms = campus.rooms.filter(r => data.roomIds.includes(r.id));
   const feed = forYou(campus.posts, p ?? { faculty: '', department: '', level: '' }).slice(0, 6);
   const reminders = data.saved.filter(s => s.remind_at && new Date(s.remind_at) > new Date()).sort((a, b) => (a.remind_at ?? '').localeCompare(b.remind_at ?? ''));
+  const isArticle = (c: string) => c === 'Student stories';
+  const articles = data.posts.filter(x => isArticle(x.category));
+  const shownPosts = graduate ? data.posts.filter(x => !isArticle(x.category)) : data.posts;
+  const shownRooms = graduate ? rooms.filter(r => /circle/i.test(r.kind)) : rooms;
   const incomplete = !p?.faculty || !p?.level;
 
   return <Shell><div className="campus-container py-8">
@@ -95,7 +99,7 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
       <div className="flex gap-2"><Button asChild variant="outline"><Link to="/account"><Settings /> Edit profile</Link></Button><Button asChild><Link to="/submit">Submit a story</Link></Button></div>
     </div>
     {incomplete && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm"><span className="flex items-center gap-2"><UserRound className="size-4 text-primary" />Finish your profile so we can show updates for your faculty and level.</span><Button asChild size="sm"><Link to="/account">Complete profile</Link></Button></div>}
-    <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Unread alerts', unread], ['Submissions', data.posts.length], ['Saved', data.saved.length], ['Class rooms', rooms.length]].map(([l, v]) => <div key={l} className="rounded-lg border border-border p-4"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></div>)}</div>
+    <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Unread alerts', unread], ['Submissions', data.posts.length], ['Saved', data.saved.length], graduate ? ['Circles', shownRooms.length] : ['Class rooms', rooms.length]].map(([l, v]) => <div key={l} className="rounded-lg border border-border p-4"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></div>)}</div>
     {graduate && <GraduateUpdates posts={campus.posts} profile={p ?? { faculty: '', department: '', level: 'Graduate' }} />}
     <FollowersPanel userId={user.id} />
     <div className="grid gap-6 lg:grid-cols-2">
@@ -112,11 +116,14 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
       <Section icon={Bookmark} title="Saved stories">
         {data.saved.length ? <ul className="divide-y divide-border">{data.saved.map(s => <li key={s.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><Link to="/stories/$id" params={{ id: s.item_id }} className="text-sm font-semibold hover:text-primary">{s.title}</Link><p className="text-xs text-muted-foreground">{s.category} · saved {dateLabel(s.created_at)}</p></div><Button variant="ghost" size="icon" aria-label="Remove from saved" onClick={async () => { const { error } = await supabase.from('saved_items').delete().eq('id', s.id); if (error) toast.error(error.message); else { void refresh(); void qc.invalidateQueries({ queryKey: ['saved'] }); } }}><Trash2 /></Button></li>)}</ul> : <Empty>Tap Save on any story to keep it here.</Empty>}
       </Section>
-      <Section icon={FileText} title="Your submissions">
-        {data.posts.length ? <ul className="divide-y divide-border">{data.posts.map(post => <li key={post.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{post.title}</p><p className="text-xs text-muted-foreground">{post.category} · {dateLabel(post.created_at)}</p></div><span className={`rounded-sm px-2 py-1 text-xs capitalize ${post.status === 'published' ? 'bg-success/15 text-success' : post.status === 'rejected' ? 'bg-destructive/10 text-destructive' : 'bg-secondary'}`}>{post.status === 'pending' ? 'In review' : post.status}</span></li>)}</ul> : <Empty>No submissions yet. <Link to="/submit" className="text-primary underline">Share your first story</Link>.</Empty>}
+      {graduate && <Section icon={PenLine} title="My articles & blogs" action={<Button asChild variant="link" size="sm"><Link to="/submit">Write an article</Link></Button>}>
+        {articles.length ? <ul className="divide-y divide-border">{articles.map(post => <li key={post.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0">{post.status === 'published' ? <Link to="/stories/$id" params={{ id: post.id }} className="block truncate text-sm font-semibold hover:text-primary">{post.title}</Link> : <p className="truncate text-sm font-semibold">{post.title}</p>}<p className="text-xs text-muted-foreground">{dateLabel(post.created_at)}</p></div><span className={`rounded-sm px-2 py-1 text-xs capitalize ${post.status === 'published' ? 'bg-success/15 text-success' : post.status === 'rejected' ? 'bg-destructive/10 text-destructive' : 'bg-secondary'}`}>{post.status === 'pending' ? 'In review' : post.status}</span></li>)}</ul> : <Empty>No articles yet. Share your career journey, advice or life after school — choose "Student stories" when you submit.</Empty>}
+      </Section>}
+      <Section icon={FileText} title={graduate ? 'Other submissions' : 'Your submissions'}>
+        {shownPosts.length ? <ul className="divide-y divide-border">{shownPosts.map(post => <li key={post.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{post.title}</p><p className="text-xs text-muted-foreground">{post.category} · {dateLabel(post.created_at)}</p></div><span className={`rounded-sm px-2 py-1 text-xs capitalize ${post.status === 'published' ? 'bg-success/15 text-success' : post.status === 'rejected' ? 'bg-destructive/10 text-destructive' : 'bg-secondary'}`}>{post.status === 'pending' ? 'In review' : post.status}</span></li>)}</ul> : <Empty>No submissions yet. <Link to="/submit" className="text-primary underline">Share your first story</Link>.</Empty>}
       </Section>
-      <Section icon={MessagesSquare} title="Your class rooms" action={<Button asChild variant="link" size="sm"><Link to="/lecture-room">Lecture Room</Link></Button>}>
-        {rooms.length ? <ul className="divide-y divide-border">{rooms.map(r => <li key={r.id} className="py-3"><Link to="/lecture-room" className="text-sm font-semibold hover:text-primary">{r.name}</Link><p className="text-xs text-muted-foreground">{[r.kind, r.faculty, r.level].filter(Boolean).join(' · ')}</p></li>)}</ul> : <Empty>You haven't joined any class rooms yet.</Empty>}
+      <Section icon={MessagesSquare} title={graduate ? 'Alumni & professional circles' : 'Your class rooms'} action={<Button asChild variant="link" size="sm"><Link to="/lecture-room">{graduate ? 'Find or start a circle' : 'Lecture Room'}</Link></Button>}>
+        {graduate && !shownRooms.length ? <Empty>Join or start a circle for NYSC prep, professional exams (ICAN, Bar finals), job hunting or industry networking. In the Lecture Room, create a space and pick "Alumni circle" or "Professional circle".</Empty> : shownRooms.length ? <ul className="divide-y divide-border">{shownRooms.map(r => <li key={r.id} className="py-3"><Link to="/lecture-room" className="text-sm font-semibold hover:text-primary">{r.name}</Link><p className="text-xs text-muted-foreground">{[r.kind, r.faculty, r.level].filter(Boolean).join(' · ')}</p></li>)}</ul> : <Empty>You haven't joined any class rooms yet.</Empty>}
       </Section>
       <Section icon={Inbox} title="Your messages & questions">
         {data.requests.length ? <ul className="divide-y divide-border">{data.requests.map(r => <li key={r.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{r.subject}</p><p className="text-xs text-muted-foreground">{r.kind} · {dateLabel(r.created_at)}</p></div><span className="rounded-sm bg-secondary px-2 py-1 text-xs capitalize">{r.status}</span></li>)}</ul> : <Empty>Messages, reports and questions you send will show here with their status.</Empty>}
