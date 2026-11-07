@@ -1,6 +1,15 @@
 type Profileish = { faculty: string; department: string; level: string };
 type Postish = { faculty: string; department: string; level: string };
 
+export const portalPath = (level: string) => level === 'Graduate' ? '/graduate-portal' as const : '/portal' as const;
+
+/** Explicit graduate updates plus open opportunities, resources and events, never undergraduate-only posts. */
+export function forGraduates<T extends Postish & { category: string }>(posts: T[], profile: Profileish): T[] {
+  return forYou(posts, { ...profile, level: 'Graduate' }).filter(p =>
+    p.level === 'Graduate' || ['Opportunities', 'Resources', 'Events'].includes(p.category)
+  );
+}
+
 /** Posts relevant to a student: their faculty/department/level first, then campus-wide. Other faculties and other levels are excluded. */
 export function forYou<T extends Postish>(posts: T[], profile: Profileish): T[] {
   const score = (p: T) => {
