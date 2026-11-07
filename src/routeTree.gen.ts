@@ -26,6 +26,8 @@ import { Route as GraduateOpportunitiesRouteImport } from './routes/graduate-opp
 import { Route as GraduatePortalRouteImport } from './routes/graduate-portal'
 import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as LectureRoomRouteImport } from './routes/lecture-room'
+import { Route as MembersRouteImport } from './routes/members'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -126,6 +128,16 @@ const LectureRoomRoute = LectureRoomRouteImport.update({
   path: '/lecture-room',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MembersRoute = MembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OpportunitiesRoute = OpportunitiesRouteImport.update({
   id: '/opportunities',
   path: '/opportunities',
@@ -217,6 +229,8 @@ export interface FileRoutesByFullPath {
   '/graduate-portal': typeof GraduatePortalRoute
   '/guidelines': typeof GuidelinesRoute
   '/lecture-room': typeof LectureRoomRoute
+  '/members': typeof MembersRoute
+  '/messages': typeof MessagesRoute
   '/opportunities': typeof OpportunitiesRoute
   '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
@@ -250,6 +264,8 @@ export interface FileRoutesByTo {
   '/graduate-portal': typeof GraduatePortalRoute
   '/guidelines': typeof GuidelinesRoute
   '/lecture-room': typeof LectureRoomRoute
+  '/members': typeof MembersRoute
+  '/messages': typeof MessagesRoute
   '/opportunities': typeof OpportunitiesRoute
   '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
@@ -284,6 +300,8 @@ export interface FileRoutesById {
   '/graduate-portal': typeof GraduatePortalRoute
   '/guidelines': typeof GuidelinesRoute
   '/lecture-room': typeof LectureRoomRoute
+  '/members': typeof MembersRoute
+  '/messages': typeof MessagesRoute
   '/opportunities': typeof OpportunitiesRoute
   '/portal': typeof PortalRoute
   '/privacy': typeof PrivacyRoute
@@ -319,6 +337,8 @@ export interface FileRouteTypes {
     | '/graduate-portal'
     | '/guidelines'
     | '/lecture-room'
+    | '/members'
+    | '/messages'
     | '/opportunities'
     | '/portal'
     | '/privacy'
@@ -352,6 +372,8 @@ export interface FileRouteTypes {
     | '/graduate-portal'
     | '/guidelines'
     | '/lecture-room'
+    | '/members'
+    | '/messages'
     | '/opportunities'
     | '/portal'
     | '/privacy'
@@ -385,6 +407,8 @@ export interface FileRouteTypes {
     | '/graduate-portal'
     | '/guidelines'
     | '/lecture-room'
+    | '/members'
+    | '/messages'
     | '/opportunities'
     | '/portal'
     | '/privacy'
@@ -419,6 +443,8 @@ export interface RootRouteChildren {
   GraduatePortalRoute: typeof GraduatePortalRoute
   GuidelinesRoute: typeof GuidelinesRoute
   LectureRoomRoute: typeof LectureRoomRoute
+  MembersRoute: typeof MembersRoute
+  MessagesRoute: typeof MessagesRoute
   OpportunitiesRoute: typeof OpportunitiesRoute
   PortalRoute: typeof PortalRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -555,6 +581,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LectureRoomRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/members': {
+      id: '/members'
+      path: '/members'
+      fullPath: '/members'
+      preLoaderRoute: typeof MembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/opportunities': {
       id: '/opportunities'
       path: '/opportunities'
@@ -686,6 +726,8 @@ const rootRouteChildren: RootRouteChildren = {
   GraduatePortalRoute: GraduatePortalRoute,
   GuidelinesRoute: GuidelinesRoute,
   LectureRoomRoute: LectureRoomRoute,
+  MembersRoute: MembersRoute,
+  MessagesRoute: MessagesRoute,
   OpportunitiesRoute: OpportunitiesRoute,
   PortalRoute: PortalRoute,
   PrivacyRoute: PrivacyRoute,
