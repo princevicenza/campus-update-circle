@@ -173,3 +173,43 @@ export const notifyBlogActivity = createServerFn({ method: 'POST' })
       return { sent: false, reason: 'send_failed' };
     }
   });
+
+// Emails the recipient of a direct message. Only the first unread message in a
+// burst triggers an email, so a chat never floods someone's inbox.
+export const notifyDirectMessage = createServerFn({ method: 'POST' })
+  .middleware([optionalSupabaseAuth])
+  .inputValidator(z.object({ messageId: z.string().uuid() }))
+  .handler(async ({ context, data }): Promise<SoftResult> => {
+    const userId = context.userId;
+    if (!userId) return { sent: false, reason: 'unauthorized' };
+    try {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { data: msg } = await supabaseAdmin.from('direct_messages').select('id,sender_id,recipient_id,read').eq('id', data.messageId).maybeSingle();
+      if (!msg || msg.sender_id !== userId || msg.read) return { sent: false, reason: 'not_found' };
+      const { count } = await supabaseAdmin.from('direct_messages').select('id', { count: 'exact', head: true })
+        .eq('sender_id', userId).eq('recipient_id', msg.recipient_id).eq('read', false);
+      if ((count ?? 0) > 1) return { sent: false, reason: 'already_notified' };
+
+      const [{ data: sender }, { data: recipient }] = await Promise.all([
+        supabaseAdmin.from('profiles').select('*').eq('id', userId).maybeSingle(),
+        supabaseAdmin.from('profiles').select('display_name').eq('id', msg.recipient_id).maybeSingle(),
+      ]);
+      const { data: author } = await supabaseAdmin.auth.admin.getUserById(msg.recipient_id);
+      const email = author.user?.email;
+      if (!email) return { sent: false, reason: 'no_email' };
+      const s = sender as Record<string, unknown> | null;
+      const { sendTemplateEmail } = await import('@/lib/email-templates/send-email');
+      return await sendTemplateEmail('direct-message', email, {
+        templateData: {
+          name: recipient?.display_name,
+          sender: (s?.['display_name'] as string) || 'A member',
+          username: (s?.['username'] as string) || undefined,
+          link: `https://mycampulse.app/messages?to=${userId}`,
+        },
+        idempotencyKey: `dm-${msg.id}`,
+      });
+    } catch (error) {
+      console.error('[email] direct message send failed', error);
+      return { sent: false, reason: 'send_failed' };
+    }
+  });

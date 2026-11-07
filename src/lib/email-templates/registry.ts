@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import { template as welcomeTemplate } from './welcome'
 import { template as submissionStatusTemplate } from './submission-status'
 import { template as blogActivityTemplate } from './blog-activity'
+import { template as directMessageTemplate } from './direct-message'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -20,4 +21,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'welcome': welcomeTemplate,
   'submission-status': submissionStatusTemplate,
   'blog-activity': blogActivityTemplate,
+  'direct-message': directMessageTemplate,
 }

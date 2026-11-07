@@ -12,6 +12,7 @@ import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/campus/queries';
 import { dateLabel } from '@/lib/campus/data';
+import { notifyDirectMessage } from '@/lib/campus/email.functions';
 
 export const Route = createFileRoute('/messages')({
   validateSearch: (s: Record<string, unknown>): { to?: string | undefined } => ({ to: typeof s['to'] === 'string' && /^[0-9a-f-]{36}$/i.test(s['to']) ? s['to'] : undefined }),
@@ -109,9 +110,10 @@ function Thread({ me, partner, name, msgs, onBack }: { me: string; partner: stri
     const body = text.trim();
     if (!body) return;
     setBusy(true);
-    const { error } = await supabase.from('direct_messages').insert({ sender_id: me, recipient_id: partner, body: body.slice(0, 2000) });
+    const { data: row, error } = await supabase.from('direct_messages').insert({ sender_id: me, recipient_id: partner, body: body.slice(0, 2000) }).select('id').single();
     setBusy(false);
     if (error) { toast.error(card?.can_message === false ? 'This person is not accepting your messages.' : error.message); return; }
+    if (row?.id) void notifyDirectMessage({ data: { messageId: row.id } }).catch(() => {});
     setText('');
     void qc.invalidateQueries({ queryKey: ['dms', me] });
   }
