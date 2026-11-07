@@ -2,7 +2,7 @@ import studentLife from '@/assets/student-life.jpg';
 import studyLife from '@/assets/study-life.jpg';
 export { studentLife, studyLife };
 export const categories = ['All updates','Campus news','Announcements','Student stories','Events','Opportunities','Resources','Lost & found'];
-export const levels = ['100L','200L','300L','400L','500L','600L'];
+export const levels = ['100L','200L','300L','400L','Graduate','500L','600L'];
 export const directory: Record<string,string[]> = {
 'Agriculture':['Agricultural Economics','Agricultural Extension and Rural Development','Animal Sciences','Crop Production and Protection','Family, Nutrition and Consumer Sciences','Plant Science'],
 'Arts':['Dramatic Arts','English','Foreign Languages','History','Linguistics and African Languages','Music','Philosophy','Religious Studies'],
