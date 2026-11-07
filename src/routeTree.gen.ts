@@ -18,7 +18,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BlogsRouteImport } from './routes/blogs'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CorrectionsRouteImport } from './routes/corrections'
-import { Route as DigestDebugRouteImport } from './routes/digest-debug'
 import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as EventsRouteImport } from './routes/events'
@@ -86,11 +85,6 @@ const ContactRoute = ContactRouteImport.update({
 const CorrectionsRoute = CorrectionsRouteImport.update({
   id: '/corrections',
   path: '/corrections',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DigestDebugRoute = DigestDebugRouteImport.update({
-  id: '/digest-debug',
-  path: '/digest-debug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DirectoryRoute = DirectoryRouteImport.update({
@@ -221,7 +215,6 @@ export interface FileRoutesByFullPath {
   '/blogs': typeof BlogsRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
-  '/digest-debug': typeof DigestDebugRoute
   '/directory': typeof DirectoryRoute
   '/editor': typeof EditorRoute
   '/events': typeof EventsRoute
@@ -256,7 +249,6 @@ export interface FileRoutesByTo {
   '/blogs': typeof BlogsRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
-  '/digest-debug': typeof DigestDebugRoute
   '/directory': typeof DirectoryRoute
   '/editor': typeof EditorRoute
   '/events': typeof EventsRoute
@@ -292,7 +284,6 @@ export interface FileRoutesById {
   '/blogs': typeof BlogsRoute
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
-  '/digest-debug': typeof DigestDebugRoute
   '/directory': typeof DirectoryRoute
   '/editor': typeof EditorRoute
   '/events': typeof EventsRoute
@@ -329,7 +320,6 @@ export interface FileRouteTypes {
     | '/blogs'
     | '/contact'
     | '/corrections'
-    | '/digest-debug'
     | '/directory'
     | '/editor'
     | '/events'
@@ -364,7 +354,6 @@ export interface FileRouteTypes {
     | '/blogs'
     | '/contact'
     | '/corrections'
-    | '/digest-debug'
     | '/directory'
     | '/editor'
     | '/events'
@@ -399,7 +388,6 @@ export interface FileRouteTypes {
     | '/blogs'
     | '/contact'
     | '/corrections'
-    | '/digest-debug'
     | '/directory'
     | '/editor'
     | '/events'
@@ -435,7 +423,6 @@ export interface RootRouteChildren {
   BlogsRoute: typeof BlogsRoute
   ContactRoute: typeof ContactRoute
   CorrectionsRoute: typeof CorrectionsRoute
-  DigestDebugRoute: typeof DigestDebugRoute
   DirectoryRoute: typeof DirectoryRoute
   EditorRoute: typeof EditorRoute
   EventsRoute: typeof EventsRoute
@@ -523,13 +510,6 @@ declare module '@tanstack/react-router' {
       path: '/corrections'
       fullPath: '/corrections'
       preLoaderRoute: typeof CorrectionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/digest-debug': {
-      id: '/digest-debug'
-      path: '/digest-debug'
-      fullPath: '/digest-debug'
-      preLoaderRoute: typeof DigestDebugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/directory': {
@@ -718,7 +698,6 @@ const rootRouteChildren: RootRouteChildren = {
   BlogsRoute: BlogsRoute,
   ContactRoute: ContactRoute,
   CorrectionsRoute: CorrectionsRoute,
-  DigestDebugRoute: DigestDebugRoute,
   DirectoryRoute: DirectoryRoute,
   EditorRoute: EditorRoute,
   EventsRoute: EventsRoute,

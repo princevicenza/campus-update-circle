@@ -22,7 +22,7 @@
 - [x] Proxify r.mail CNAME in Cloudflare so email tracking links stop showing certificate errors
 - [ ] Publish the app — live site still runs the old digest template ({{{unsubscribe}}} error), so scheduled emails fail until published
 - [ ] Create first real editor accounts and assign editorial roles (blocked: need their names + emails from owner)
-- [ ] Remove temporary digest-debug page and function after delivery is confirmed
+- [x] Remove temporary digest-debug page and function after delivery is confirmed
 
 ## Launch video
 - [x] Display the launch video in both existing feed ad spaces without expiry until the owner requests removal; desktop and phone playback, mute/pause controls and reload persistence verified. Publish to show it on the live website.
