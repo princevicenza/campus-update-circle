@@ -11,7 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { campusQuery } from '@/lib/campus/queries';
 import { dateLabel } from '@/lib/campus/data';
 import { forYou, portalPath } from '@/lib/campus/portal';
-import { FollowersPanel } from '@/components/campus/Social';
+import { FollowersPanel, useFollowLists } from '@/components/campus/Social';
 import { AvatarImage } from '@/components/campus/AvatarImage';
 import { GraduateUpdates } from '@/components/campus/GraduateUpdates';
 
@@ -24,6 +24,7 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
   const { user, ready } = useStudent();
   const { data: campus } = useSuspenseQuery(campusQuery);
   const qc = useQueryClient();
+  const { data: follows } = useFollowLists(user?.id ?? '');
   const { data, isLoading } = useQuery({
     queryKey: ['portal', user?.id],
     enabled: !!user,
@@ -100,7 +101,7 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
       <div className="flex gap-2"><Button asChild variant="outline"><Link to="/account"><Settings /> Edit profile</Link></Button><Button asChild><Link to="/submit">Submit a story</Link></Button></div>
     </div>
     {incomplete && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm"><span className="flex items-center gap-2"><UserRound className="size-4 text-primary" />Finish your profile so we can show updates for your faculty and level.</span><Button asChild size="sm"><Link to="/account">Complete profile</Link></Button></div>}
-    <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[['Unread alerts', unread], ['Submissions', data.posts.length], ['Saved', data.saved.length], graduate ? ['Circles', shownRooms.length] : ['Class rooms', rooms.length]].map(([l, v]) => <div key={l} className="rounded-lg border border-border p-4"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></div>)}</div>
+    <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{[['Unread alerts', unread], ['Submissions', data.posts.length], ['Saved', data.saved.length], graduate ? ['Circles', shownRooms.length] : ['Class rooms', rooms.length]].map(([l, v]) => <div key={l} className="rounded-lg border border-border p-4"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></div>)}{([['Followers', follows?.followers.length ?? 0], ['Following', follows?.following.length ?? 0]] as const).map(([l, v]) => <a key={l} href="#community" className="rounded-lg border border-border p-4 hover:border-primary"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></a>)}</div>
     {graduate && <GraduateUpdates posts={campus.posts} profile={p ?? { faculty: '', department: '', level: 'Graduate' }} />}
     <FollowersPanel userId={user.id} />
     <div className="grid gap-6 lg:grid-cols-2">
