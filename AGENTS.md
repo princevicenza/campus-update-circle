@@ -17,3 +17,4 @@
 - Public community totals use restricted aggregate RPCs; anonymous visit IDs deduplicate production browser visits, while preview traffic is excluded and account identities never leave the count function.
 - Owner-managed house promotions use browser-safe placement data and the shared SponsoredAd renderer; CDN video pointers stay in project assets, and video controls remain outside navigation links.
 - Direct messages and member discovery go through security-definer RPCs (can_message, member_directory, member_card) so profile rows stay private while privacy settings and blocks are enforced in the database.
+- Timetable entries live in one table with scope class/personal/room; class scope needs class_rep/admin role, room scope needs room owner/moderator; reminder bells run client-side in the open tab.
