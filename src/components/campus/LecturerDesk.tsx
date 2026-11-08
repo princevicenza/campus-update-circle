@@ -13,7 +13,7 @@ export const noticeKinds: Record<string, string> = {
 const undergradLevels = levels.filter((l) => l !== 'Graduate');
 
 /** Official lecturer notices, filtered to a department/level when given. */
-export function LecturerNotices({ department, level, authorId, limit = 20, canDelete }: { department?: string; level?: string; authorId?: string; limit?: number; canDelete?: boolean }) {
+export function LecturerNotices({ department, level, authorId, limit = 20, canDelete }: { department?: string | undefined; level?: string | undefined; authorId?: string | undefined; limit?: number; canDelete?: boolean }) {
   const qc = useQueryClient();
   const { data = [] } = useQuery({
     queryKey: ['lecturer-notices', department, level, authorId],
