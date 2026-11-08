@@ -207,6 +207,7 @@ export type Database = {
           course_code: string
           created_at: string
           department: string
+          extra_departments: string[]
           faculty: string
           id: string
           kind: string
@@ -220,6 +221,7 @@ export type Database = {
           course_code?: string
           created_at?: string
           department?: string
+          extra_departments?: string[]
           faculty?: string
           id?: string
           kind?: string
@@ -233,6 +235,7 @@ export type Database = {
           course_code?: string
           created_at?: string
           department?: string
+          extra_departments?: string[]
           faculty?: string
           id?: string
           kind?: string
@@ -774,6 +777,7 @@ export type Database = {
           day_of_week: number
           department: string
           end_time: string
+          extra_departments: string[]
           faculty: string
           id: string
           level: string
@@ -792,6 +796,7 @@ export type Database = {
           day_of_week: number
           department?: string
           end_time: string
+          extra_departments?: string[]
           faculty?: string
           id?: string
           level?: string
@@ -810,6 +815,7 @@ export type Database = {
           day_of_week?: number
           department?: string
           end_time?: string
+          extra_departments?: string[]
           faculty?: string
           id?: string
           level?: string

@@ -1,0 +1,2 @@
+ALTER TABLE public.timetable_entries ADD COLUMN IF NOT EXISTS extra_departments text[] NOT NULL DEFAULT '{}';
+ALTER TABLE public.lecturer_notices ADD COLUMN IF NOT EXISTS extra_departments text[] NOT NULL DEFAULT '{}';
