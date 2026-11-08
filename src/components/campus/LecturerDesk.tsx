@@ -1,0 +1,224 @@
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { BadgeCheck, Trash2, FileText } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { faculties, directory, levels, dateLabel } from '@/lib/campus/data';
+import { DAYS, sortByTime, timeLabel, type TimetableEntry } from '@/lib/campus/timetable';
+
+export const noticeKinds: Record<string, string> = {
+  notice: 'Notice', test: 'Test / exam', venue: 'Venue change', assignment: 'Assignment', cancelled: 'Class cancelled',
+};
+const undergradLevels = levels.filter((l) => l !== 'Graduate');
+
+/** Official lecturer notices, filtered to a department/level when given. */
+export function LecturerNotices({ department, level, authorId, limit = 20, canDelete }: { department?: string; level?: string; authorId?: string; limit?: number; canDelete?: boolean }) {
+  const qc = useQueryClient();
+  const { data = [] } = useQuery({
+    queryKey: ['lecturer-notices', department, level, authorId],
+    queryFn: async () => {
+      let q = supabase.from('lecturer_notices').select('*').order('created_at', { ascending: false }).limit(limit);
+      if (authorId) q = q.eq('author_id', authorId);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data ?? []).filter((n) => !department || !n.department || n.department === department)
+        .filter((n) => !level || !n.level || n.level === level);
+    },
+  });
+  if (!data.length) return <p className="text-sm text-muted-foreground">No lecturer notices yet.</p>;
+  return (
+    <ul className="space-y-3">
+      {data.map((n) => (
+        <li key={n.id} className="rounded-lg border border-border p-4">
+          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="rounded-sm bg-primary/10 px-2 py-0.5 font-bold uppercase text-primary">{noticeKinds[n.kind] ?? 'Notice'}</span>
+            {n.course_code && <span className="font-semibold">{n.course_code}</span>}
+            <span className="text-muted-foreground">{[n.department, n.level].filter(Boolean).join(' · ') || 'All students'} · {dateLabel(n.created_at)}</span>
+          </div>
+          <h3 className="mt-2 text-base">{n.title}</h3>
+          {n.body && <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{n.body}</p>}
+          <div className="mt-2 flex items-center justify-between">
+            <p className="flex items-center gap-1 text-xs font-semibold"><BadgeCheck className="size-3.5 text-primary" />{n.author_name || 'Verified lecturer'}</p>
+            {canDelete && <Button size="sm" variant="ghost" aria-label="Delete notice" onClick={async () => {
+              const { error } = await supabase.from('lecturer_notices').delete().eq('id', n.id);
+              if (error) toast.error(error.message); else { toast.success('Notice removed.'); void qc.invalidateQueries({ queryKey: ['lecturer-notices'] }); }
+            }}><Trash2 /></Button>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AudiencePicker({ prefix }: { prefix: string }) {
+  const [faculty, setFaculty] = useState('');
+  return <>
+    <label className="text-xs font-semibold">Faculty<select className="field mt-2" value={faculty} onChange={(e) => setFaculty(e.target.value)}><option value="">All faculties</option>{faculties.map((x) => <option key={x}>{x}</option>)}</select><input type="hidden" name={`${prefix}faculty`} value={faculty} /></label>
+    <label className="text-xs font-semibold">Department<select key={faculty} className="field mt-2" name={`${prefix}department`}><option value="">All departments</option>{(directory[faculty] ?? []).map((x) => <option key={x}>{x}</option>)}</select></label>
+    <label className="text-xs font-semibold">Level<select className="field mt-2" name={`${prefix}level`}><option value="">All levels</option>{undergradLevels.map((x) => <option key={x}>{x}</option>)}</select></label>
+  </>;
+}
+
+export function NoticeComposer({ userId, authorName }: { userId: string; authorName: string }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  return (
+    <form className="grid gap-3 rounded-lg border border-border p-5 sm:grid-cols-3" onSubmit={async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.currentTarget);
+      setBusy(true);
+      const { error } = await supabase.from('lecturer_notices').insert({
+        author_id: userId, author_name: authorName,
+        kind: String(f.get('kind')), course_code: String(f.get('course_code') || '').trim().toUpperCase(),
+        faculty: String(f.get('n_faculty') || ''), department: String(f.get('n_department') || ''), level: String(f.get('n_level') || ''),
+        title: String(f.get('title')).trim(), body: String(f.get('body') || '').trim(),
+      });
+      setBusy(false);
+      if (error) toast.error(error.message);
+      else { toast.success('Notice published to your students.'); (e.target as HTMLFormElement).reset(); void qc.invalidateQueries({ queryKey: ['lecturer-notices'] }); }
+    }}>
+      <p className="text-xs text-muted-foreground sm:col-span-3">Goes live instantly with your Verified Lecturer badge — no editor review.</p>
+      <label className="text-xs font-semibold">Type<select name="kind" className="field mt-2">{Object.entries(noticeKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      <label className="text-xs font-semibold">Course code<input name="course_code" className="field mt-2" maxLength={20} placeholder="e.g. CSC 201" /></label>
+      <span />
+      <AudiencePicker prefix="n_" />
+      <label className="text-xs font-semibold sm:col-span-3">Headline<input name="title" className="field mt-2" required minLength={3} maxLength={160} placeholder="CSC 201 test moved to Friday 9am, BOOC" /></label>
+      <label className="text-xs font-semibold sm:col-span-3">Details (optional)<textarea name="body" className="field mt-2" rows={3} maxLength={3000} /></label>
+      <div className="sm:col-span-3"><Button disabled={busy}>{busy ? 'Publishing…' : 'Publish notice now'}</Button></div>
+    </form>
+  );
+}
+
+/** "My Teaching Schedule & Venues" — only the classes this lecturer posted. */
+export function TeachingSchedule({ userId }: { userId: string }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState('physical');
+  const { data = [] } = useQuery({
+    queryKey: ['teaching', userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('timetable_entries').select('*').eq('owner_id', userId).eq('scope', 'class');
+      if (error) throw error;
+      return (data ?? []) as TimetableEntry[];
+    },
+  });
+  const refresh = () => { void qc.invalidateQueries({ queryKey: ['teaching'] }); void qc.invalidateQueries({ queryKey: ['timetable'] }); };
+  const days = [1, 2, 3, 4, 5, 6, 0].filter((d) => data.some((e) => e.day_of_week === d));
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+      <div>
+        {!data.length ? <p className="text-sm text-muted-foreground">No lectures yet. Add your first class — students in that department and level get bell reminders 1 hour, 30 minutes and at start time.</p>
+          : days.map((d) => (
+            <div key={d} className="mb-4">
+              <h3 className="text-sm font-bold">{DAYS[d]}</h3>
+              <ul className="mt-2 divide-y divide-border rounded-lg border border-border">
+                {data.filter((e) => e.day_of_week === d).sort(sortByTime).map((e) => (
+                  <li key={e.id} className="flex items-start justify-between gap-3 p-3 text-sm">
+                    <div>
+                      <p className="font-semibold">{e.course_code} {e.title && <span className="font-normal">— {e.title}</span>}</p>
+                      <p className="text-xs text-muted-foreground">{timeLabel(e.start_time)}–{timeLabel(e.end_time)} · {e.mode === 'online' ? 'Online' : e.venue || 'Venue not set'} · {e.department} {e.level}</p>
+                    </div>
+                    <Button size="sm" variant="ghost" aria-label="Remove class" onClick={async () => {
+                      const { error } = await supabase.from('timetable_entries').delete().eq('id', e.id);
+                      if (error) toast.error(error.message); else { toast.success('Class removed.'); refresh(); }
+                    }}><Trash2 /></Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+      </div>
+      <form className="grid gap-3 rounded-lg border border-border p-5 sm:grid-cols-2" onSubmit={async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        setBusy(true);
+        const { error } = await supabase.from('timetable_entries').insert({
+          owner_id: userId, scope: 'class', room_id: null,
+          faculty: String(f.get('s_faculty') || ''), department: String(f.get('s_department') || ''), level: String(f.get('s_level') || ''),
+          course_code: String(f.get('course_code')).trim().toUpperCase(), title: String(f.get('title') || '').trim(),
+          day_of_week: Number(f.get('day')), start_time: String(f.get('start')), end_time: String(f.get('end')),
+          mode, venue: String(f.get('venue') || '').trim(), note: '',
+        });
+        setBusy(false);
+        if (error) toast.error(error.message.includes('check') ? 'The end time must be after the start time.' : error.message);
+        else { toast.success('Lecture added. Students will get reminders.'); (e.target as HTMLFormElement).reset(); refresh(); }
+      }}>
+        <h3 className="text-base sm:col-span-2">Add a lecture</h3>
+        <label className="text-xs font-semibold">Course code<input name="course_code" className="field mt-2" required maxLength={20} placeholder="MTH 101" /></label>
+        <label className="text-xs font-semibold">Course title<input name="title" className="field mt-2" maxLength={120} /></label>
+        <AudiencePicker prefix="s_" />
+        <label className="text-xs font-semibold">Day<select name="day" className="field mt-2" defaultValue="1">{DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}</select></label>
+        <label className="text-xs font-semibold">Starts<input name="start" type="time" className="field mt-2" required /></label>
+        <label className="text-xs font-semibold">Ends<input name="end" type="time" className="field mt-2" required /></label>
+        <label className="text-xs font-semibold">Mode<select className="field mt-2" value={mode} onChange={(e) => setMode(e.target.value)}><option value="physical">Physical</option><option value="online">Online</option></select></label>
+        <label className="text-xs font-semibold sm:col-span-2">{mode === 'online' ? 'Meeting link or note' : 'Lecture venue'}<input name="venue" className="field mt-2" maxLength={160} placeholder={mode === 'online' ? 'https://…' : 'e.g. BOOC, Room 2'} /></label>
+        <div className="sm:col-span-2"><Button disabled={busy}>{busy ? 'Saving…' : 'Add to my schedule'}</Button></div>
+      </form>
+    </div>
+  );
+}
+
+export function OfficeHoursForm({ userId }: { userId: string }) {
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ['office', userId],
+    queryFn: async () => (await supabase.from('profiles').select('staff_title,office_location,office_hours').eq('id', userId).single()).data,
+  });
+  if (!data) return null;
+  return (
+    <form className="grid gap-3 rounded-lg border border-border p-5" onSubmit={async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.currentTarget);
+      const { error } = await supabase.from('profiles').update({
+        staff_title: String(f.get('staff_title') || '').trim().slice(0, 80),
+        office_location: String(f.get('office_location') || '').trim().slice(0, 160),
+        office_hours: String(f.get('office_hours') || '').trim().slice(0, 300),
+      }).eq('id', userId);
+      if (error) toast.error(error.message); else { toast.success('Office hours saved. Students see them on your profile.'); void qc.invalidateQueries({ queryKey: ['office'] }); }
+    }}>
+      <label className="text-xs font-semibold">Title<input name="staff_title" className="field mt-2" defaultValue={data.staff_title} maxLength={80} placeholder="e.g. Dr., Senior Lecturer" /></label>
+      <label className="text-xs font-semibold">Office<input name="office_location" className="field mt-2" defaultValue={data.office_location} maxLength={160} placeholder="Faculty of Technology, Room 204" /></label>
+      <label className="text-xs font-semibold">Visiting hours<input name="office_hours" className="field mt-2" defaultValue={data.office_hours} maxLength={300} placeholder="Tue & Thu, 11am – 1pm" /></label>
+      <div><Button variant="outline">Save office hours</Button></div>
+    </form>
+  );
+}
+
+export function Handouts({ authorId, editable }: { authorId: string; editable?: boolean }) {
+  const qc = useQueryClient();
+  const { data = [] } = useQuery({
+    queryKey: ['handouts', authorId],
+    queryFn: async () => (await supabase.from('lecturer_handouts').select('*').eq('author_id', authorId).order('created_at', { ascending: false })).data ?? [],
+  });
+  const refresh = () => qc.invalidateQueries({ queryKey: ['handouts'] });
+  return (
+    <div>
+      {editable && <form className="mb-4 grid gap-3 rounded-lg border border-border p-5 sm:grid-cols-[120px_1fr_1fr_auto] sm:items-end" onSubmit={async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        const { error } = await supabase.from('lecturer_handouts').insert({
+          author_id: authorId, course_code: String(f.get('course_code') || '').trim().toUpperCase(),
+          title: String(f.get('title')).trim(), link_url: String(f.get('link_url')).trim(),
+        });
+        if (error) toast.error(error.message.includes('check') ? 'Use a full https:// link (e.g. Google Drive).' : error.message);
+        else { toast.success('Handout shared.'); (e.target as HTMLFormElement).reset(); void refresh(); }
+      }}>
+        <label className="text-xs font-semibold">Course<input name="course_code" className="field mt-2" maxLength={20} placeholder="CSC 201" /></label>
+        <label className="text-xs font-semibold">Title<input name="title" className="field mt-2" required minLength={2} maxLength={160} placeholder="Course outline" /></label>
+        <label className="text-xs font-semibold">Link<input name="link_url" type="url" className="field mt-2" required pattern="https://.*" placeholder="https://drive.google.com/…" /></label>
+        <Button>Share</Button>
+      </form>}
+      {!data.length ? <p className="text-sm text-muted-foreground">No handouts shared yet.</p> : (
+        <ul className="divide-y divide-border rounded-lg border border-border">
+          {data.map((h) => (
+            <li key={h.id} className="flex items-center justify-between gap-3 p-3 text-sm">
+              <a href={h.link_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary"><FileText className="size-4 text-primary" />{h.course_code && <strong>{h.course_code}</strong>} {h.title}</a>
+              {editable && <Button size="sm" variant="ghost" aria-label="Remove handout" onClick={async () => { await supabase.from('lecturer_handouts').delete().eq('id', h.id); void refresh(); }}><Trash2 /></Button>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
