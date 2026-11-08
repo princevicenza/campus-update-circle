@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PageIntro } from './Forms';
 import { campusQuery } from '@/lib/campus/queries';
 import { directory, dateLabel } from '@/lib/campus/data';
-import { opportunitiesFor } from '@/lib/campus/portal';
+import { opportunitiesFor, isClosed } from '@/lib/campus/portal';
 import { useStudent } from './AuthProvider';
 import { GatedLinkButton } from './ReadingGate';
 import { ShareButton } from './Social';
