@@ -5,36 +5,30 @@ import { BadgeCheck, Trash2, FileText } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { faculties, directory, levels, dateLabel } from '@/lib/campus/data';
-import { DAYS, sortByTime, timeLabel, type TimetableEntry } from '@/lib/campus/timetable';
+import { DAYS, audienceDepartments, noticeForStudent, normCode, sortByTime, timeLabel, type TimetableEntry } from '@/lib/campus/timetable';
+import { useMyTimetable } from '@/components/campus/Timetable';
 
 export const noticeKinds: Record<string, string> = {
   notice: 'Notice', test: 'Test / exam', venue: 'Venue change', assignment: 'Assignment', cancelled: 'Class cancelled',
 };
 const undergradLevels = levels.filter((l) => l !== 'Graduate');
 
-/** Official lecturer notices, filtered to a department/level when given. */
-export function LecturerNotices({ department, level, authorId, limit = 20, canDelete }: { department?: string | undefined; level?: string | undefined; authorId?: string | undefined; limit?: number; canDelete?: boolean }) {
+type Notice = { id: string; kind: string; course_code: string; department: string; level: string; extra_departments: string[]; title: string; body: string; author_name: string; created_at: string };
+
+function NoticeList({ items, canDelete, highlight }: { items: Notice[]; canDelete?: boolean; highlight?: Set<string> }) {
   const qc = useQueryClient();
-  const { data = [] } = useQuery({
-    queryKey: ['lecturer-notices', department, level, authorId],
-    queryFn: async () => {
-      let q = supabase.from('lecturer_notices').select('*').order('created_at', { ascending: false }).limit(limit);
-      if (authorId) q = q.eq('author_id', authorId);
-      const { data, error } = await q;
-      if (error) throw error;
-      return (data ?? []).filter((n) => !department || !n.department || n.department === department)
-        .filter((n) => !level || !n.level || n.level === level);
-    },
-  });
-  if (!data.length) return <p className="text-sm text-muted-foreground">No lecturer notices yet.</p>;
+  if (!items.length) return <p className="text-sm text-muted-foreground">No lecturer notices yet.</p>;
   return (
     <ul className="space-y-3">
-      {data.map((n) => (
-        <li key={n.id} className="rounded-lg border border-border p-4">
+      {items.map((n) => {
+        const mine = !!highlight && !!n.course_code && highlight.has(normCode(n.course_code));
+        return (
+        <li key={n.id} className={`rounded-lg border p-4 ${mine ? 'border-primary bg-primary/5' : 'border-border'}`}>
+          {mine && <p className="mb-1 text-[11px] font-bold uppercase text-primary">Your course · {n.course_code}</p>}
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             <span className="rounded-sm bg-primary/10 px-2 py-0.5 font-bold uppercase text-primary">{noticeKinds[n.kind] ?? 'Notice'}</span>
             {n.course_code && <span className="font-semibold">{n.course_code}</span>}
-            <span className="text-muted-foreground">{[n.department, n.level].filter(Boolean).join(' · ') || 'All students'} · {dateLabel(n.created_at)}</span>
+            <span className="text-muted-foreground">{[audienceDepartments(n).join(', '), n.level].filter(Boolean).join(' · ') || 'All students'} · {dateLabel(n.created_at)}</span>
           </div>
           <h3 className="mt-2 text-base">{n.title}</h3>
           {n.body && <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{n.body}</p>}
@@ -45,20 +39,70 @@ export function LecturerNotices({ department, level, authorId, limit = 20, canDe
               if (error) toast.error(error.message); else { toast.success('Notice removed.'); void qc.invalidateQueries({ queryKey: ['lecturer-notices'] }); }
             }}><Trash2 /></Button>}
           </div>
-        </li>
-      ))}
+        </li>);
+      })}
     </ul>
   );
 }
 
-function AudiencePicker({ prefix }: { prefix: string }) {
-  const [faculty, setFaculty] = useState('');
+async function fetchNotices(limit: number, authorId?: string) {
+  let q = supabase.from('lecturer_notices').select('*').order('created_at', { ascending: false }).limit(limit);
+  if (authorId) q = q.eq('author_id', authorId);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as Notice[];
+}
+
+/** Official lecturer notices, filtered to a department/level when given. */
+export function LecturerNotices({ department, level, authorId, limit = 20, canDelete }: { department?: string | undefined; level?: string | undefined; authorId?: string | undefined; limit?: number; canDelete?: boolean }) {
+  const { data = [] } = useQuery({ queryKey: ['lecturer-notices', authorId, limit], queryFn: () => fetchNotices(limit, authorId) });
+  const items = department || level ? data.filter((n) => noticeForStudent(n, { department: department ?? '', level: level ?? '' }, new Set())) : data;
+  return <NoticeList items={items} canDelete={canDelete} />;
+}
+
+/** Student dashboard feed: notices for their department/level plus any notice naming a course on their timetable. */
+export function MyCourseNotices({ limit = 8 }: { limit?: number }) {
+  const { data: tt } = useMyTimetable();
+  const { data = [] } = useQuery({ queryKey: ['lecturer-notices', undefined, 60], queryFn: () => fetchNotices(60) });
+  if (!tt) return <p className="text-sm text-muted-foreground">Sign in to see notices from your lecturers.</p>;
+  const codes = new Set(tt.mine.map((e) => normCode(e.course_code)).filter(Boolean));
+  const items = data.filter((n) => noticeForStudent(n, tt.me, codes));
+  const ranked = [...items.filter((n) => codes.has(normCode(n.course_code))), ...items.filter((n) => !codes.has(normCode(n.course_code)))].slice(0, limit);
+  return <NoticeList items={ranked} highlight={codes} />;
+}
+
+const allDepartments = [...new Set(Object.values(directory).flat())].sort();
+
+/** Home department is pre-filled from the lecturer's profile; extra departments offering the course are optional. */
+function AudiencePicker({ prefix, userId }: { prefix: string; userId: string }) {
+  const { data: home } = useQuery({
+    queryKey: ['lecturer-home', userId],
+    queryFn: async () => (await supabase.from('profiles').select('faculty,department').eq('id', userId).single()).data,
+  });
+  return home === undefined ? null : <AudienceFields key={home?.department ?? ''} prefix={prefix} homeFaculty={home?.faculty ?? ''} homeDept={home?.department ?? ''} />;
+}
+
+function AudienceFields({ prefix, homeFaculty, homeDept }: { prefix: string; homeFaculty: string; homeDept: string }) {
+  const [faculty, setFaculty] = useState(homeFaculty);
+  const [dept, setDept] = useState(homeDept);
+  const [extra, setExtra] = useState<string[]>([]);
+  const toggle = (d: string) => setExtra((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]));
   return <>
-    <label className="text-xs font-semibold">Faculty<select className="field mt-2" value={faculty} onChange={(e) => setFaculty(e.target.value)}><option value="">All faculties</option>{faculties.map((x) => <option key={x}>{x}</option>)}</select><input type="hidden" name={`${prefix}faculty`} value={faculty} /></label>
-    <label className="text-xs font-semibold">Department<select key={faculty} className="field mt-2" name={`${prefix}department`}><option value="">All departments</option>{(directory[faculty] ?? []).map((x) => <option key={x}>{x}</option>)}</select></label>
+    <label className="text-xs font-semibold">Faculty<select className="field mt-2" value={faculty} onChange={(e) => { setFaculty(e.target.value); setDept(''); }}><option value="">All faculties</option>{faculties.map((x) => <option key={x}>{x}</option>)}</select><input type="hidden" name={`${prefix}faculty`} value={faculty} /></label>
+    <label className="text-xs font-semibold">Main department<select className="field mt-2" name={`${prefix}department`} value={dept} onChange={(e) => setDept(e.target.value)}><option value="">All departments</option>{(directory[faculty] ?? []).map((x) => <option key={x}>{x}</option>)}</select></label>
     <label className="text-xs font-semibold">Level<select className="field mt-2" name={`${prefix}level`}><option value="">All levels</option>{undergradLevels.map((x) => <option key={x}>{x}</option>)}</select></label>
+    <details className="rounded-md border border-border p-3 text-xs sm:col-span-full">
+      <summary className="cursor-pointer font-semibold">Other departments offering this course{extra.length ? ` (${extra.length})` : ''}</summary>
+      {extra.length > 0 && <p className="mt-2 text-muted-foreground">Also sent to: {extra.join(', ')}</p>}
+      <div className="mt-3 grid max-h-56 gap-1 overflow-y-auto sm:grid-cols-2">
+        {allDepartments.filter((d) => d !== dept).map((d) => <label key={d} className="flex items-center gap-2 font-normal"><input type="checkbox" checked={extra.includes(d)} onChange={() => toggle(d)} />{d}</label>)}
+      </div>
+      <input type="hidden" name={`${prefix}extra`} value={JSON.stringify(extra.filter((d) => d !== dept))} />
+    </details>
   </>;
 }
+
+const extraFrom = (f: FormData, key: string) => { try { return (JSON.parse(String(f.get(key) || '[]')) as string[]).slice(0, 40); } catch { return []; } };
 
 export function NoticeComposer({ userId, authorName }: { userId: string; authorName: string }) {
   const qc = useQueryClient();
@@ -71,7 +115,7 @@ export function NoticeComposer({ userId, authorName }: { userId: string; authorN
       const { error } = await supabase.from('lecturer_notices').insert({
         author_id: userId, author_name: authorName,
         kind: String(f.get('kind')), course_code: String(f.get('course_code') || '').trim().toUpperCase(),
-        faculty: String(f.get('n_faculty') || ''), department: String(f.get('n_department') || ''), level: String(f.get('n_level') || ''),
+        faculty: String(f.get('n_faculty') || ''), department: String(f.get('n_department') || ''), level: String(f.get('n_level') || ''), extra_departments: extraFrom(f, 'n_extra'),
         title: String(f.get('title')).trim(), body: String(f.get('body') || '').trim(),
       });
       setBusy(false);
@@ -82,7 +126,7 @@ export function NoticeComposer({ userId, authorName }: { userId: string; authorN
       <label className="text-xs font-semibold">Type<select name="kind" className="field mt-2">{Object.entries(noticeKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <label className="text-xs font-semibold">Course code<input name="course_code" className="field mt-2" maxLength={20} placeholder="e.g. CSC 201" /></label>
       <span />
-      <AudiencePicker prefix="n_" />
+      <AudiencePicker prefix="n_" userId={userId} />
       <label className="text-xs font-semibold sm:col-span-3">Headline<input name="title" className="field mt-2" required minLength={3} maxLength={160} placeholder="CSC 201 test moved to Friday 9am, BOOC" /></label>
       <label className="text-xs font-semibold sm:col-span-3">Details (optional)<textarea name="body" className="field mt-2" rows={3} maxLength={3000} /></label>
       <div className="sm:col-span-3"><Button disabled={busy}>{busy ? 'Publishing…' : 'Publish notice now'}</Button></div>
@@ -108,7 +152,7 @@ export function TeachingSchedule({ userId }: { userId: string }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div>
-        {!data.length ? <p className="text-sm text-muted-foreground">No lectures yet. Add your first class — students in that department and level get bell reminders 1 hour, 30 minutes and at start time.</p>
+        {!data.length ? <p className="text-sm text-muted-foreground">No lectures yet. Add your first class — students in the departments and level you pick get it on their timetable automatically, with bell reminders 1 hour, 30 minutes and at start time.</p>
           : days.map((d) => (
             <div key={d} className="mb-4">
               <h3 className="text-sm font-bold">{DAYS[d]}</h3>
@@ -117,7 +161,7 @@ export function TeachingSchedule({ userId }: { userId: string }) {
                   <li key={e.id} className="flex items-start justify-between gap-3 p-3 text-sm">
                     <div>
                       <p className="font-semibold">{e.course_code} {e.title && <span className="font-normal">— {e.title}</span>}</p>
-                      <p className="text-xs text-muted-foreground">{timeLabel(e.start_time)}–{timeLabel(e.end_time)} · {e.mode === 'online' ? 'Online' : e.venue || 'Venue not set'} · {e.department} {e.level}</p>
+                      <p className="text-xs text-muted-foreground">{timeLabel(e.start_time)}–{timeLabel(e.end_time)} · {e.mode === 'online' ? 'Online' : e.venue || 'Venue not set'} · {audienceDepartments(e).join(', ') || 'All departments'} {e.level}</p>
                     </div>
                     <Button size="sm" variant="ghost" aria-label="Remove class" onClick={async () => {
                       const { error } = await supabase.from('timetable_entries').delete().eq('id', e.id);
@@ -135,7 +179,7 @@ export function TeachingSchedule({ userId }: { userId: string }) {
         setBusy(true);
         const { error } = await supabase.from('timetable_entries').insert({
           owner_id: userId, scope: 'class', room_id: null,
-          faculty: String(f.get('s_faculty') || ''), department: String(f.get('s_department') || ''), level: String(f.get('s_level') || ''),
+          faculty: String(f.get('s_faculty') || ''), department: String(f.get('s_department') || ''), level: String(f.get('s_level') || ''), extra_departments: extraFrom(f, 's_extra'),
           course_code: String(f.get('course_code')).trim().toUpperCase(), title: String(f.get('title') || '').trim(),
           day_of_week: Number(f.get('day')), start_time: String(f.get('start')), end_time: String(f.get('end')),
           mode, venue: String(f.get('venue') || '').trim(), note: '',
@@ -147,7 +191,7 @@ export function TeachingSchedule({ userId }: { userId: string }) {
         <h3 className="text-base sm:col-span-2">Add a lecture</h3>
         <label className="text-xs font-semibold">Course code<input name="course_code" className="field mt-2" required maxLength={20} placeholder="MTH 101" /></label>
         <label className="text-xs font-semibold">Course title<input name="title" className="field mt-2" maxLength={120} /></label>
-        <AudiencePicker prefix="s_" />
+        <AudiencePicker prefix="s_" userId={userId} />
         <label className="text-xs font-semibold">Day<select name="day" className="field mt-2" defaultValue="1">{DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}</select></label>
         <label className="text-xs font-semibold">Starts<input name="start" type="time" className="field mt-2" required /></label>
         <label className="text-xs font-semibold">Ends<input name="end" type="time" className="field mt-2" required /></label>
