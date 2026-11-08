@@ -3,7 +3,9 @@ import { useServerFn } from '@tanstack/react-start';
 import { pushLecturerNotice } from '@/lib/campus/push.functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { BadgeCheck, Trash2, FileText } from 'lucide-react';
+import { BadgeCheck, Trash2, FileText, PlayCircle, Link as LinkIcon } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { videoSource } from '@/lib/campus/video';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { faculties, directory, levels, dateLabel } from '@/lib/campus/data';
@@ -233,8 +235,29 @@ export function OfficeHoursForm({ userId }: { userId: string }) {
   );
 }
 
+function MaterialRow({ h, editable, onRemove }: { h: Material; editable?: boolean | undefined; onRemove: () => void }) {
+  const label = <>{h.course_code && <strong>{h.course_code}</strong>} {h.title}</>;
+  const badge = <span className="rounded-sm bg-secondary px-1.5 py-0.5 text-[10px] font-bold uppercase">{h.kind === 'pdf' ? 'PDF' : h.kind === 'video' ? 'Video' : 'Link'}</span>;
+  const openPdf = async () => {
+    const { data, error } = await supabase.storage.from('course-materials').createSignedUrl(h.file_path, 3600);
+    if (error || !data) toast.error('Could not open this PDF.'); else window.open(data.signedUrl, '_blank', 'noopener');
+  };
+  return (
+    <li className="flex items-center justify-between gap-3 p-3 text-sm">
+      {h.kind === 'video' ? <Link to="/watch/$id" params={{ id: h.id }} className="flex items-center gap-2 hover:text-primary"><PlayCircle className="size-4 text-primary" />{badge}{label}</Link>
+        : h.kind === 'pdf' ? <button onClick={openPdf} className="flex items-center gap-2 text-left hover:text-primary"><FileText className="size-4 text-primary" />{badge}{label}</button>
+        : <a href={h.link_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary"><LinkIcon className="size-4 text-primary" />{badge}{label}</a>}
+      {editable && <Button size="sm" variant="ghost" aria-label="Remove material" onClick={onRemove}><Trash2 /></Button>}
+    </li>
+  );
+}
+
+type Material = { id: string; kind: string; course_code: string; title: string; link_url: string; file_path: string };
+
 export function Handouts({ authorId, editable }: { authorId: string; editable?: boolean }) {
   const qc = useQueryClient();
+  const [kind, setKind] = useState<'pdf' | 'video' | 'link'>('pdf');
+  const [busy, setBusy] = useState(false);
   const { data = [] } = useQuery({
     queryKey: ['handouts', authorId],
     queryFn: async () => (await supabase.from('lecturer_handouts').select('*').eq('author_id', authorId).order('created_at', { ascending: false })).data ?? [],
@@ -244,27 +267,49 @@ export function Handouts({ authorId, editable }: { authorId: string; editable?: 
     <div>
       {editable && <form className="mb-4 grid gap-3 rounded-lg border border-border p-5 sm:grid-cols-[120px_1fr_1fr_auto] sm:items-end" onSubmit={async (e) => {
         e.preventDefault();
-        const f = new FormData(e.currentTarget);
+        const form = e.currentTarget;
+        const f = new FormData(form);
+        let file_path = ''; let link_url = String(f.get('link_url') || '').trim();
+        if (kind === 'pdf') {
+          const file = f.get('file');
+          if (!(file instanceof File) || !file.size) { toast.error('Choose a PDF file.'); return; }
+          if (file.type !== 'application/pdf' || file.size > 20 * 1024 * 1024) { toast.error('File must be a PDF under 20MB.'); return; }
+          setBusy(true);
+          file_path = `${authorId}/${crypto.randomUUID()}.pdf`;
+          const up = await supabase.storage.from('course-materials').upload(file_path, file, { contentType: 'application/pdf' });
+          if (up.error) { setBusy(false); toast.error(up.error.message); return; }
+          link_url = '';
+        } else if (kind === 'video' && !videoSource(link_url)) {
+          toast.error('Paste a YouTube, Vimeo, Google Drive or .mp4 video link.'); return;
+        }
+        setBusy(true);
         const { error } = await supabase.from('lecturer_handouts').insert({
-          author_id: authorId, course_code: String(f.get('course_code') || '').trim().toUpperCase(),
-          title: String(f.get('title')).trim(), link_url: String(f.get('link_url')).trim(),
+          author_id: authorId, kind, file_path, link_url,
+          course_code: String(f.get('course_code') || '').trim().toUpperCase(), title: String(f.get('title')).trim(),
         });
-        if (error) toast.error(error.message.includes('check') ? 'Use a full https:// link (e.g. Google Drive).' : error.message);
-        else { toast.success('Material shared.'); (e.target as HTMLFormElement).reset(); void refresh(); }
+        setBusy(false);
+        if (error) { if (file_path) void supabase.storage.from('course-materials').remove([file_path]); toast.error(error.message.includes('check') ? 'Use a full https:// link.' : error.message); }
+        else { toast.success('Material shared.'); form.reset(); void refresh(); }
       }}>
+        <div className="flex gap-2 sm:col-span-4" role="radiogroup" aria-label="Material type">
+          {(['pdf', 'video', 'link'] as const).map((k) => (
+            <Button key={k} type="button" size="sm" variant={kind === k ? 'default' : 'outline'} onClick={() => setKind(k)}>{k === 'pdf' ? 'PDF file' : k === 'video' ? 'Video lecture' : 'Web link'}</Button>
+          ))}
+        </div>
         <label className="text-xs font-semibold">Course<input name="course_code" className="field mt-2" maxLength={20} placeholder="CSC 201" /></label>
-        <label className="text-xs font-semibold">Title<input name="title" className="field mt-2" required minLength={2} maxLength={160} placeholder="Course outline" /></label>
-        <label className="text-xs font-semibold">Link<input name="link_url" type="url" className="field mt-2" required pattern="https://.*" placeholder="https://drive.google.com/…" /></label>
-        <Button>Share</Button>
+        <label className="text-xs font-semibold">Title<input name="title" className="field mt-2" required minLength={2} maxLength={160} placeholder={kind === 'video' ? 'Week 3 lecture' : 'Course outline'} /></label>
+        {kind === 'pdf'
+          ? <label className="text-xs font-semibold">PDF (under 20MB)<input key="file" name="file" type="file" accept="application/pdf" className="field mt-2" required /></label>
+          : <label className="text-xs font-semibold">{kind === 'video' ? 'Video link' : 'Link'}<input key={kind} name="link_url" type="url" className="field mt-2" required pattern="https://.*" placeholder={kind === 'video' ? 'https://youtube.com/watch?v=…' : 'https://drive.google.com/…'} /></label>}
+        <Button disabled={busy}>{busy ? 'Sharing…' : 'Share'}</Button>
       </form>}
       {!data.length ? <p className="text-sm text-muted-foreground">No materials shared yet.</p> : (
         <ul className="divide-y divide-border rounded-lg border border-border">
-          {data.map((h) => (
-            <li key={h.id} className="flex items-center justify-between gap-3 p-3 text-sm">
-              <a href={h.link_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary"><FileText className="size-4 text-primary" />{h.course_code && <strong>{h.course_code}</strong>} {h.title}</a>
-              {editable && <Button size="sm" variant="ghost" aria-label="Remove handout" onClick={async () => { await supabase.from('lecturer_handouts').delete().eq('id', h.id); void refresh(); }}><Trash2 /></Button>}
-            </li>
-          ))}
+          {data.map((h) => <MaterialRow key={h.id} h={h} editable={editable} onRemove={async () => {
+            await supabase.from('lecturer_handouts').delete().eq('id', h.id);
+            if (h.file_path) await supabase.storage.from('course-materials').remove([h.file_path]);
+            void refresh();
+          }} />)}
         </ul>
       )}
     </div>
