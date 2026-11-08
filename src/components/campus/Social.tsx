@@ -149,7 +149,7 @@ export function useFollowLists(userId: string) {
   });
 }
 
-function CommunityRow({ id, name, avatar }: { id: string; name: string; avatar: string }) {
+export function CommunityRow({ id, name, avatar }: { id: string; name: string; avatar: string }) {
   const { data: card } = useMemberCard(id);
   return (
     <li className="flex items-center gap-3 py-3">
