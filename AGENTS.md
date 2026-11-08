@@ -19,3 +19,4 @@
 - Direct messages and member discovery go through security-definer RPCs (can_message, member_directory, member_card) so profile rows stay private while privacy settings and blocks are enforced in the database.
 - Timetable entries live in one table with scope class/personal/room; class scope needs class_rep/admin role, room scope needs room owner/moderator; reminder bells run client-side in the open tab.
 - Lecturer accounts are profiles.account_type='lecturer' (no student level); lecturer notices and handouts are separate tables writable only by is_lecturer(), so official notices bypass the editorial queue.
+- Push notifications use a dedicated messaging worker (public/push-sw.js) and a 5-minute cron route; Lagos time is computed server-side so reminders match the in-tab bell.
