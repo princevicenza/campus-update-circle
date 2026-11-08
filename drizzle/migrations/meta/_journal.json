@@ -218,6 +218,13 @@
       "when": 1794158471533,
       "tag": "0030_push_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794158822130,
+      "tag": "0031_restrict_lecturer_reads",
+      "breakpoints": true
     }
   ]
 }
