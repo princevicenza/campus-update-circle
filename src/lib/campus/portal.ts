@@ -28,3 +28,9 @@ export function forYou<T extends Postish>(posts: T[], profile: Profileish): T[] 
   };
   return posts.map(p => [p, score(p)] as const).filter(([, s]) => s >= 0).sort((a, b) => b[1] - a[1]).map(([p]) => p);
 }
+
+/** A post is closed once its event date (Events) or application deadline (Opportunities) has passed. */
+export function isClosed(p: { category: string; event_date?: string | null; deadline?: string | null }, now = new Date()) {
+  const when = p.category === 'Events' ? p.event_date : p.category === 'Opportunities' ? p.deadline : null;
+  return !!when && new Date(when) < now;
+}
