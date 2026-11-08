@@ -154,6 +154,24 @@ export type Database = {
         }
         Relationships: []
       }
+      invite_attempts: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           author_id: string
@@ -779,6 +797,7 @@ export type Database = {
           username: string
         }[]
       }
+      new_room_invite_code: { Args: { room: string }; Returns: string }
       poll_results: {
         Args: { poll: string }
         Returns: {
