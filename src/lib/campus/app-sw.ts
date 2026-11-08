@@ -7,7 +7,7 @@ export function offlineAllowed() {
   if (!import.meta.env.PROD) return false;
   try { if (window.self !== window.top) return false; } catch { return false; }
   const h = window.location.hostname.toLowerCase();
-  const label = h.split('.')[0];
+  const label = h.split('.')[0] ?? '';
   if (/(\.lovable\.app|\.gpt-eng\.com|\.gptengineer\.run)$/.test(h) && (/^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/.test(label) || /^project--.+-dev$/.test(label))) return false;
   if (h === 'lovableproject.com' || h.endsWith('.lovableproject.com')) return false;
   if (h === 'lovableproject-dev.com' || h.endsWith('.lovableproject-dev.com')) return false;
