@@ -985,6 +985,7 @@ export type Database = {
       }
       admin_revoke_role: { Args: { role_row: string }; Returns: undefined }
       can_message: { Args: { recipient: string }; Returns: boolean }
+      can_read_material: { Args: { _path: string }; Returns: boolean }
       community_totals: {
         Args: never
         Returns: {
