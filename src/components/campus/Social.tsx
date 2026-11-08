@@ -207,7 +207,8 @@ export function ShareButton({ postId, title }: { postId: string; title: string }
 
 /** Opens WhatsApp with an invite to follow a student's profile on mycampulse.app. */
 export function WhatsAppProfileShare({ studentId, name, own }: { studentId: string; name: string; own?: boolean }) {
-  const url = `https://mycampulse.app/students/${studentId}`;
+  const { data: card } = useQuery({ queryKey: ['profile-handle', studentId], queryFn: async () => (await supabase.rpc('member_card', { student: studentId })).data?.[0]?.username ?? null });
+  const url = card ? `https://mycampulse.app/@${card}` : `https://mycampulse.app/students/${studentId}`;
   const text = own
     ? `Follow my profile on Campus Pulse to see my articles and campus updates 👉 ${url}`
     : `Follow ${name} on Campus Pulse 👉 ${url}`;
