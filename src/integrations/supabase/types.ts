@@ -177,7 +177,9 @@ export type Database = {
           author_id: string
           course_code: string
           created_at: string
+          file_path: string
           id: string
+          kind: string
           link_url: string
           title: string
         }
@@ -185,7 +187,9 @@ export type Database = {
           author_id: string
           course_code?: string
           created_at?: string
+          file_path?: string
           id?: string
+          kind?: string
           link_url: string
           title: string
         }
@@ -193,7 +197,9 @@ export type Database = {
           author_id?: string
           course_code?: string
           created_at?: string
+          file_path?: string
           id?: string
+          kind?: string
           link_url?: string
           title?: string
         }

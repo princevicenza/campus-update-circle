@@ -42,6 +42,7 @@ import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callback'
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
 import { Route as StudentsIdRouteImport } from './routes/students.$id'
+import { Route as WatchIdRouteImport } from './routes/watch.$id'
 import { Route as ApiPublicAdCreativeSplatRouteImport } from './routes/api/public/ad-creative/$'
 import { Route as ApiPublicAvatarSplatRouteImport } from './routes/api/public/avatar/$'
 import { Route as ApiPublicJobsDigestRouteImport } from './routes/api/public/jobs/digest'
@@ -215,6 +216,11 @@ const StudentsIdRoute = StudentsIdRouteImport.update({
   path: '/students/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WatchIdRoute = WatchIdRouteImport.update({
+  id: '/watch/$id',
+  path: '/watch/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAdCreativeSplatRoute =
   ApiPublicAdCreativeSplatRouteImport.update({
     id: '/api/public/ad-creative/$',
@@ -283,6 +289,7 @@ export interface FileRoutesByFullPath {
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
+  '/watch/$id': typeof WatchIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/api/public/avatar/$': typeof ApiPublicAvatarSplatRoute
   '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
@@ -324,6 +331,7 @@ export interface FileRoutesByTo {
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
+  '/watch/$id': typeof WatchIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/api/public/avatar/$': typeof ApiPublicAvatarSplatRoute
   '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
@@ -366,6 +374,7 @@ export interface FileRoutesById {
   '/advertise/callback': typeof AdvertiseCallbackRoute
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
+  '/watch/$id': typeof WatchIdRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/api/public/avatar/$': typeof ApiPublicAvatarSplatRoute
   '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
@@ -409,6 +418,7 @@ export interface FileRouteTypes {
     | '/advertise/callback'
     | '/stories/$id'
     | '/students/$id'
+    | '/watch/$id'
     | '/api/public/ad-creative/$'
     | '/api/public/avatar/$'
     | '/api/public/jobs/digest'
@@ -450,6 +460,7 @@ export interface FileRouteTypes {
     | '/advertise/callback'
     | '/stories/$id'
     | '/students/$id'
+    | '/watch/$id'
     | '/api/public/ad-creative/$'
     | '/api/public/avatar/$'
     | '/api/public/jobs/digest'
@@ -491,6 +502,7 @@ export interface FileRouteTypes {
     | '/advertise/callback'
     | '/stories/$id'
     | '/students/$id'
+    | '/watch/$id'
     | '/api/public/ad-creative/$'
     | '/api/public/avatar/$'
     | '/api/public/jobs/digest'
@@ -532,6 +544,7 @@ export interface RootRouteChildren {
   TimetableRoute: typeof TimetableRoute
   StoriesIdRoute: typeof StoriesIdRoute
   StudentsIdRoute: typeof StudentsIdRoute
+  WatchIdRoute: typeof WatchIdRoute
   ApiPublicAdCreativeSplatRoute: typeof ApiPublicAdCreativeSplatRoute
   ApiPublicAvatarSplatRoute: typeof ApiPublicAvatarSplatRoute
   ApiPublicJobsDigestRoute: typeof ApiPublicJobsDigestRoute
@@ -773,6 +786,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/watch/$id': {
+      id: '/watch/$id'
+      path: '/watch/$id'
+      fullPath: '/watch/$id'
+      preLoaderRoute: typeof WatchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ad-creative/$': {
       id: '/api/public/ad-creative/$'
       path: '/api/public/ad-creative/$'
@@ -863,6 +883,7 @@ const rootRouteChildren: RootRouteChildren = {
   TimetableRoute: TimetableRoute,
   StoriesIdRoute: StoriesIdRoute,
   StudentsIdRoute: StudentsIdRoute,
+  WatchIdRoute: WatchIdRoute,
   ApiPublicAdCreativeSplatRoute: ApiPublicAdCreativeSplatRoute,
   ApiPublicAvatarSplatRoute: ApiPublicAvatarSplatRoute,
   ApiPublicJobsDigestRoute: ApiPublicJobsDigestRoute,
