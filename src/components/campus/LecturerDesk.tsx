@@ -15,7 +15,7 @@ const undergradLevels = levels.filter((l) => l !== 'Graduate');
 
 type Notice = { id: string; kind: string; course_code: string; department: string; level: string; extra_departments: string[]; title: string; body: string; author_name: string; created_at: string };
 
-function NoticeList({ items, canDelete, highlight }: { items: Notice[]; canDelete?: boolean; highlight?: Set<string> }) {
+function NoticeList({ items, canDelete, highlight }: { items: Notice[]; canDelete?: boolean | undefined; highlight?: Set<string> | undefined }) {
   const qc = useQueryClient();
   if (!items.length) return <p className="text-sm text-muted-foreground">No lecturer notices yet.</p>;
   return (
