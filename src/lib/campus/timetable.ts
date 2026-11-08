@@ -23,7 +23,7 @@ export type Alert = { entry: TimetableEntry; kind: 'soon' | 'start'; key: string
 
 const mins = (t: string) => {
   const [h, m] = t.split(':').map(Number);
-  return h * 60 + (m || 0);
+  return (h || 0) * 60 + (m || 0);
 };
 
 /** Start of the given entry on the same calendar day as `day` (local time). */

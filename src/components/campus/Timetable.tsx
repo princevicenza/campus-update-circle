@@ -129,7 +129,7 @@ export function BellToggle() {
   );
 }
 
-export function EntryLine({ e, roomName }: { e: TimetableEntry; roomName?: string }) {
+export function EntryLine({ e, roomName }: { e: TimetableEntry; roomName?: string | undefined }) {
   return (
     <span>
       <b>{e.course_code}</b>{e.title && ` — ${e.title}`}
