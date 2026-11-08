@@ -27,10 +27,10 @@ export const pollId='launch-priorities';
 export const pollChoices=['Study spaces','Campus events','Career opportunities','Class updates'];
 /** Admins always publish; other roles publish only when an admin enabled them (defaults to editors). */
 export function canPublish(roles: string[], publishRoles: string[] = ['editor']) { return roles.some(role => role === 'admin' || publishRoles.includes(role)); }
-export const applicableRoles = ['editor','class_rep','pro','senate','moderator'] as const;
-const roleNames: Record<string,string> = {admin:'Admin',editor:'Editor',class_rep:'Class rep',pro:'PRO',senate:'Student senate',moderator:'Moderator'};
+export const applicableRoles = ['editor','lecturer','class_rep','pro','senate','moderator'] as const;
+const roleNames: Record<string,string> = {admin:'Admin',editor:'Editor',lecturer:'Verified lecturer',class_rep:'Class rep',pro:'PRO',senate:'Student senate',moderator:'Moderator'};
 export const roleLabel = (role:string) => roleNames[role] ?? role;
-const rolePriority = ['admin','editor','pro','senate','class_rep','moderator'];
+const rolePriority = ['admin','lecturer','editor','pro','senate','class_rep','moderator'];
 /** Highest-ranking verified role, used for the single badge shown next to a name. */
 export function topRole<T extends {role:string}>(roles:T[]):T|undefined { return [...roles].filter(r=>rolePriority.includes(r.role)).sort((a,b)=>rolePriority.indexOf(a.role)-rolePriority.indexOf(b.role))[0]; }
 /** Only administrators may approve student-authority applications. */
