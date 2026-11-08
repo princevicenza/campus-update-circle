@@ -246,6 +246,13 @@
       "when": 1794181098432,
       "tag": "0034_course_material_types",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794181216675,
+      "tag": "0035_bind_material_reads",
+      "breakpoints": true
     }
   ]
 }
