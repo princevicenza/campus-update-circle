@@ -45,6 +45,7 @@ import { Route as StudentsIdRouteImport } from './routes/students.$id'
 import { Route as ApiPublicAdCreativeSplatRouteImport } from './routes/api/public/ad-creative/$'
 import { Route as ApiPublicAvatarSplatRouteImport } from './routes/api/public/avatar/$'
 import { Route as ApiPublicJobsDigestRouteImport } from './routes/api/public/jobs/digest'
+import { Route as ApiPublicJobsPushRemindersRouteImport } from './routes/api/public/jobs/push-reminders'
 import { Route as ApiPublicPostImageSplatRouteImport } from './routes/api/public/post-image/$'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -230,6 +231,12 @@ const ApiPublicJobsDigestRoute = ApiPublicJobsDigestRouteImport.update({
   path: '/api/public/jobs/digest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsPushRemindersRoute =
+  ApiPublicJobsPushRemindersRouteImport.update({
+    id: '/api/public/jobs/push-reminders',
+    path: '/api/public/jobs/push-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPostImageSplatRoute = ApiPublicPostImageSplatRouteImport.update({
   id: '/api/public/post-image/$',
   path: '/api/public/post-image/$',
@@ -279,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/api/public/avatar/$': typeof ApiPublicAvatarSplatRoute
   '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
+  '/api/public/jobs/push-reminders': typeof ApiPublicJobsPushRemindersRoute
   '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -319,6 +327,7 @@ export interface FileRoutesByTo {
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/api/public/avatar/$': typeof ApiPublicAvatarSplatRoute
   '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
+  '/api/public/jobs/push-reminders': typeof ApiPublicJobsPushRemindersRoute
   '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -360,6 +369,7 @@ export interface FileRoutesById {
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/api/public/avatar/$': typeof ApiPublicAvatarSplatRoute
   '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
+  '/api/public/jobs/push-reminders': typeof ApiPublicJobsPushRemindersRoute
   '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -402,6 +412,7 @@ export interface FileRouteTypes {
     | '/api/public/ad-creative/$'
     | '/api/public/avatar/$'
     | '/api/public/jobs/digest'
+    | '/api/public/jobs/push-reminders'
     | '/api/public/post-image/$'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -442,6 +453,7 @@ export interface FileRouteTypes {
     | '/api/public/ad-creative/$'
     | '/api/public/avatar/$'
     | '/api/public/jobs/digest'
+    | '/api/public/jobs/push-reminders'
     | '/api/public/post-image/$'
     | '/lovable/email/transactional/preview'
   id:
@@ -482,6 +494,7 @@ export interface FileRouteTypes {
     | '/api/public/ad-creative/$'
     | '/api/public/avatar/$'
     | '/api/public/jobs/digest'
+    | '/api/public/jobs/push-reminders'
     | '/api/public/post-image/$'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -522,6 +535,7 @@ export interface RootRouteChildren {
   ApiPublicAdCreativeSplatRoute: typeof ApiPublicAdCreativeSplatRoute
   ApiPublicAvatarSplatRoute: typeof ApiPublicAvatarSplatRoute
   ApiPublicJobsDigestRoute: typeof ApiPublicJobsDigestRoute
+  ApiPublicJobsPushRemindersRoute: typeof ApiPublicJobsPushRemindersRoute
   ApiPublicPostImageSplatRoute: typeof ApiPublicPostImageSplatRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -780,6 +794,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsDigestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/push-reminders': {
+      id: '/api/public/jobs/push-reminders'
+      path: '/api/public/jobs/push-reminders'
+      fullPath: '/api/public/jobs/push-reminders'
+      preLoaderRoute: typeof ApiPublicJobsPushRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/post-image/$': {
       id: '/api/public/post-image/$'
       path: '/api/public/post-image/$'
@@ -845,6 +866,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAdCreativeSplatRoute: ApiPublicAdCreativeSplatRoute,
   ApiPublicAvatarSplatRoute: ApiPublicAvatarSplatRoute,
   ApiPublicJobsDigestRoute: ApiPublicJobsDigestRoute,
+  ApiPublicJobsPushRemindersRoute: ApiPublicJobsPushRemindersRoute,
   ApiPublicPostImageSplatRoute: ApiPublicPostImageSplatRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
