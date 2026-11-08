@@ -323,6 +323,7 @@ export type Database = {
           category: string
           correction: string
           created_at: string
+          deadline: string | null
           department: string
           event_date: string | null
           faculty: string
@@ -346,6 +347,7 @@ export type Database = {
           category?: string
           correction?: string
           created_at?: string
+          deadline?: string | null
           department?: string
           event_date?: string | null
           faculty?: string
@@ -369,6 +371,7 @@ export type Database = {
           category?: string
           correction?: string
           created_at?: string
+          deadline?: string | null
           department?: string
           event_date?: string | null
           faculty?: string
@@ -760,6 +763,7 @@ export type Database = {
         }[]
       }
       delete_my_blog: { Args: { post: string }; Returns: undefined }
+      delete_my_post: { Args: { post: string }; Returns: undefined }
       delete_my_room: { Args: { room: string }; Returns: undefined }
       edit_my_blog:
         | {
