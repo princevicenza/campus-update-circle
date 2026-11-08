@@ -882,6 +882,7 @@ export type Database = {
       is_admin: { Args: never; Returns: boolean }
       is_class_rep: { Args: never; Returns: boolean }
       is_editor: { Args: never; Returns: boolean }
+      is_lecturer: { Args: never; Returns: boolean }
       join_room_with_code: { Args: { invite: string }; Returns: string }
       member_card: {
         Args: { student: string }
