@@ -683,6 +683,94 @@ export type Database = {
         }
         Relationships: []
       }
+      timetable_entries: {
+        Row: {
+          course_code: string
+          created_at: string
+          day_of_week: number
+          department: string
+          end_time: string
+          faculty: string
+          id: string
+          level: string
+          mode: string
+          note: string
+          owner_id: string
+          room_id: string | null
+          scope: string
+          start_time: string
+          title: string
+          venue: string
+        }
+        Insert: {
+          course_code: string
+          created_at?: string
+          day_of_week: number
+          department?: string
+          end_time: string
+          faculty?: string
+          id?: string
+          level?: string
+          mode?: string
+          note?: string
+          owner_id: string
+          room_id?: string | null
+          scope?: string
+          start_time: string
+          title?: string
+          venue?: string
+        }
+        Update: {
+          course_code?: string
+          created_at?: string
+          day_of_week?: number
+          department?: string
+          end_time?: string
+          faculty?: string
+          id?: string
+          level?: string
+          mode?: string
+          note?: string
+          owner_id?: string
+          room_id?: string | null
+          scope?: string
+          start_time?: string
+          title?: string
+          venue?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timetable_entries_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      timetable_hidden: {
+        Row: {
+          entry_id: string
+          user_id: string
+        }
+        Insert: {
+          entry_id: string
+          user_id: string
+        }
+        Update: {
+          entry_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timetable_hidden_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "timetable_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_blocks: {
         Row: {
           blocked_id: string
@@ -781,6 +869,7 @@ export type Database = {
           }
       id_for_username: { Args: { handle: string }; Returns: string }
       is_admin: { Args: never; Returns: boolean }
+      is_class_rep: { Args: never; Returns: boolean }
       is_editor: { Args: never; Returns: boolean }
       join_room_with_code: { Args: { invite: string }; Returns: string }
       member_card: {
