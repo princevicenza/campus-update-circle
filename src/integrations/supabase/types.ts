@@ -172,6 +172,75 @@ export type Database = {
         }
         Relationships: []
       }
+      lecturer_handouts: {
+        Row: {
+          author_id: string
+          course_code: string
+          created_at: string
+          id: string
+          link_url: string
+          title: string
+        }
+        Insert: {
+          author_id: string
+          course_code?: string
+          created_at?: string
+          id?: string
+          link_url: string
+          title: string
+        }
+        Update: {
+          author_id?: string
+          course_code?: string
+          created_at?: string
+          id?: string
+          link_url?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      lecturer_notices: {
+        Row: {
+          author_id: string
+          author_name: string
+          body: string
+          course_code: string
+          created_at: string
+          department: string
+          faculty: string
+          id: string
+          kind: string
+          level: string
+          title: string
+        }
+        Insert: {
+          author_id: string
+          author_name?: string
+          body?: string
+          course_code?: string
+          created_at?: string
+          department?: string
+          faculty?: string
+          id?: string
+          kind?: string
+          level?: string
+          title: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          body?: string
+          course_code?: string
+          created_at?: string
+          department?: string
+          faculty?: string
+          id?: string
+          kind?: string
+          level?: string
+          title?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           author_id: string
@@ -391,6 +460,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_type: string
           avatar_url: string
           department: string
           digest_daily: boolean
@@ -401,10 +471,14 @@ export type Database = {
           faculty: string
           id: string
           level: string
+          office_hours: string
+          office_location: string
+          staff_title: string
           username: string | null
           welcome_email_sent_at: string | null
         }
         Insert: {
+          account_type?: string
           avatar_url?: string
           department?: string
           digest_daily?: boolean
@@ -415,10 +489,14 @@ export type Database = {
           faculty?: string
           id: string
           level?: string
+          office_hours?: string
+          office_location?: string
+          staff_title?: string
           username?: string | null
           welcome_email_sent_at?: string | null
         }
         Update: {
+          account_type?: string
           avatar_url?: string
           department?: string
           digest_daily?: boolean
@@ -429,6 +507,9 @@ export type Database = {
           faculty?: string
           id?: string
           level?: string
+          office_hours?: string
+          office_location?: string
+          staff_title?: string
           username?: string | null
           welcome_email_sent_at?: string | null
         }
@@ -884,6 +965,15 @@ export type Database = {
       is_editor: { Args: never; Returns: boolean }
       is_lecturer: { Args: never; Returns: boolean }
       join_room_with_code: { Args: { invite: string }; Returns: string }
+      lecturer_office: {
+        Args: { lecturer: string }
+        Returns: {
+          account_type: string
+          office_hours: string
+          office_location: string
+          staff_title: string
+        }[]
+      }
       member_card: {
         Args: { student: string }
         Returns: {
