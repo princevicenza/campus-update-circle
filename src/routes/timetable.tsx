@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { useMyTimetable, BellToggle, EntryLine, ringBell } from '@/components/campus/Timetable';
-import { DAYS, sortByTime, statusNow, type TimetableEntry } from '@/lib/campus/timetable';
+import { DAYS, sortByTime, statusNow, timetableIcs, type TimetableEntry } from '@/lib/campus/timetable';
 
 export const Route = createFileRoute('/timetable')({
   head: () => ({
@@ -17,7 +17,7 @@ export const Route = createFileRoute('/timetable')({
       { title: 'Class timetable & bell reminders — Campulse' },
       { name: 'description', content: 'Your OAU lecture timetable: class rep schedules, your electives, online lecture rooms and graduate circles, with bell reminders.' },
       { property: 'og:title', content: 'Class timetable & bell reminders — Campulse' },
-      { property: 'og:description', content: 'Never miss a lecture: shared class timetables with 30-minute bell reminders.' },
+      { property: 'og:description', content: 'Never miss a lecture: shared class timetables with 1-hour, 30-minute and start-time bell reminders.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
     ],
@@ -68,14 +68,20 @@ function TimetablePage() {
         <PageIntro
           eyebrow={graduate ? 'CIRCLE MEETINGS' : 'NEVER MISS A LECTURE'}
           title={graduate ? 'Your meeting schedule.' : 'Your class timetable.'}
-          description="Class reps post the timetable for their department and level. Add your own electives or carryovers, hide courses you don't take, and get a bell 30 minutes before and when each class or circle meeting starts — physical or online."
+          description="Class reps post the timetable for their department and level. Add your own electives or carryovers, hide courses you don't take, and get a bell 1 hour before, 30 minutes before and when each class or circle meeting starts — physical or online."
         />
         {!ready || (user && isLoading) ? <p className="text-sm">Loading…</p> : !user ? <SignInPrompt text="see your timetable and get class reminders" /> : data && (
           <>
             {!data.me.department || !data.me.level ? (
               <p className="mb-4 rounded-lg border border-border p-3 text-xs">Add your department and level on your account page to receive your class rep's timetable automatically.</p>
             ) : null}
-            <div className="flex flex-wrap items-center gap-3"><div className="flex-1"><BellToggle /></div><Button variant="outline" size="sm" onClick={() => ringBell(2)}>Test bell</Button></div>
+            <div className="flex flex-wrap items-center gap-3"><div className="flex-1"><BellToggle /></div><Button variant="outline" size="sm" onClick={() => ringBell(2)}>Test bell</Button><Button size="sm" disabled={!data.mine.length} onClick={() => {
+              const blob = new Blob([timetableIcs(data.mine)], { type: 'text/calendar' });
+              const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'campulse-timetable.ics'; a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              toast.success('Open the downloaded file to add your classes to your phone calendar.');
+            }}>Export to phone calendar</Button></div>
+            <p className="mt-2 text-xs text-muted-foreground">Phone calendar alarms ring 1 hour and 30 minutes before each class, even when this site is closed. Export again if your timetable changes.</p>
 
             <div className="mt-6 flex flex-wrap gap-1" role="tablist">
               {DAYS.map((d, i) => (

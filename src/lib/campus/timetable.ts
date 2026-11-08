@@ -19,7 +19,8 @@ export type TimetableEntry = {
   level: string;
 };
 
-export type Alert = { entry: TimetableEntry; kind: 'soon' | 'start'; key: string };
+export const HOUR_MINUTES = 60;
+export type Alert = { entry: TimetableEntry; kind: 'hour' | 'soon' | 'start'; key: string };
 
 const mins = (t: string) => {
   const [h, m] = t.split(':').map(Number);
@@ -36,12 +37,14 @@ export function startOn(entry: TimetableEntry, day: Date) {
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
-/** Alerts whose ring moment falls in (prev, now]: 30 min before and at start. */
+/** Alerts whose ring moment falls in (prev, now]: 1 hour before, 30 min before and at start. */
 export function dueAlerts(entries: TimetableEntry[], prev: Date, now: Date): Alert[] {
   const out: Alert[] = [];
   for (const e of entries) {
     if (e.day_of_week !== now.getDay()) continue;
     const start = startOn(e, now);
+    const hour = new Date(start.getTime() - HOUR_MINUTES * 60_000);
+    if (hour > prev && hour <= now) out.push({ entry: e, kind: 'hour', key: `${e.id}:${dayKey(now)}:hour` });
     const soon = new Date(start.getTime() - REMINDER_MINUTES * 60_000);
     if (soon > prev && soon <= now) out.push({ entry: e, kind: 'soon', key: `${e.id}:${dayKey(now)}:soon` });
     if (start > prev && start <= now) out.push({ entry: e, kind: 'start', key: `${e.id}:${dayKey(now)}:start` });
@@ -78,4 +81,28 @@ export function myEntries(
     if (e.scope === 'class') return e.department === me.department && e.level === me.level && !hidden.has(e.id);
     return false;
   });
+}
+
+const icsDate = (d: Date) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00`;
+const icsText = (t: string) => t.replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
+
+/** Weekly-repeating calendar file with alarms 1 hour and 30 minutes before each class. */
+export function timetableIcs(entries: TimetableEntry[], now = new Date()) {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Campus Pulse//Timetable//EN', 'CALSCALE:GREGORIAN'];
+  for (const e of entries) {
+    const first = new Date(now);
+    first.setDate(now.getDate() + ((e.day_of_week - now.getDay() + 7) % 7));
+    const start = startOn(e, first);
+    const end = new Date(start);
+    end.setHours(0, 0, 0, 0);
+    end.setMinutes(mins(e.end_time));
+    const where = e.mode === 'online' ? 'Online' : e.venue;
+    lines.push('BEGIN:VEVENT', `UID:${e.id}@mycampulse.app`, `DTSTAMP:${icsDate(now)}`, `DTSTART:${icsDate(start)}`, `DTEND:${icsDate(end)}`,
+      'RRULE:FREQ=WEEKLY', `SUMMARY:${icsText([e.course_code, e.title].filter(Boolean).join(' - '))}`, `LOCATION:${icsText(where || '')}`,
+      `DESCRIPTION:${icsText(e.note || 'From your Campus Pulse timetable')}`);
+    for (const m of [HOUR_MINUTES, REMINDER_MINUTES]) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(e.course_code)} in ${m === 60 ? '1 hour' : m + ' minutes'}`, `TRIGGER:-PT${m}M`, 'END:VALARM');
+    lines.push('END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
 }

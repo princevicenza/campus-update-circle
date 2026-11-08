@@ -7,7 +7,7 @@ import { pageHead } from '@/lib/campus/queries';
 import { compactCount, dateLabel } from '@/lib/campus/data';
 import { VerifiedBadge, useVerifiedRoles } from '@/components/campus/VerifiedBadge';
 import { AvatarImage } from '@/components/campus/AvatarImage';
-import { FollowButton, ViewCount } from '@/components/campus/Social';
+import { FollowButton, ViewCount, WhatsAppProfileShare } from '@/components/campus/Social';
 import { BlockReportButtons, MessageButton, useMemberCard } from '@/components/campus/DirectMessages';
 
 export const Route = createFileRoute('/students/$id')({
@@ -40,7 +40,7 @@ function StudentProfile() {
               <h1 className="text-3xl">{p.display_name}<VerifiedBadge roles={badges[id]} /></h1>
               <p className="mt-1 text-sm text-muted-foreground">{[p.faculty, p.department, p.level].filter(Boolean).join(' · ') || 'OAU student'}</p>
             </div>
-            <div className="flex flex-wrap gap-2"><FollowButton studentId={id} /><MessageButton studentId={id} /></div>
+            <div className="flex flex-wrap gap-2"><FollowButton studentId={id} /><MessageButton studentId={id} /><WhatsAppProfileShare studentId={id} name={p.display_name} /></div>
           </div>
           {card?.username && <p className="mt-2 text-sm text-muted-foreground">@{card.username}</p>}
           <div className="mt-2"><BlockReportButtons studentId={id} /></div>
