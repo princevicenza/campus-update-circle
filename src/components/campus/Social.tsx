@@ -211,9 +211,14 @@ export function WhatsAppProfileShare({ studentId, name, own }: { studentId: stri
   const text = own
     ? `Follow my profile on Campus Pulse to see my articles and campus updates 👉 ${url}`
     : `Follow ${name} on Campus Pulse 👉 ${url}`;
-  return (
-    <Button size="sm" variant="outline" asChild>
-      <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><Share2 />{own ? 'Share my profile on WhatsApp' : 'Share on WhatsApp'}</a>
-    </Button>
-  );
+  async function share() {
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Campus Pulse profile', text, url }); return; }
+      await navigator.clipboard.writeText(`${text}`);
+      toast.success('Profile link copied — paste it anywhere!');
+    } catch (e) {
+      if ((e as Error)?.name !== 'AbortError') toast(url);
+    }
+  }
+  return <Button size="sm" variant="outline" onClick={share}><Share2 />{own ? 'Share my profile' : 'Share profile'}</Button>;
 }
