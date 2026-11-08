@@ -19,7 +19,7 @@ export async function subscribePush() {
   const existing = await reg.pushManager.getSubscription();
   const sub = existing ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) });
   const j = sub.toJSON();
-  return { endpoint: sub.endpoint, p256dh: j.keys?.p256dh ?? '', auth: j.keys?.auth ?? '' };
+  return { endpoint: sub.endpoint, p256dh: j.keys?.['p256dh'] ?? '', auth: j.keys?.['auth'] ?? '' };
 }
 
 export async function currentPush() {
