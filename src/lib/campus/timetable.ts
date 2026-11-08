@@ -17,7 +17,26 @@ export type TimetableEntry = {
   note: string;
   department: string;
   level: string;
+  extra_departments?: string[] | null;
 };
+
+/** Course codes compare without spaces or case: "csc 201" = "CSC201". */
+export const normCode = (c: string) => (c || '').toUpperCase().replace(/\s+/g, '');
+
+/** Departments a class or notice is sent to: the main one plus any extra departments offering the course. */
+export const audienceDepartments = (x: { department: string; extra_departments?: string[] | null }) =>
+  [x.department, ...(x.extra_departments ?? [])].filter(Boolean);
+
+/** Blank department or level means everyone; otherwise the student's must be among the targets. */
+export function reachesStudent(x: { department: string; level: string; extra_departments?: string[] | null }, me: { department: string; level: string }) {
+  const depts = audienceDepartments(x);
+  return (!depts.length || depts.includes(me.department)) && (!x.level || x.level === me.level);
+}
+
+/** A lecturer notice shows for a student when it targets their department/level or names a course on their timetable. */
+export function noticeForStudent(n: { course_code: string; department: string; level: string; extra_departments?: string[] | null }, me: { department: string; level: string }, myCodes: Set<string>) {
+  return (!!n.course_code && myCodes.has(normCode(n.course_code))) || reachesStudent(n, me);
+}
 
 export const HOUR_MINUTES = 60;
 export type Alert = { entry: TimetableEntry; kind: 'hour' | 'soon' | 'start'; key: string };
@@ -78,7 +97,7 @@ export function myEntries(
   return all.filter((e) => {
     if (e.scope === 'personal') return e.owner_id === me.id;
     if (e.scope === 'room') return !!e.room_id && myRooms.has(e.room_id) && !hidden.has(e.id);
-    if (e.scope === 'class') return e.department === me.department && e.level === me.level && !hidden.has(e.id);
+    if (e.scope === 'class') return reachesStudent(e, me) && !hidden.has(e.id);
     return false;
   });
 }
