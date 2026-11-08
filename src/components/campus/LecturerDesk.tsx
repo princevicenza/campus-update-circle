@@ -250,14 +250,14 @@ export function Handouts({ authorId, editable }: { authorId: string; editable?: 
           title: String(f.get('title')).trim(), link_url: String(f.get('link_url')).trim(),
         });
         if (error) toast.error(error.message.includes('check') ? 'Use a full https:// link (e.g. Google Drive).' : error.message);
-        else { toast.success('Handout shared.'); (e.target as HTMLFormElement).reset(); void refresh(); }
+        else { toast.success('Material shared.'); (e.target as HTMLFormElement).reset(); void refresh(); }
       }}>
         <label className="text-xs font-semibold">Course<input name="course_code" className="field mt-2" maxLength={20} placeholder="CSC 201" /></label>
         <label className="text-xs font-semibold">Title<input name="title" className="field mt-2" required minLength={2} maxLength={160} placeholder="Course outline" /></label>
         <label className="text-xs font-semibold">Link<input name="link_url" type="url" className="field mt-2" required pattern="https://.*" placeholder="https://drive.google.com/…" /></label>
         <Button>Share</Button>
       </form>}
-      {!data.length ? <p className="text-sm text-muted-foreground">No handouts shared yet.</p> : (
+      {!data.length ? <p className="text-sm text-muted-foreground">No materials shared yet.</p> : (
         <ul className="divide-y divide-border rounded-lg border border-border">
           {data.map((h) => (
             <li key={h.id} className="flex items-center justify-between gap-3 p-3 text-sm">
