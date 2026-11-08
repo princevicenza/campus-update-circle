@@ -203,3 +203,16 @@ export function ShareButton({ postId, title }: { postId: string; title: string }
   }
   return <Button size="sm" variant="outline" onClick={share}><Share2 />Share</Button>;
 }
+
+/** Opens WhatsApp with an invite to follow a student's profile on mycampulse.app. */
+export function WhatsAppProfileShare({ studentId, name, own }: { studentId: string; name: string; own?: boolean }) {
+  const url = `https://mycampulse.app/students/${studentId}`;
+  const text = own
+    ? `Follow my profile on Campus Pulse to see my articles and campus updates 👉 ${url}`
+    : `Follow ${name} on Campus Pulse 👉 ${url}`;
+  return (
+    <Button size="sm" variant="outline" asChild>
+      <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><Share2 />{own ? 'Share my profile on WhatsApp' : 'Share on WhatsApp'}</a>
+    </Button>
+  );
+}

@@ -6,6 +6,9 @@ describe('class bells', () => {
   it('rings 30 minutes before class', () => {
     expect(dueAlerts([e({})], mon(9, 29), mon(9, 30)).map(a => a.kind)).toEqual(['soon']);
   });
+  it('rings 1 hour before a 10:00 class', () => {
+    expect(dueAlerts([e({})], mon(8, 59), mon(9, 0)).map(a => a.kind)).toEqual(['hour']);
+  });
   it('rings when class starts', () => {
     expect(dueAlerts([e({})], mon(9, 59), mon(10, 0)).map(a => a.kind)).toEqual(['start']);
   });
