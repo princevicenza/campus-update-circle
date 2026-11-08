@@ -987,6 +987,7 @@ export type Database = {
           total_visits: number
         }[]
       }
+      course_on_my_timetable: { Args: { _code: string }; Returns: boolean }
       delete_my_blog: { Args: { post: string }; Returns: undefined }
       delete_my_post: { Args: { post: string }; Returns: undefined }
       delete_my_room: { Args: { room: string }; Returns: undefined }
@@ -1047,6 +1048,10 @@ export type Database = {
           choice: string
           votes: number
         }[]
+      }
+      reaches_me: {
+        Args: { _dept: string; _extra: string[]; _level: string }
+        Returns: boolean
       }
       record_post_view: { Args: { post: string }; Returns: undefined }
       record_site_visit: { Args: { visit_id: string }; Returns: undefined }
