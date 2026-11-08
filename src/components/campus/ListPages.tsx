@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PageIntro } from './Forms';
 import { campusQuery } from '@/lib/campus/queries';
 import { directory, dateLabel } from '@/lib/campus/data';
-import { opportunitiesFor } from '@/lib/campus/portal';
+import { opportunitiesFor, isClosed } from '@/lib/campus/portal';
 import { useStudent } from './AuthProvider';
 import { GatedLinkButton } from './ReadingGate';
 import { ShareButton } from './Social';
@@ -23,7 +23,7 @@ export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportu
     (p) =>
       p.category === type &&
       (p.title + ' ' + p.body).toLowerCase().includes(q.toLowerCase()) &&
-      (type !== 'Events' || past || !p.event_date || new Date(p.event_date) >= new Date())
+      (past ? isClosed(p) : !isClosed(p))
   );
   const Icon = type === 'Events' ? CalendarDays : Briefcase;
   return (
@@ -50,11 +50,10 @@ export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportu
               onChange={(e) => setQ(e.target.value)}
             />
           </div>
-          {type === 'Events' && (
-            <label className="flex items-center gap-2 text-xs">
-              <input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} /> Include ended events
-            </label>
-          )}
+          <div className="flex gap-1" role="group" aria-label="Show open or past">
+            <Button size="sm" variant={past ? 'outline' : 'default'} onClick={() => setPast(false)}>{type === 'Events' ? 'Upcoming' : 'Open'}</Button>
+            <Button size="sm" variant={past ? 'default' : 'outline'} onClick={() => setPast(true)}>{type === 'Events' ? 'Past events' : 'Closed'}</Button>
+          </div>
           <Button asChild>
             <Link to="/submit">
               Submit {type === 'Events' ? 'an event' : 'an opportunity'} <ArrowUpRight />
@@ -82,9 +81,16 @@ export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportu
                   <p className="mt-4 flex items-center gap-2 text-xs">
                     <CalendarDays className="size-4" />
                     {dateLabel(p.event_date)}
-                    {new Date(p.event_date) < new Date() ? ' · Ended' : ''}
+                    
                   </p>
                 )}
+                {p.deadline && (
+                  <p className="mt-4 flex items-center gap-2 text-xs">
+                    <CalendarDays className="size-4" />
+                    Deadline: {dateLabel(p.deadline)}
+                  </p>
+                )}
+                {isClosed(p) && <p className="mt-2 inline-block rounded-sm bg-secondary px-2 py-1 text-[10px] font-bold">{type === 'Events' ? 'Event ended' : 'Deadline passed'}</p>}
                 {p.location && (
                   <p className="mt-2 flex items-center gap-2 text-xs">
                     <MapPin className="size-4" />
@@ -96,7 +102,7 @@ export function Listings({ type, graduate = false }: { type: 'Events' | 'Opportu
                 </p>
                 </Link>
                 <div className="flex gap-2 px-6 pb-6">
-                  {p.link_url && <GatedLinkButton href={p.link_url} signedIn={!!user} size="sm" className="flex-1" />}
+                  {p.link_url && !isClosed(p) && <GatedLinkButton href={p.link_url} signedIn={!!user} size="sm" className="flex-1" />}
                   <ShareButton postId={p.id} title={p.title} />
                 </div>
               </div>
