@@ -152,7 +152,7 @@ function AddEntry({ userId, me, isRep, isLecturer, rooms, defaultDay, onDone }: 
 }) {
   const [busy, setBusy] = useState(false);
   const [target, setTarget] = useState(isLecturer ? 'teach' : 'personal');
-  const [faculty, setFaculty] = useState(me.faculty || faculties[0]);
+  const [faculty, setFaculty] = useState<string>(me.faculty || faculties[0] || '');
   const [mode, setMode] = useState('physical');
   return (
     <form
