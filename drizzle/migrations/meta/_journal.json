@@ -225,6 +225,13 @@
       "when": 1794158822130,
       "tag": "0031_restrict_lecturer_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1794158894359,
+      "tag": "0032_tighten_newsletter_rooms",
+      "breakpoints": true
     }
   ]
 }
