@@ -9,7 +9,7 @@ import { pageHead } from '@/lib/campus/queries';
 import { Handouts, LecturerNotices, NoticeComposer, OfficeHoursForm, TeachingSchedule } from '@/components/campus/LecturerDesk';
 
 export const Route = createFileRoute('/lecturer-portal')({
-  head: () => pageHead('Lecturer portal', 'Verified lecturers post instant course notices, manage teaching schedules and venues, office hours and handouts on Campulse.'),
+  head: () => pageHead('Lecturer portal', 'Verified lecturers post instant course notices, manage teaching schedules and venues, office hours and course materials on Campulse.'),
   component: LecturerPortal,
 });
 
@@ -42,7 +42,7 @@ function LecturerPortal() {
           <>
             <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary"><BadgeCheck className="size-4" />Verified lecturer{name ? ` · ${name}` : ''}</p>
             <nav className="mt-6 flex flex-wrap gap-2 text-sm">
-              {[['#announce', 'Announcements'], ['#schedule', 'Teaching schedule'], ['#office', 'Office hours'], ['#handouts', 'Handouts']].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-border px-3 py-1 hover:border-primary">{l}</a>)}
+              {[['#announce', 'Announcements'], ['#schedule', 'Teaching schedule'], ['#office', 'Office hours'], ['#materials', 'Materials']].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-border px-3 py-1 hover:border-primary">{l}</a>)}
               <Link to="/lecture-room" search={{ join: undefined, room: undefined, circles: undefined }} className="rounded-full border border-border px-3 py-1 hover:border-primary">Course rooms</Link>
             </nav>
             <Section id="announce" icon={Megaphone} title="Official announcements">
@@ -56,7 +56,7 @@ function LecturerPortal() {
             <Section id="office" icon={Clock} title="Office hours & consultation">
               <OfficeHoursForm userId={user.id} />
             </Section>
-            <Section id="handouts" icon={FileText} title="Course materials & handouts">
+            <Section id="materials" icon={FileText} title="Course materials">
               <Handouts authorId={user.id} editable />
             </Section>
           </>
