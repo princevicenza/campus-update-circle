@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { UserRound } from 'lucide-react';
@@ -6,8 +7,24 @@ import { supabase } from '@/integrations/supabase/client';
 import { compactCount, dateLabel } from '@/lib/campus/data';
 import { VerifiedBadge, useVerifiedRoles } from '@/components/campus/VerifiedBadge';
 import { AvatarImage } from '@/components/campus/AvatarImage';
-import { FollowButton, ViewCount, WhatsAppProfileShare } from '@/components/campus/Social';
+import { CommunityRow, FollowButton, ViewCount, WhatsAppProfileShare, useFollowLists } from '@/components/campus/Social';
 import { BlockReportButtons, MessageButton, useMemberCard } from '@/components/campus/DirectMessages';
+
+function PeoplePanel({ userId, tab }: { userId: string; tab: 'followers' | 'following' }) {
+  const { data, isLoading } = useFollowLists(userId);
+  const list = data?.[tab] ?? [];
+  return (
+    <div className="mt-3 rounded-lg border border-border p-4">
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : list.length ? (
+        <ul className="divide-y divide-border">{list.map((s) => <CommunityRow key={s.id} {...s} />)}</ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">{tab === 'followers' ? 'No followers yet.' : 'Not following anyone yet.'}</p>
+      )}
+    </div>
+  );
+}
 
 export function StudentProfile({ id }: { id: string }) {
   const { data, isLoading } = useQuery({
@@ -22,7 +39,9 @@ export function StudentProfile({ id }: { id: string }) {
   });
   const badges = useVerifiedRoles([id]);
   const { data: card } = useMemberCard(id);
+  const [people, setPeople] = useState<'followers' | 'following' | null>(null);
   const p = data?.profile;
+  const toggle = (tab: 'followers' | 'following') => setPeople((cur) => (cur === tab ? null : tab));
   return (
     <Shell>
       <div className="campus-container max-w-3xl py-10">
@@ -38,14 +57,29 @@ export function StudentProfile({ id }: { id: string }) {
           {card?.username && <p className="mt-2 text-sm text-muted-foreground">@{card.username}</p>}
           <div className="mt-2"><BlockReportButtons studentId={id} /></div>
           <dl className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-5">
-            {[['Followers', p.followers], ['Following', p.following], ['Stories', p.stories], ['Likes', p.likes], ['Views', p.views]].map(([label, n]) => (
-              <div key={label as string} className="rounded-lg border border-border p-3 text-center">
-                <dt className="text-[10px] uppercase text-muted-foreground">{label}</dt>
-                <dd className="mt-1 text-xl font-bold">{compactCount(Number(n))}</dd>
-              </div>
-            ))}
+            <button type="button" onClick={() => toggle('followers')} aria-pressed={people === 'followers'} className={`rounded-lg border p-3 text-center transition-colors hover:border-primary ${people === 'followers' ? 'border-primary bg-secondary' : 'border-border'}`}>
+              <dt className="text-[10px] uppercase text-muted-foreground">Followers</dt>
+              <dd className="mt-1 text-xl font-bold">{compactCount(Number(p.followers))}</dd>
+            </button>
+            <button type="button" onClick={() => toggle('following')} aria-pressed={people === 'following'} className={`rounded-lg border p-3 text-center transition-colors hover:border-primary ${people === 'following' ? 'border-primary bg-secondary' : 'border-border'}`}>
+              <dt className="text-[10px] uppercase text-muted-foreground">Following</dt>
+              <dd className="mt-1 text-xl font-bold">{compactCount(Number(p.following))}</dd>
+            </button>
+            <a href="#stories" className="rounded-lg border border-border p-3 text-center transition-colors hover:border-primary">
+              <dt className="text-[10px] uppercase text-muted-foreground">Stories</dt>
+              <dd className="mt-1 text-xl font-bold">{compactCount(Number(p.stories))}</dd>
+            </a>
+            <div className="rounded-lg border border-border p-3 text-center">
+              <dt className="text-[10px] uppercase text-muted-foreground">Likes</dt>
+              <dd className="mt-1 text-xl font-bold">{compactCount(Number(p.likes))}</dd>
+            </div>
+            <div className="rounded-lg border border-border p-3 text-center">
+              <dt className="text-[10px] uppercase text-muted-foreground">Views</dt>
+              <dd className="mt-1 text-xl font-bold">{compactCount(Number(p.views))}</dd>
+            </div>
           </dl>
-          <h2 className="mb-2 mt-10 text-xl">Published stories</h2>
+          {people && <PeoplePanel userId={id} tab={people} />}
+          <h2 id="stories" className="mb-2 mt-10 scroll-mt-24 text-xl">Published stories</h2>
           {data.posts.length ? data.posts.map((s) => (
             <Link key={s.id} to="/stories/$id" params={{ id: s.id }} className="block border-b border-border py-4 hover:text-primary">
               <p className="text-[10px] font-bold uppercase text-primary">{s.category}</p>
