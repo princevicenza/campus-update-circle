@@ -34,8 +34,8 @@ export function Onboarding({ profile }: { profile: { username?: string | null; f
     <Dialog open={!s.welcomed} onOpenChange={o => { if (!o) update({ ...s, welcomed: true }); }}>
       <DialogContent className="max-w-md">
         <p className="text-xs font-bold uppercase text-primary">Welcome to Campulse · {step + 1} of {slides.length}</p>
-        <DialogTitle className="text-2xl">{slides[step].t}</DialogTitle>
-        <DialogDescription className="text-sm leading-relaxed">{slides[step].d}</DialogDescription>
+        <DialogTitle className="text-2xl">{slides[step]?.t}</DialogTitle>
+        <DialogDescription className="text-sm leading-relaxed">{slides[step]?.d}</DialogDescription>
         <div className="mt-2 flex items-center justify-between">
           <div className="flex gap-1.5">{slides.map((_, i) => <span key={i} className={`h-1.5 w-6 rounded-full ${i === step ? 'bg-primary' : 'bg-secondary'}`} />)}</div>
           <div className="flex gap-2">

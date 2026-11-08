@@ -1,3 +1,4 @@
+import { Onboarding } from '@/components/campus/Onboarding';
 import { Link, Navigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
