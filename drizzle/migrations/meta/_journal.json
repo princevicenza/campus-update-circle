@@ -183,6 +183,13 @@
       "when": 1794145625144,
       "tag": "0025_timetable",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794154448659,
+      "tag": "0026_lecturer_role",
+      "breakpoints": true
     }
   ]
 }

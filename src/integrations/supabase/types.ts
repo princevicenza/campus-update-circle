@@ -484,6 +484,7 @@ export type Database = {
           created_at: string
           evidence: string
           id: string
+          official_email: string
           position_title: string
           reviewed_at: string | null
           reviewed_by: string | null
@@ -496,6 +497,7 @@ export type Database = {
           created_at?: string
           evidence: string
           id?: string
+          official_email?: string
           position_title: string
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -508,6 +510,7 @@ export type Database = {
           created_at?: string
           evidence?: string
           id?: string
+          official_email?: string
           position_title?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -815,6 +818,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_applicant_emails: {
+        Args: { user_ids: string[] }
+        Returns: {
+          email: string
+          email_confirmed: boolean
+          id: string
+        }[]
+      }
       admin_members: {
         Args: never
         Returns: {
