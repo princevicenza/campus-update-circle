@@ -239,6 +239,13 @@
       "when": 1794180456040,
       "tag": "0033_scope_lecturer_and_room_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794181098432,
+      "tag": "0034_course_material_types",
+      "breakpoints": true
     }
   ]
 }
