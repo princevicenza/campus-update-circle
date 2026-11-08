@@ -593,6 +593,7 @@ export type Database = {
           department: string
           faculty: string
           id: string
+          invite_prefix: string
           kind: string
           level: string
           locked: boolean
@@ -607,6 +608,7 @@ export type Database = {
           department?: string
           faculty?: string
           id?: string
+          invite_prefix?: string
           kind?: string
           level?: string
           locked?: boolean
@@ -621,6 +623,7 @@ export type Database = {
           department?: string
           faculty?: string
           id?: string
+          invite_prefix?: string
           kind?: string
           level?: string
           locked?: boolean
