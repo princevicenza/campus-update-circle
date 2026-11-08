@@ -14,6 +14,16 @@ const AdInput = z.object({
   origin: z.string().url().max(200),
 });
 
+const ALLOWED_ORIGINS = ['https://mycampulse.app', 'https://www.mycampulse.app', 'https://campus-update-circle.lovable.app'];
+function safeOrigin(origin: string): string | null {
+  let o: string;
+  try { o = new URL(origin).origin; } catch { return null; }
+  if (ALLOWED_ORIGINS.includes(o)) return o;
+  if (/^https:\/\/[a-z0-9-]+--db0c873b-2dee-4dbb-b02a-24ec4a180eb2\.lovable\.app$/.test(o)) return o;
+  if (/^https:\/\/[a-z0-9-]+\.lovableproject\.com$/.test(o) || o === 'http://localhost:8080') return o;
+  return null;
+}
+
 type AdResult = { url: string } | { error: string };
 
 export const initializeAdPayment = createServerFn({ method: 'POST' })
@@ -21,6 +31,8 @@ export const initializeAdPayment = createServerFn({ method: 'POST' })
   .handler(async ({ data }): Promise<AdResult> => {
     const key = process.env['STRIPE_LIVE_API_KEY'];
     if (!key) return { error: 'Payments are not configured yet. Please use the contact form instead.' };
+    const origin = safeOrigin(data.origin);
+    if (!origin) return { error: 'Payments can only be started from mycampulse.app.' };
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const reference = `ad_${crypto.randomUUID()}`;
     const amount = adPrice(data.placement as AdPlacement, data.weeks);
@@ -45,7 +57,7 @@ export const initializeAdPayment = createServerFn({ method: 'POST' })
         amount: amount * 100,
         currency: 'NGN',
         reference,
-        callback_url: `${data.origin}/advertise/callback`,
+        callback_url: `${origin}/advertise/callback`,
         metadata: { ad_reference: reference, business: data.business },
       }),
     });
