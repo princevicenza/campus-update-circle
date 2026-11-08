@@ -8,6 +8,7 @@ import { Shell } from '@/components/Shell';
 import { PageIntro, SignInPrompt } from '@/components/campus/Forms';
 import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
+import { PushToggle } from '@/components/campus/PushToggle';
 import { supabase } from '@/integrations/supabase/client';
 import { useMyTimetable, BellToggle, EntryLine, ringBell } from '@/components/campus/Timetable';
 import { DAYS, sortByTime, statusNow, timetableIcs, type TimetableEntry } from '@/lib/campus/timetable';
@@ -82,6 +83,7 @@ function TimetablePage() {
             {!isLecturer && (!data.me.department || !data.me.level) ? (
               <p className="mb-4 rounded-lg border border-border p-3 text-xs">Add your department and level on your account page to receive your class rep's timetable automatically.</p>
             ) : null}
+            <div className="mb-4"><PushToggle userId={user.id} /></div>
             <div className="flex flex-wrap items-center gap-3"><div className="flex-1"><BellToggle /></div><Button variant="outline" size="sm" onClick={() => ringBell(2)}>Test bell</Button><Button size="sm" disabled={!shown.length} onClick={() => {
               const blob = new Blob([timetableIcs(shown)], { type: 'text/calendar' });
               const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'campulse-timetable.ics'; a.click();

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { pushLecturerNotice } from '@/lib/campus/push.functions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { BadgeCheck, Trash2, FileText } from 'lucide-react';
@@ -107,17 +109,19 @@ const extraFrom = (f: FormData, key: string) => { try { return (JSON.parse(Strin
 export function NoticeComposer({ userId, authorName }: { userId: string; authorName: string }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const pushNotice = useServerFn(pushLecturerNotice);
   return (
     <form className="grid gap-3 rounded-lg border border-border p-5 sm:grid-cols-3" onSubmit={async (e) => {
       e.preventDefault();
       const f = new FormData(e.currentTarget);
       setBusy(true);
-      const { error } = await supabase.from('lecturer_notices').insert({
+      const { data: created, error } = await supabase.from('lecturer_notices').insert({
         author_id: userId, author_name: authorName,
         kind: String(f.get('kind')), course_code: String(f.get('course_code') || '').trim().toUpperCase(),
         faculty: String(f.get('n_faculty') || ''), department: String(f.get('n_department') || ''), level: String(f.get('n_level') || ''), extra_departments: extraFrom(f, 'n_extra'),
         title: String(f.get('title')).trim(), body: String(f.get('body') || '').trim(),
-      });
+      }).select('id').single();
+      if (created) void pushNotice({ data: { id: created.id } }).catch(() => undefined);
       setBusy(false);
       if (error) toast.error(error.message);
       else { toast.success('Notice published to your students.'); (e.target as HTMLFormElement).reset(); void qc.invalidateQueries({ queryKey: ['lecturer-notices'] }); }
