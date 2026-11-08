@@ -171,6 +171,7 @@ export function FollowersPanel({ userId }: { userId: string }) {
         <div className="flex flex-wrap gap-1">
           <Button asChild variant="outline" size="sm"><Link to="/members"><Users />Explore members</Link></Button>
           <Button asChild variant="ghost" size="sm"><Link to="/students/$id" params={{ id: userId }}>View public profile</Link></Button>
+          <WhatsAppProfileShare studentId={userId} name="" own />
         </div>
       </div>
       <div className="mb-1 flex gap-2">
