@@ -26,6 +26,7 @@ import { Route as GraduateOpportunitiesRouteImport } from './routes/graduate-opp
 import { Route as GraduatePortalRouteImport } from './routes/graduate-portal'
 import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as LectureRoomRouteImport } from './routes/lecture-room'
+import { Route as LecturerPortalRouteImport } from './routes/lecturer-portal'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
@@ -130,6 +131,11 @@ const GuidelinesRoute = GuidelinesRouteImport.update({
 const LectureRoomRoute = LectureRoomRouteImport.update({
   id: '/lecture-room',
   path: '/lecture-room',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LecturerPortalRoute = LecturerPortalRouteImport.update({
+  id: '/lecturer-portal',
+  path: '/lecturer-portal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembersRoute = MembersRouteImport.update({
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/graduate-portal': typeof GraduatePortalRoute
   '/guidelines': typeof GuidelinesRoute
   '/lecture-room': typeof LectureRoomRoute
+  '/lecturer-portal': typeof LecturerPortalRoute
   '/members': typeof MembersRoute
   '/messages': typeof MessagesRoute
   '/opportunities': typeof OpportunitiesRoute
@@ -286,6 +293,7 @@ export interface FileRoutesByTo {
   '/graduate-portal': typeof GraduatePortalRoute
   '/guidelines': typeof GuidelinesRoute
   '/lecture-room': typeof LectureRoomRoute
+  '/lecturer-portal': typeof LecturerPortalRoute
   '/members': typeof MembersRoute
   '/messages': typeof MessagesRoute
   '/opportunities': typeof OpportunitiesRoute
@@ -325,6 +333,7 @@ export interface FileRoutesById {
   '/graduate-portal': typeof GraduatePortalRoute
   '/guidelines': typeof GuidelinesRoute
   '/lecture-room': typeof LectureRoomRoute
+  '/lecturer-portal': typeof LecturerPortalRoute
   '/members': typeof MembersRoute
   '/messages': typeof MessagesRoute
   '/opportunities': typeof OpportunitiesRoute
@@ -365,6 +374,7 @@ export interface FileRouteTypes {
     | '/graduate-portal'
     | '/guidelines'
     | '/lecture-room'
+    | '/lecturer-portal'
     | '/members'
     | '/messages'
     | '/opportunities'
@@ -403,6 +413,7 @@ export interface FileRouteTypes {
     | '/graduate-portal'
     | '/guidelines'
     | '/lecture-room'
+    | '/lecturer-portal'
     | '/members'
     | '/messages'
     | '/opportunities'
@@ -441,6 +452,7 @@ export interface FileRouteTypes {
     | '/graduate-portal'
     | '/guidelines'
     | '/lecture-room'
+    | '/lecturer-portal'
     | '/members'
     | '/messages'
     | '/opportunities'
@@ -480,6 +492,7 @@ export interface RootRouteChildren {
   GraduatePortalRoute: typeof GraduatePortalRoute
   GuidelinesRoute: typeof GuidelinesRoute
   LectureRoomRoute: typeof LectureRoomRoute
+  LecturerPortalRoute: typeof LecturerPortalRoute
   MembersRoute: typeof MembersRoute
   MessagesRoute: typeof MessagesRoute
   OpportunitiesRoute: typeof OpportunitiesRoute
@@ -619,6 +632,13 @@ declare module '@tanstack/react-router' {
       path: '/lecture-room'
       fullPath: '/lecture-room'
       preLoaderRoute: typeof LectureRoomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lecturer-portal': {
+      id: '/lecturer-portal'
+      path: '/lecturer-portal'
+      fullPath: '/lecturer-portal'
+      preLoaderRoute: typeof LecturerPortalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/members': {
@@ -787,6 +807,7 @@ const rootRouteChildren: RootRouteChildren = {
   GraduatePortalRoute: GraduatePortalRoute,
   GuidelinesRoute: GuidelinesRoute,
   LectureRoomRoute: LectureRoomRoute,
+  LecturerPortalRoute: LecturerPortalRoute,
   MembersRoute: MembersRoute,
   MessagesRoute: MessagesRoute,
   OpportunitiesRoute: OpportunitiesRoute,
