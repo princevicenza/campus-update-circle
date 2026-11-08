@@ -104,9 +104,9 @@ export function ClassReminders() {
         localStorage.setItem('bell:' + a.key, '1');
         const e = a.entry;
         const where = e.mode === 'online' ? 'online' : e.venue || 'venue not set';
-        const title = a.kind === 'soon' ? `${e.course_code} in 30 minutes` : `${e.course_code} is starting now`;
+        const title = a.kind === 'hour' ? `${e.course_code} in 1 hour` : a.kind === 'soon' ? `${e.course_code} in 30 minutes` : `${e.course_code} is starting now`;
         const body = `${e.title ? e.title + ' · ' : ''}${where}${a.kind === 'soon' && e.mode !== 'online' ? ' — time to head over.' : ''}`;
-        ringBell(a.kind === 'soon' ? 2 : 3);
+        ringBell(a.kind === 'hour' ? 1 : a.kind === 'soon' ? 2 : 3);
         toast(title, { description: body, duration: 20000 });
         if ('Notification' in window && Notification.permission === 'granted') {
           try { new Notification(title, { body, icon: '/favicon.png', tag: a.key }); } catch { /* ignore */ }
