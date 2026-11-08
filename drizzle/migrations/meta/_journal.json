@@ -232,6 +232,13 @@
       "when": 1794158894359,
       "tag": "0032_tighten_newsletter_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1794180456040,
+      "tag": "0033_scope_lecturer_and_room_reads",
+      "breakpoints": true
     }
   ]
 }
