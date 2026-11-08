@@ -204,6 +204,13 @@
       "when": 1794155867086,
       "tag": "0028_lecturer_desk",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794157108137,
+      "tag": "0029_lecturer_multi_department",
+      "breakpoints": true
     }
   ]
 }
