@@ -73,7 +73,7 @@ export function OpportunityApply({ postId, title, href, body }: { postId: string
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success('Application submitted on Campulse.'); setOpen(false);
-    void qc.invalidateQueries({ queryKey: key });
+    return qc.invalidateQueries({ queryKey: key });
   };
 
   return (
