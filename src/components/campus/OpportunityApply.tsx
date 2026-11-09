@@ -52,8 +52,8 @@ export function OpportunityApply({ postId, title, href, body }: { postId: string
   const track = async (status: 'saved' | 'applied'): Promise<unknown> => {
     const { error } = await supabase.from('job_applications').upsert({ user_id: user.id, post_id: postId, kind: 'external', status }, { onConflict: 'user_id,post_id' });
     if (error) return toast.error(error.message);
-    return toast.success(status === 'applied' ? 'Marked as applied — see it on your dashboard.' : 'Saved to your applications.');
-    void qc.invalidateQueries({ queryKey: key });
+    toast.success(status === 'applied' ? 'Marked as applied — see it on your dashboard.' : 'Saved to your applications.');
+    return qc.invalidateQueries({ queryKey: key });
   };
 
   const submitDirect = async (e: React.FormEvent<HTMLFormElement>): Promise<unknown> => {
