@@ -97,7 +97,7 @@ export function myEntries(
   return all.filter((e) => {
     if (e.scope === 'personal') return e.owner_id === me.id;
     if (e.scope === 'room') return !!e.room_id && myRooms.has(e.room_id) && !hidden.has(e.id);
-    if (e.scope === 'class') return reachesStudent(e, me) && !hidden.has(e.id);
+    if (e.scope === 'class') return (e.owner_id === me.id || reachesStudent(e, me)) && !hidden.has(e.id);
     return false;
   });
 }
