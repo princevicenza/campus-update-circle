@@ -156,6 +156,11 @@ export function TeachingSchedule({ userId }: { userId: string }) {
   const refresh = () => { void qc.invalidateQueries({ queryKey: ['teaching'] }); void qc.invalidateQueries({ queryKey: ['timetable'] }); };
   const days = [1, 2, 3, 4, 5, 6, 0].filter((d) => data.some((e) => e.day_of_week === d));
   return (
+    <>
+    <div className="mb-4 grid gap-2 sm:grid-cols-2">
+      <PushToggle userId={userId} />
+      <BellToggle />
+    </div>
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div>
         {!data.length ? <p className="text-sm text-muted-foreground">No lectures yet. Add your first class — students in the departments and level you pick get it on their timetable automatically, with bell reminders 1 hour, 30 minutes and at start time.</p>
