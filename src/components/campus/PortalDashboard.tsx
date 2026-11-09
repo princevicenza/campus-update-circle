@@ -17,6 +17,7 @@ import { FollowersPanel, useFollowLists } from '@/components/campus/Social';
 import { AvatarImage } from '@/components/campus/AvatarImage';
 import { GraduateUpdates } from '@/components/campus/GraduateUpdates';
 import { DeletePostButton } from '@/components/campus/DeletePostButton';
+import { MyApplications } from '@/components/campus/OpportunityApply';
 
 function Section({ icon: Icon, title, action, children }: { icon: typeof Bell; title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return <section className="min-w-0 border-t border-border py-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-lg"><Icon className="size-4 text-primary" />{title}</h2>{action}</div>{children}</section>;
@@ -106,6 +107,7 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
       <div className="flex gap-2"><Button asChild variant="outline"><Link to="/account"><Settings /> Edit profile</Link></Button><Button asChild><Link to="/submit">Submit a story</Link></Button></div>
     </div>
     {!graduate && <section className="mb-8"><h2 className="mb-3 text-xl">From your lecturers</h2><MyCourseNotices limit={6} /></section>}
+    <MyApplications />
     {incomplete && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm"><span className="flex items-center gap-2"><UserRound className="size-4 text-primary" />Finish your profile so we can show updates for your faculty and level.</span><Button asChild size="sm"><Link to="/account">Complete profile</Link></Button></div>}
     <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{[['Unread alerts', unread], ['Submissions', data.posts.length], ['Saved', data.saved.length], graduate ? ['Circles', shownRooms.length] : ['Class rooms', rooms.length]].map(([l, v]) => <div key={l} className="rounded-lg border border-border p-4"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></div>)}{([['Followers', follows?.followers.length ?? 0], ['Following', follows?.following.length ?? 0]] as const).map(([l, v]) => <a key={l} href="#community" className="rounded-lg border border-border p-4 hover:border-primary"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p></a>)}</div>
     {graduate && <GraduateUpdates posts={campus.posts} profile={p ?? { faculty: '', department: '', level: 'Graduate' }} />}
