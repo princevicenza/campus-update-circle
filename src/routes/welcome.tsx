@@ -36,7 +36,7 @@ function Welcome() {
     if (!data || !user) return;
     const meta = user.user_metadata || {};
     const fromProfile = data.display_name && data.display_name.toLowerCase() !== 'student' ? data.display_name : '';
-    setName(fromProfile || meta.full_name || meta.name || '');
+    setName(fromProfile || meta['full_name'] || meta['name'] || '');
     setAcct(data.account_type);
     setFaculty(data.faculty);
     setDepartment(data.department);
