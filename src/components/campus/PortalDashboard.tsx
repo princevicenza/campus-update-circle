@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { SignInPrompt } from '@/components/campus/Forms';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
-import { campusQuery } from '@/lib/campus/queries';
+import { campusQuery, roomsQuery } from '@/lib/campus/queries';
 import { dateLabel } from '@/lib/campus/data';
 import { forYou, portalPath } from '@/lib/campus/portal';
 import { FollowersPanel, useFollowLists } from '@/components/campus/Social';
@@ -26,6 +26,7 @@ const Empty = ({ children }: { children: React.ReactNode }) => <p className="tex
 export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
   const { user, ready } = useStudent();
   const { data: campus } = useSuspenseQuery(campusQuery);
+  const allRooms = useQuery({ ...roomsQuery, enabled: !!user }).data ?? [];
   const qc = useQueryClient();
   const { data: follows } = useFollowLists(user?.id ?? '');
   const { data, isLoading } = useQuery({
@@ -88,13 +89,13 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
   if (!graduate && p?.level === 'Graduate') return <Navigate to={portalPath(p.level)} replace />;
   if (graduate && p?.level !== 'Graduate') return <Shell><div className="campus-container py-8"><h1 className="text-3xl">Graduate portal</h1><p className="my-5 text-sm text-muted-foreground">Jobs, further study, resources and updates after school.</p><Button asChild><Link to="/account">Update your graduate profile</Link></Button><div className="mt-8"><GraduateUpdates posts={campus.posts} profile={p ?? { faculty: '', department: '', level: '' }} /></div></div></Shell>;
   const unread = data.notes.filter(n => !n.read).length;
-  const rooms = campus.rooms.filter(r => data.roomIds.includes(r.id));
+  const rooms = allRooms.filter(r => data.roomIds.includes(r.id));
   const feed = forYou(campus.posts, p ?? { faculty: '', department: '', level: '' }).slice(0, 6);
   const reminders = data.saved.filter(s => s.remind_at && new Date(s.remind_at) > new Date()).sort((a, b) => (a.remind_at ?? '').localeCompare(b.remind_at ?? ''));
   const isArticle = (c: string) => c === 'Student stories';
   const articles = data.posts.filter(x => isArticle(x.category));
   const shownPosts = graduate ? data.posts.filter(x => !isArticle(x.category)) : data.posts;
-  const openCircles = campus.rooms.filter(r => /circle/i.test(r.kind) && r.privacy !== 'private' && !r.locked && !data.roomIds.includes(r.id)).slice(0, 5);
+  const openCircles = allRooms.filter(r => /circle/i.test(r.kind) && r.privacy !== 'private' && !r.locked && !data.roomIds.includes(r.id)).slice(0, 5);
   const shownRooms = graduate ? rooms.filter(r => /circle/i.test(r.kind)) : rooms;
   const incomplete = !p?.faculty || !p?.level;
 
