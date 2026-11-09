@@ -10,7 +10,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { faculties, directory, levels, dateLabel } from '@/lib/campus/data';
 import { DAYS, audienceDepartments, noticeForStudent, normCode, sortByTime, timeLabel, type TimetableEntry } from '@/lib/campus/timetable';
-import { useMyTimetable } from '@/components/campus/Timetable';
+import { useMyTimetable, BellToggle } from '@/components/campus/Timetable';
+import { PushToggle } from '@/components/campus/PushToggle';
 
 export const noticeKinds: Record<string, string> = {
   notice: 'Notice', test: 'Test / exam', venue: 'Venue change', assignment: 'Assignment', cancelled: 'Class cancelled',
@@ -211,6 +212,7 @@ export function TeachingSchedule({ userId }: { userId: string }) {
         <div className="sm:col-span-2"><Button disabled={busy}>{busy ? 'Saving…' : 'Add to my schedule'}</Button></div>
       </form>
     </div>
+    </>
   );
 }
 
