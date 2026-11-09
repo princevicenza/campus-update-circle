@@ -253,6 +253,13 @@
       "when": 1794181216675,
       "tag": "0035_bind_material_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794193929618,
+      "tag": "0036_opportunity_applications",
+      "breakpoints": true
     }
   ]
 }
