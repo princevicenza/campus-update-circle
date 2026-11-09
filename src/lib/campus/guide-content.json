@@ -46,6 +46,18 @@
     "Tap a PDF to open it securely. Only students with that course can open it.",
     "Tap a video to watch it on the Campulse watch page without leaving the app."
   ]},
+  {"id":"graduates","title":"Graduate and alumni portal","who":"Graduates and alumni","steps":[
+    "Become a graduate: when you finish school, open your Portal, edit your profile and set your level to Graduate. New alumni can choose Graduate on the welcome screen after signing up.",
+    "Your Portal changes to the graduate dashboard. Class bells and undergraduate timetables are replaced by career tools, alumni news and graduate openings.",
+    "Graduate opportunities: open Graduate Opportunities from the menu or your Portal for master's and PhD scholarships, fellowships, graduate trainee programmes and jobs. Undergraduate posts are kept on a separate page so your list stays relevant.",
+    "Check each post's deadline, eligibility and verification note before applying. Editors flag details that the employer or funder has not confirmed.",
+    "Apply via Campulse: for vacancies that accept email applications, fill in your name, email and phone, add a short note and upload your CV as a PDF without leaving the app.",
+    "For external portals, use the application checklist to prepare your documents, then tap Continue to the official portal. Campulse stays open so you can come back.",
+    "Share to WhatsApp or copy the link to pass an opening to friends from your graduating set.",
+    "Alumni circles: open Lecture Room to join your department's alumni circle. Share job leads, keep in touch with coursemates and mentor current students.",
+    "Messages: connect one-to-one with other alumni. Your privacy settings and blocks still apply.",
+    "Stay connected: keep reading campus stories, events and polls so you know what is happening at your school."
+  ]},
   {"id":"rooms","title":"Rooms and messages","who":"Everyone","steps":[
     "Lecture Room and course rooms are group spaces for classmates. Some are public, others are for members only.",
     "Messages lets you chat one-to-one with other members. Your privacy settings decide who can message you.",
