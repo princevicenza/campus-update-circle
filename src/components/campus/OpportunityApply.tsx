@@ -49,14 +49,14 @@ export function OpportunityApply({ postId, title, href, body }: { postId: string
   if (!href && !email) return null;
   if (!user) return <Button asChild variant="outline" className="mt-6"><Link to="/auth"><Lock />Sign in to apply</Link></Button>;
 
-  const track = async (status: 'saved' | 'applied') => {
+  const track = async (status: 'saved' | 'applied'): Promise<unknown> => {
     const { error } = await supabase.from('job_applications').upsert({ user_id: user.id, post_id: postId, kind: 'external', status }, { onConflict: 'user_id,post_id' });
     if (error) return toast.error(error.message);
-    toast.success(status === 'applied' ? 'Marked as applied — see it on your dashboard.' : 'Saved to your applications.');
+    return toast.success(status === 'applied' ? 'Marked as applied — see it on your dashboard.' : 'Saved to your applications.');
     void qc.invalidateQueries({ queryKey: key });
   };
 
-  const submitDirect = async (e: React.FormEvent<HTMLFormElement>) => {
+  const submitDirect = async (e: React.FormEvent<HTMLFormElement>): Promise<unknown> => {
     e.preventDefault(); setBusy(true);
     const f = new FormData(e.currentTarget); const cv = f.get('cv') as File | null;
     let cv_path = '';
