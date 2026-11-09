@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { CheckCircle2, Download, MoreVertical, Share, PlusSquare } from "lucide-react";
+import { CheckCircle2, Compass, Download, MoreVertical, Share, PlusSquare } from "lucide-react";
 import { Shell } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 
@@ -24,10 +24,13 @@ function InstallPage() {
   const [deferred, setDeferred] = useState<PromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [ios, setIos] = useState(false);
+  const [inApp, setInApp] = useState<string | null>(null);
 
   useEffect(() => {
     setInstalled(window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true);
-    setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
+    const ua = navigator.userAgent;
+    setIos(/iphone|ipad|ipod/i.test(ua));
+    setInApp(/WhatsApp/i.test(ua) ? "WhatsApp" : /Instagram/i.test(ua) ? "Instagram" : /FBAN|FBAV/i.test(ua) ? "Facebook" : /Telegram/i.test(ua) ? "Telegram" : /Snapchat/i.test(ua) ? "Snapchat" : /CriOS|FxiOS|EdgiOS/i.test(ua) ? "another browser" : /iphone|ipad|ipod/i.test(ua) && !/Safari/i.test(ua) ? "an app" : null);
     const onPrompt = (e: Event) => { e.preventDefault(); setDeferred(e as PromptEvent); };
     const onInstalled = () => { setInstalled(true); setDeferred(null); };
     window.addEventListener("beforeinstallprompt", onPrompt);
@@ -59,10 +62,18 @@ function InstallPage() {
         ) : deferred ? (
           <Button size="lg" className="mt-8 h-14 w-full text-base" onClick={install}><Download /> Install Campus Pulse</Button>
         ) : ios ? (
+          <>
+          {inApp && (
+            <div role="alert" className="mt-8 rounded-lg border-2 border-primary bg-primary/10 p-4 text-left text-sm">
+              <p className="font-bold">Opened from {inApp}?</p>
+              <p className="mt-1">Tap the <Compass className="inline size-4" /> <strong>Safari</strong> icon or <strong>•••</strong> at the bottom right and choose <strong>Open in Safari</strong>. Then tap <Share className="inline size-4" /> <strong>Share</strong> → <PlusSquare className="inline size-4" /> <strong>Add to Home Screen</strong>.</p>
+            </div>
+          )}
           <ol className="mt-8 space-y-4 rounded-lg border border-border p-6 text-left text-sm">
             <li className="flex gap-3"><span className="font-bold">1.</span><span>Open this page in <strong>Safari</strong>, then tap <Share className="inline size-4" /> <strong>Share</strong> at the bottom.</span></li>
             <li className="flex gap-3"><span className="font-bold">2.</span><span>Tap <PlusSquare className="inline size-4" /> <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</span></li>
           </ol>
+          </>
         ) : (
           <ol className="mt-8 space-y-4 rounded-lg border border-border p-6 text-left text-sm">
             <li className="flex gap-3"><span className="font-bold">1.</span><span>Open this page in <strong>Chrome</strong> (if you came from WhatsApp, tap <MoreVertical className="inline size-4" /> and choose "Open in Chrome").</span></li>
