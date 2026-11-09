@@ -267,6 +267,13 @@
       "when": 1794226240627,
       "tag": "0037_real_names_on_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794238655887,
+      "tag": "0038_update_totalenergies_graduate_link",
+      "breakpoints": true
     }
   ]
 }
