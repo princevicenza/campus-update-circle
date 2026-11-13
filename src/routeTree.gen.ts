@@ -42,6 +42,7 @@ import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callback'
+import { Route as LiveIdRouteImport } from './routes/live.$id'
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
 import { Route as StudentsIdRouteImport } from './routes/students.$id'
 import { Route as WatchIdRouteImport } from './routes/watch.$id'
@@ -218,6 +219,11 @@ const AdvertiseCallbackRoute = AdvertiseCallbackRouteImport.update({
   path: '/callback',
   getParentRoute: () => AdvertiseRoute,
 } as any)
+const LiveIdRoute = LiveIdRouteImport.update({
+  id: '/live/$id',
+  path: '/live/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoriesIdRoute = StoriesIdRouteImport.update({
   id: '/stories/$id',
   path: '/stories/$id',
@@ -301,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/timetable': typeof TimetableRoute
   '/welcome': typeof WelcomeRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
+  '/live/$id': typeof LiveIdRoute
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/watch/$id': typeof WatchIdRoute
@@ -345,6 +352,7 @@ export interface FileRoutesByTo {
   '/timetable': typeof TimetableRoute
   '/welcome': typeof WelcomeRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
+  '/live/$id': typeof LiveIdRoute
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/watch/$id': typeof WatchIdRoute
@@ -390,6 +398,7 @@ export interface FileRoutesById {
   '/timetable': typeof TimetableRoute
   '/welcome': typeof WelcomeRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
+  '/live/$id': typeof LiveIdRoute
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/watch/$id': typeof WatchIdRoute
@@ -436,6 +445,7 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/welcome'
     | '/advertise/callback'
+    | '/live/$id'
     | '/stories/$id'
     | '/students/$id'
     | '/watch/$id'
@@ -480,6 +490,7 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/welcome'
     | '/advertise/callback'
+    | '/live/$id'
     | '/stories/$id'
     | '/students/$id'
     | '/watch/$id'
@@ -524,6 +535,7 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/welcome'
     | '/advertise/callback'
+    | '/live/$id'
     | '/stories/$id'
     | '/students/$id'
     | '/watch/$id'
@@ -568,6 +580,7 @@ export interface RootRouteChildren {
   SubmitRoute: typeof SubmitRoute
   TimetableRoute: typeof TimetableRoute
   WelcomeRoute: typeof WelcomeRoute
+  LiveIdRoute: typeof LiveIdRoute
   StoriesIdRoute: typeof StoriesIdRoute
   StudentsIdRoute: typeof StudentsIdRoute
   WatchIdRoute: typeof WatchIdRoute
@@ -812,6 +825,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdvertiseCallbackRouteImport
       parentRoute: typeof AdvertiseRoute
     }
+    '/live/$id': {
+      id: '/live/$id'
+      path: '/live/$id'
+      fullPath: '/live/$id'
+      preLoaderRoute: typeof LiveIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stories/$id': {
       id: '/stories/$id'
       path: '/stories/$id'
@@ -923,6 +943,7 @@ const rootRouteChildren: RootRouteChildren = {
   SubmitRoute: SubmitRoute,
   TimetableRoute: TimetableRoute,
   WelcomeRoute: WelcomeRoute,
+  LiveIdRoute: LiveIdRoute,
   StoriesIdRoute: StoriesIdRoute,
   StudentsIdRoute: StudentsIdRoute,
   WatchIdRoute: WatchIdRoute,
