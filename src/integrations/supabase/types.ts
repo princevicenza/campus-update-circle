@@ -304,6 +304,9 @@ export type Database = {
         Row: {
           active_seconds: number
           added_by_lecturer: boolean
+          device_label: string
+          device_seen_at: string | null
+          device_token: string
           duration_mins: number
           id: string
           joined_after_minutes: number
@@ -312,12 +315,22 @@ export type Database = {
           lecturer_note: string
           matric_no: string
           override_status: string
+          pin_attempt_round: string | null
+          pin_attempts: number
+          pin_checks: number
+          pin_last_round: string | null
           session_id: string
           student_id: string
+          transfer_label: string
+          transfer_requested_at: string | null
+          transfer_token: string
         }
         Insert: {
           active_seconds?: number
           added_by_lecturer?: boolean
+          device_label?: string
+          device_seen_at?: string | null
+          device_token?: string
           duration_mins?: number
           id?: string
           joined_after_minutes?: number
@@ -326,12 +339,22 @@ export type Database = {
           lecturer_note?: string
           matric_no?: string
           override_status?: string
+          pin_attempt_round?: string | null
+          pin_attempts?: number
+          pin_checks?: number
+          pin_last_round?: string | null
           session_id: string
           student_id: string
+          transfer_label?: string
+          transfer_requested_at?: string | null
+          transfer_token?: string
         }
         Update: {
           active_seconds?: number
           added_by_lecturer?: boolean
+          device_label?: string
+          device_seen_at?: string | null
+          device_token?: string
           duration_mins?: number
           id?: string
           joined_after_minutes?: number
@@ -340,14 +363,50 @@ export type Database = {
           lecturer_note?: string
           matric_no?: string
           override_status?: string
+          pin_attempt_round?: string | null
+          pin_attempts?: number
+          pin_checks?: number
+          pin_last_round?: string | null
           session_id?: string
           student_id?: string
+          transfer_label?: string
+          transfer_requested_at?: string | null
+          transfer_token?: string
         }
         Relationships: [
           {
             foreignKeyName: "live_session_attendance_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: false
+            referencedRelation: "live_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_session_pins: {
+        Row: {
+          expires_at: string
+          pin: string
+          round: string
+          session_id: string
+        }
+        Insert: {
+          expires_at: string
+          pin: string
+          round: string
+          session_id: string
+        }
+        Update: {
+          expires_at?: string
+          pin?: string
+          round?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_session_pins_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
             referencedRelation: "live_sessions"
             referencedColumns: ["id"]
           },
@@ -407,6 +466,9 @@ export type Database = {
           id: string
           lecturer_id: string
           level: string
+          pin_expires_at: string | null
+          pin_round: string | null
+          pin_rounds: number
           playback_url: string
           recording_url: string
           scheduled_at: string
@@ -433,6 +495,9 @@ export type Database = {
           id?: string
           lecturer_id: string
           level?: string
+          pin_expires_at?: string | null
+          pin_round?: string | null
+          pin_rounds?: number
           playback_url?: string
           recording_url?: string
           scheduled_at: string
@@ -459,6 +524,9 @@ export type Database = {
           id?: string
           lecturer_id?: string
           level?: string
+          pin_expires_at?: string | null
+          pin_round?: string | null
+          pin_rounds?: number
           playback_url?: string
           recording_url?: string
           scheduled_at?: string
@@ -1233,6 +1301,7 @@ export type Database = {
         }[]
       }
       course_on_my_timetable: { Args: { _code: string }; Returns: boolean }
+      current_live_pin: { Args: { _session_id: string }; Returns: Json }
       delete_my_blog: { Args: { post: string }; Returns: undefined }
       delete_my_post: { Args: { post: string }; Returns: undefined }
       delete_my_room: { Args: { room: string }; Returns: undefined }
@@ -1264,6 +1333,10 @@ export type Database = {
           office_location: string
           staff_title: string
         }[]
+      }
+      live_attendance_heartbeat: {
+        Args: { _label: string; _session_id: string; _token: string }
+        Returns: Json
       }
       member_card: {
         Args: { student: string }
@@ -1300,7 +1373,15 @@ export type Database = {
       }
       record_post_view: { Args: { post: string }; Returns: undefined }
       record_site_visit: { Args: { visit_id: string }; Returns: undefined }
+      request_live_device_transfer: {
+        Args: { _label: string; _session_id: string; _token: string }
+        Returns: undefined
+      }
       reset_room_invite: { Args: { room: string }; Returns: string }
+      respond_live_device_transfer: {
+        Args: { _grant: boolean; _session_id: string; _token: string }
+        Returns: undefined
+      }
       review_role_application: {
         Args: { application: string; approve: boolean }
         Returns: undefined
@@ -1335,6 +1416,10 @@ export type Database = {
         Args: { allowed: boolean; target_role: string }
         Returns: undefined
       }
+      start_live_pin: {
+        Args: { _seconds: number; _session_id: string }
+        Returns: Json
+      }
       student_names: {
         Args: { user_ids: string[] }
         Returns: {
@@ -1358,6 +1443,10 @@ export type Database = {
           stories: number
           views: number
         }[]
+      }
+      submit_live_pin: {
+        Args: { _pin: string; _session_id: string; _token: string }
+        Returns: boolean
       }
       username_available: { Args: { handle: string }; Returns: boolean }
       verified_roles: {
