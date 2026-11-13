@@ -18,6 +18,7 @@
 - Owner-managed house promotions use browser-safe placement data and the shared SponsoredAd renderer; CDN video pointers stay in project assets, and video controls remain outside navigation links.
 - Direct messages and member discovery go through security-definer RPCs (can_message, member_directory, member_card) so profile rows stay private while privacy settings and blocks are enforced in the database.
 - Timetable entries live in one table with scope class/personal/room; class scope needs class_rep/admin role, room scope needs room owner/moderator; reminder bells run client-side in the open tab.
+- Bell scores and playback live in a browser-event-only helper with device-local preferences; shared controls keep timetable and lecturer reminders consistent without changing phone notification sounds.
 - Lecturer accounts are profiles.account_type='lecturer' (no student level); lecturer notices and handouts are separate tables writable only by is_lecturer(), so official notices bypass the editorial queue.
 - Push notifications use public/push-sw.js; on the live site it is imported into the generated offline worker (/sw.js, vite-plugin-pwa, registered only via src/lib/campus/app-sw.ts) so one worker owns scope '/'; a 5-minute cron route computes Lagos time server-side so reminders match the in-tab bell.
 - Installed-app UI is detected client-side (display-mode standalone or ?app=1) and toggles the Shell to app layout; never branch on it during SSR render.
