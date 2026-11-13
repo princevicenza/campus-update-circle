@@ -316,6 +316,13 @@
       "when": 1794555596512,
       "tag": "0044_live_device_handover_and_pin",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1794555608380,
+      "tag": "0045_live_touch_no_hstore",
+      "breakpoints": true
     }
   ]
 }
