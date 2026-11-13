@@ -20,6 +20,8 @@ function LiveClassroom() {
   const { user, ready } = useStudent();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const [savedMatric, setSavedMatric] = useState('');
+  useEffect(() => { if (!user) return; try { setSavedMatric(localStorage.getItem(`campulse-matric-${user.id}`) || ''); } catch { /* storage unavailable */ } }, [user]);
   const { data: session, isLoading } = useQuery({
     queryKey: ['live-classroom', id, user?.id],
     enabled: !!user,
@@ -80,6 +82,7 @@ function LiveClassroom() {
         <h2 className="flex items-center gap-2 text-xl"><Users className="size-5 text-primary" />Attendance</h2>
         {(session.attendance_min_minutes > 0 || session.attendance_late_after_minutes > 0) && <ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">
           {session.attendance_min_minutes > 0 && <li>Stay in this class for at least {session.attendance_min_minutes} minutes to be counted present.</li>}
+          {session.attendance_require_matric && <li>Your matric number is required, and each matric number can sign in only once.</li>}
           {session.attendance_late_after_minutes > 0 && <li>{session.attendance_late_policy === 'lock' ? `Attendance closes ${session.attendance_late_after_minutes} minutes after the class starts.` : `Joining ${session.attendance_late_after_minutes}+ minutes after the start is marked Late.`}</li>}
         </ul>}
         {attendance ? <div className="mt-3 text-sm"><p className="flex items-center gap-2 font-semibold text-primary"><CheckCircle2 className="size-5" />Signed in · {attendanceStatusLabel(attendanceStatus(session, attendance))}</p><p className="mt-1 text-muted-foreground">{Math.floor(attendance.active_seconds / 60)}{session.attendance_min_minutes > 0 ? ` of ${session.attendance_min_minutes}` : ''} minutes counted. Keep this tab open while attending.</p></div> : attendanceLocked(session, session.started_at, new Date()) ? <p className="mt-3 text-sm font-semibold text-destructive">Attendance closed {session.attendance_late_after_minutes} minutes after the class started.</p> : <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={async (e) => {
