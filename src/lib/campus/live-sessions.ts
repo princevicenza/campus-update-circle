@@ -81,7 +81,6 @@ export const attendanceOverrideOptions: { value: AttendanceOverride; label: stri
   { value: 'excused', label: 'Excused (e.g. network problem)' },
   { value: 'absent', label: 'Mark absent' },
 ];
-}
 
 /** True when a strict late lock has closed sign-in. */
 export function attendanceLocked(rules: AttendanceRules, startedAt: string | null, now: Date) {
