@@ -288,6 +288,13 @@
       "when": 1794551129402,
       "tag": "0040_tighten_live_class_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794552401879,
+      "tag": "0041_live_attendance_rules",
+      "breakpoints": true
     }
   ]
 }
