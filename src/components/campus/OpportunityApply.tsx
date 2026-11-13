@@ -39,7 +39,7 @@ export function OpportunityApply({ postId, title, href, body }: { postId: string
   const key = ['job_application', postId, user?.id];
   const { data: app } = useQuery({
     queryKey: key, enabled: !!user,
-    queryFn: async () => (await supabase.from('job_applications').select('*').eq('post_id', postId).maybeSingle()).data,
+    queryFn: async () => (await supabase.from('job_applications').select('*').eq('post_id', postId).eq('user_id', user!.id).maybeSingle()).data,
   });
   const { data: profile } = useQuery({
     queryKey: ['profile-mini', user?.id], enabled: !!user && open,
