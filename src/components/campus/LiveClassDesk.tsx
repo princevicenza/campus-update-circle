@@ -7,6 +7,8 @@ import { LecturerPinPanel } from '@/components/campus/LiveAttendanceGuard';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { LiveStreamPlayer } from '@/components/campus/LiveStreamPlayer';
+import { normalizeStreamProvider, parseCloudflareId, parseYouTubeId, streamProviders } from '@/lib/campus/live-sessions';
 import { AudiencePicker } from '@/components/campus/LecturerDesk';
 import {
   attendanceStatus,
@@ -96,7 +98,7 @@ function LiveSessionComposer({ userId, open, onOpenChange, onCreated }: { userId
         <AudiencePicker prefix="live_" userId={userId} />
         <label className="flex items-center gap-2 rounded-md border border-border p-3 text-sm sm:col-span-2"><input name="attendance_enabled" type="checkbox" defaultChecked />Record student attendance during this class</label>
         <AttendanceRuleFields />
-        <p className="rounded-md bg-secondary p-3 text-xs text-muted-foreground sm:col-span-2">Video streaming is a separate connection. This panel already manages the class, attendance and Q&A without claiming that a camera stream is live.</p>
+        <p className="rounded-md bg-secondary p-3 text-xs text-muted-foreground sm:col-span-2">After scheduling, choose YouTube Live (free), a Jitsi room (free) or Cloudflare Stream (premium) on the presenter desk.</p>
         <div className="sm:col-span-2"><Button disabled={busy}>{busy ? 'Scheduling…' : 'Schedule live class'}</Button></div>
       </form>
     </DialogContent>
@@ -281,12 +283,9 @@ export function LiveClassDesk({ userId }: { userId: string }) {
             <div><SessionBadge status={selected.status} /><h3 className="mt-2 text-xl">{selected.course_code} — {selected.title}</h3><p className="mt-1 text-sm text-muted-foreground">{formatLiveSessionDate(selected.scheduled_at)} · {[selected.department, ...(selected.extra_departments ?? [])].filter(Boolean).join(', ') || 'All departments'} {selected.level}</p></div>
             <Button asChild variant="outline" size="sm"><Link to="/live/$id" params={{ id: selected.id }}>Open classroom<ExternalLink className="size-4" /></Link></Button>
           </div>
-          <div className="mt-5 flex min-h-44 flex-col items-center justify-center rounded-lg bg-secondary p-6 text-center">
-            <Video className="size-9 text-primary" />
-            <p className="mt-3 font-semibold">{selected.status === 'live' ? 'Classroom is live' : 'Presenter video stage'}</p>
-            <p className="mt-1 max-w-md text-sm text-muted-foreground">The video provider is not connected yet. Attendance and Q&A are fully managed here; no camera stream is being simulated.</p>
-            {selected.status === 'live' && <p className="mt-3 font-mono text-2xl tabular-nums">{liveElapsedLabel(selected.started_at, now ?? new Date(selected.started_at ?? selected.scheduled_at))}</p>}
-          </div>
+          <div className="mt-5"><LiveStreamPlayer key={selected.id + selected.stream_provider + selected.playback_url} provider={selected.stream_provider} link={selected.playback_url} sessionId={selected.id} title={`${selected.course_code} live video`} fallback="Choose how you will stream below. For YouTube, go live as Unlisted in YouTube Studio and paste the link." /></div>
+          {selected.status === 'live' && <p className="mt-3 text-center font-mono text-2xl tabular-nums">{liveElapsedLabel(selected.started_at, now ?? new Date(selected.started_at ?? selected.scheduled_at))}</p>}
+          {selected.status !== 'cancelled' && <StreamSettings key={`s-${selected.id}`} session={selected} onSaved={() => void refresh()} />}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {selected.status === 'scheduled' && <Button disabled={busy} onClick={() => void changeStatus('live')}><Play className="size-4" />Start live class</Button>}
             {selected.status === 'live' && <Button disabled={busy} variant="destructive" onClick={() => void changeStatus('ended')}><Square className="size-4" />End lecture</Button>}
@@ -321,4 +320,29 @@ export function LiveClassDesk({ userId }: { userId: string }) {
       </div>}
     </div>}
   </div>;
+}
+
+function StreamSettings({ session, onSaved }: { session: LiveSession; onSaved: () => void }) {
+  const [provider, setProvider] = useState(normalizeStreamProvider(session.stream_provider));
+  const [link, setLink] = useState(session.playback_url);
+  const [busy, setBusy] = useState(false);
+  const info = streamProviders.find((p) => p.value === provider)!;
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    const value = link.trim();
+    if (provider === 'youtube' && !parseYouTubeId(value)) return void toast.error('Paste a valid YouTube link.');
+    if (provider === 'cloudflare' && !parseCloudflareId(value)) return void toast.error('Paste a valid Cloudflare Stream video ID or link.');
+    setBusy(true);
+    const patch: { stream_provider: string; playback_url: string; recording_url?: string } = { stream_provider: provider, playback_url: provider === 'jitsi' ? '' : value };
+    if (provider === 'youtube' && session.status === 'ended' && !session.recording_url) patch.recording_url = value;
+    const { error } = await supabase.from('live_sessions').update(patch).eq('id', session.id);
+    setBusy(false);
+    if (error) toast.error(error.message); else { toast.success('Video settings saved.'); onSaved(); }
+  }
+  return <form className="mt-4 grid gap-2 rounded-lg border border-border p-4" onSubmit={save}>
+    <label className="text-xs font-semibold">Video stream<select className="field mt-2" value={provider} onChange={(e) => setProvider(normalizeStreamProvider(e.target.value))}>{streamProviders.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
+    <p className="text-xs text-muted-foreground">{info.note}</p>
+    {provider !== 'jitsi' && <input className="field" value={link} onChange={(e) => setLink(e.target.value)} maxLength={500} placeholder={provider === 'youtube' ? 'https://youtube.com/live/…' : 'Cloudflare Stream video ID'} />}
+    <div><Button size="sm" disabled={busy}>{busy ? 'Saving…' : 'Save video'}</Button></div>
+  </form>;
 }

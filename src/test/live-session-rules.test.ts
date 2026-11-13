@@ -82,3 +82,16 @@ describe('lecturer attendance overrides', () => {
     expect(gradeAttendance(rules, { joined_after_minutes: 12, active_seconds: 3600, override_status: '' })).toBe('late');
   });
 });
+
+import { parseYouTubeId, streamEmbedUrl } from '@/lib/campus/live-sessions';
+describe('stream links', () => {
+  it('reads YouTube watch, short and live links', () => {
+    expect(parseYouTubeId('https://www.youtube.com/watch?v=abcDEF12345')).toBe('abcDEF12345');
+    expect(parseYouTubeId('https://youtu.be/abcDEF12345?t=3')).toBe('abcDEF12345');
+    expect(parseYouTubeId('https://youtube.com/live/abcDEF12345')).toBe('abcDEF12345');
+    expect(parseYouTubeId('https://example.com/x')).toBeNull();
+  });
+  it('gives each class its own Jitsi room', () => {
+    expect(streamEmbedUrl('jitsi', '', 'a-b')).toContain('meet.jit.si/campulse-ab');
+  });
+});

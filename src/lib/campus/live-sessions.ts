@@ -87,3 +87,42 @@ export function attendanceLocked(rules: AttendanceRules, startedAt: string | nul
   if (!startedAt || rules.attendance_late_policy !== 'lock' || rules.attendance_late_after_minutes <= 0) return false;
   return (now.getTime() - new Date(startedAt).getTime()) / 60000 >= rules.attendance_late_after_minutes;
 }
+
+export type StreamProvider = 'youtube' | 'jitsi' | 'cloudflare';
+export const streamProviders: { value: StreamProvider; label: string; note: string }[] = [
+  { value: 'youtube', label: 'YouTube Live (free)', note: 'Go live on YouTube Studio as Unlisted, then paste the link here.' },
+  { value: 'jitsi', label: 'Jitsi room (free, interactive)', note: 'A private video room opens inside Campulse. Best for small classes.' },
+  { value: 'cloudflare', label: 'Cloudflare Stream (premium)', note: 'Paid plan. Paste the Stream video ID or player link.' },
+];
+
+export function normalizeStreamProvider(value: string | null | undefined): StreamProvider {
+  return value === 'jitsi' || value === 'cloudflare' ? value : 'youtube';
+}
+
+/** Extracts the 11-character YouTube video ID from watch, short, live, shorts and embed links. */
+export function parseYouTubeId(url: string): string | null {
+  const v = url.trim();
+  if (/^[\w-]{11}$/.test(v)) return v;
+  const m = v.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i);
+  return m?.[1] ?? null;
+}
+
+export function parseCloudflareId(url: string): string | null {
+  const v = url.trim();
+  if (/^[a-f0-9]{32}$/i.test(v)) return v;
+  const m = v.match(/cloudflarestream\.com\/([a-f0-9]{32})/i) ?? v.match(/videodelivery\.net\/([a-f0-9]{32})/i);
+  return m?.[1] ?? null;
+}
+
+export function jitsiRoomName(sessionId: string) {
+  return `campulse-${sessionId.replace(/-/g, '')}`;
+}
+
+/** Returns the embeddable player URL for a session, or null when nothing can be shown. */
+export function streamEmbedUrl(provider: string, link: string, sessionId: string, displayName = ''): string | null {
+  const p = normalizeStreamProvider(provider);
+  if (p === 'jitsi') return `https://meet.jit.si/${jitsiRoomName(sessionId)}#userInfo.displayName=${encodeURIComponent(JSON.stringify(displayName))}&config.prejoinPageEnabled=false`;
+  if (p === 'cloudflare') { const id = parseCloudflareId(link); return id ? `https://iframe.videodelivery.net/${id}` : null; }
+  const id = parseYouTubeId(link);
+  return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1` : null;
+}
