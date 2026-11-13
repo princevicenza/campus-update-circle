@@ -1,3 +1,4 @@
+import { LiveClassBanner } from '@/components/campus/LiveClassBanner';
 import { directory, faculties, levels } from '@/lib/campus/data';
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -83,6 +84,7 @@ function TimetablePage() {
             {!isLecturer && (!data.me.department || !data.me.level) ? (
               <p className="mb-4 rounded-lg border border-border p-3 text-xs">Add your department and level on your account page to receive your class rep's timetable automatically.</p>
             ) : null}
+            {!isLecturer && <LiveClassBanner userId={user.id} />}
             <div className="mb-4"><PushToggle userId={user.id} /></div>
             <div className="flex flex-wrap items-center gap-3"><div className="flex-1"><BellToggle /></div><Button variant="outline" size="sm" onClick={() => ringBell(2)}>Test bell</Button><Button size="sm" disabled={!shown.length} onClick={() => {
               const blob = new Blob([timetableIcs(shown)], { type: 'text/calendar' });

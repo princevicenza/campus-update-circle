@@ -38,3 +38,31 @@ export const pushTest = createServerFn({ method: 'POST' })
     const sent = await pushToUsers(supabaseAdmin, [context.userId], { title: 'Campus Pulse', body: 'Alerts are on. You will get class reminders here.', url: '/timetable', tag: 'test' });
     return { sent };
   });
+
+/** Alert subscribed students the moment a lecturer starts a live class. */
+export const pushLiveClassStarted = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { data: s } = await context.supabase.from('live_sessions').select('*').eq('id', data.id).maybeSingle();
+    if (!s || s.lecturer_id !== context.userId) throw new Error('Not your class');
+    if (s.status !== 'live') return { sent: 0 };
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { pushToUsers } = await import('./push.server');
+    const { error: dup } = await supabaseAdmin.from('push_sent').insert({ key: `live-${s.id}` });
+    if (dup) return { sent: 0 };
+    const { data: subs } = await supabaseAdmin.from('push_subscriptions').select('user_id');
+    const subIds = [...new Set((subs ?? []).map((x) => x.user_id))];
+    if (!subIds.length) return { sent: 0 };
+    const { data: profs } = await supabaseAdmin.from('profiles').select('id,department,level,account_type').in('id', subIds);
+    const targets = new Set((profs ?? []).filter((p) => p.account_type !== 'lecturer' && reachesStudent(s, p)).map((p) => p.id));
+    if (s.course_code) {
+      const { data: tt } = await supabaseAdmin.from('timetable_entries').select('owner_id,course_code').eq('scope', 'personal');
+      for (const t of tt ?? []) if (normCode(t.course_code) === normCode(s.course_code) && subIds.includes(t.owner_id)) targets.add(t.owner_id);
+    }
+    targets.delete(context.userId);
+    const sent = await pushToUsers(supabaseAdmin, [...targets], {
+      title: `${s.course_code} is LIVE now`, body: `Your lecturer started: ${s.title}. Tap to join.`, url: `/live/${s.id}`, tag: `live-${s.id}`,
+    });
+    return { sent };
+  });
