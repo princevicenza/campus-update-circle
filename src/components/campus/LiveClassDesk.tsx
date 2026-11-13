@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { CalendarClock, Check, Download, ExternalLink, MessageCircle, Play, Plus, Radio, Square, Trash2, Users, Video } from 'lucide-react';
+import { LecturerPinPanel } from '@/components/campus/LiveAttendanceGuard';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -252,7 +253,7 @@ export function LiveClassDesk({ userId }: { userId: string }) {
   };
   const exportAttendance = () => {
     if (!selected || !attendance.length) return;
-    const rows = [['Student', 'Matric number', 'Joined at', 'Minutes late', 'Minutes in class', 'Status', 'Set by lecturer', 'Lecturer note'], ...attendance.map((a) => [nameFor(a.student_id), a.matric_no, a.joined_at, a.joined_after_minutes, Math.floor(a.active_seconds / 60), attendanceStatusLabel(attendanceStatus(selected, a)), a.override_status || a.added_by_lecturer ? 'Yes' : 'No', a.lecturer_note])];
+    const rows = [['Student', 'Matric number', 'Joined at', 'Minutes late', 'Minutes in class', 'Status', 'Class codes confirmed', 'Device', 'Set by lecturer', 'Lecturer note'], ...attendance.map((a) => [nameFor(a.student_id), a.matric_no, a.joined_at, a.joined_after_minutes, Math.floor(a.active_seconds / 60), attendanceStatusLabel(attendanceStatus(selected, a)), `${a.pin_checks} of ${selected.pin_rounds}`, a.device_label, a.override_status || a.added_by_lecturer ? 'Yes' : 'No', a.lecturer_note])];
     const blob = new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -295,6 +296,7 @@ export function LiveClassDesk({ userId }: { userId: string }) {
             }} />Attendance open</label>}
             {selected.recording_url && <Button asChild variant="outline"><a href={selected.recording_url} target="_blank" rel="noopener noreferrer">Open recording<ExternalLink className="size-4" /></a></Button>}
           </div>
+          {selected.status === 'live' && selected.attendance_enabled && <LecturerPinPanel sessionId={selected.id} rounds={selected.pin_rounds} joined={attendance.length} verified={attendance.filter((a) => a.pin_last_round && a.pin_last_round === selected.pin_round).length} onChange={() => void refresh()} />}
           {['scheduled', 'live'].includes(selected.status) && selected.attendance_enabled && <div className="mt-4 grid"><AttendanceRuleFields key={selected.id} session={selected} onSaved={() => void refresh()} /></div>}
           {selected.status === 'ended' && <form className="mt-4 flex flex-col gap-2 sm:flex-row" onSubmit={async (e) => {
             e.preventDefault(); const f = new FormData(e.currentTarget);
@@ -314,7 +316,7 @@ export function LiveClassDesk({ userId }: { userId: string }) {
         <section className="rounded-lg border border-border p-5">
           <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><Users className="size-5 text-primary" /><h3 className="text-lg">Attendance</h3><span className="text-sm text-muted-foreground">{attendance.length} joined</span></div><div className="flex gap-2">{['live', 'ended'].includes(selected.status) && <AddStudentAttendance sessionId={selected.id} onSaved={() => void refresh()} />}<Button size="sm" variant="outline" disabled={!attendance.length} onClick={exportAttendance}><Download className="size-4" />Export CSV</Button></div></div>
           {!canAttendLiveSession(selected) && selected.status === 'live' && <p className="mt-3 text-sm text-muted-foreground">Attendance is switched off for this class.</p>}
-          {!attendance.length ? <p className="mt-4 text-sm text-muted-foreground">No students have joined attendance yet.</p> : <ul className="mt-4 divide-y divide-border">{attendance.map((a: LiveSessionAttendance) => <li key={a.id} className="flex items-start justify-between gap-3 py-2 text-sm"><div><p className="font-semibold">{nameFor(a.student_id)}{a.added_by_lecturer && <span className="ml-2 text-xs font-normal text-muted-foreground">added by you</span>}</p><p className="text-xs text-muted-foreground">{a.matric_no || 'Matric number not supplied'}</p><AttendanceOverride key={`${a.id}-${a.override_status}`} record={a} onSaved={() => void refresh()} /></div><span className="text-right text-xs text-muted-foreground"><span className={`block font-semibold ${attendanceStatus(selected, a) === 'present' || attendanceStatus(selected, a) === 'excused' ? 'text-primary' : 'text-destructive'}`}>{attendanceStatusLabel(attendanceStatus(selected, a))}</span>{Math.floor(a.active_seconds / 60)} min{a.joined_after_minutes > 0 ? ` · joined +${a.joined_after_minutes}m` : ''}</span></li>)}</ul>}
+          {!attendance.length ? <p className="mt-4 text-sm text-muted-foreground">No students have joined attendance yet.</p> : <ul className="mt-4 divide-y divide-border">{attendance.map((a: LiveSessionAttendance) => <li key={a.id} className="flex items-start justify-between gap-3 py-2 text-sm"><div><p className="font-semibold">{nameFor(a.student_id)}{a.added_by_lecturer && <span className="ml-2 text-xs font-normal text-muted-foreground">added by you</span>}</p><p className="text-xs text-muted-foreground">{a.matric_no || 'Matric number not supplied'}</p><AttendanceOverride key={`${a.id}-${a.override_status}`} record={a} onSaved={() => void refresh()} /></div><span className="text-right text-xs text-muted-foreground"><span className={`block font-semibold ${attendanceStatus(selected, a) === 'present' || attendanceStatus(selected, a) === 'excused' ? 'text-primary' : 'text-destructive'}`}>{attendanceStatusLabel(attendanceStatus(selected, a))}</span>{Math.floor(a.active_seconds / 60)} min{a.joined_after_minutes > 0 ? ` · joined +${a.joined_after_minutes}m` : ''}{selected.pin_rounds > 0 ? ` · codes ${a.pin_checks}/${selected.pin_rounds}` : ''}</span></li>)}</ul>}
         </section>
       </div>}
     </div>}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/campus/queries';
+import { DeviceTransferPanel, StudentPinPrompt, liveDeviceLabel, useLiveDevice } from '@/components/campus/LiveAttendanceGuard';
 import { attendanceLocked, attendanceStatus, attendanceStatusLabel, canAttendLiveSession, formatLiveSessionDate, liveSessionStatusLabel, type LiveSession } from '@/lib/campus/live-sessions';
 
 export const Route = createFileRoute('/live/$id')({
@@ -53,13 +54,9 @@ function LiveClassroom() {
   });
   const isHost = !!user && session?.lecturer_id === user.id;
 
-  useEffect(() => {
-    if (!attendance?.id || session?.status !== 'live') return;
-    const timer = window.setInterval(() => {
-      void supabase.from('live_session_attendance').update({ last_seen_at: new Date().toISOString() }).eq('id', attendance.id).then(({ error }) => { if (error) console.error('Attendance heartbeat failed', error.message); });
-    }, 60_000);
-    return () => window.clearInterval(timer);
-  }, [attendance?.id, session?.status]);
+  const refreshMine = useCallback(() => { void qc.invalidateQueries({ queryKey: ['my-live-attendance', id, user?.id] }); void qc.invalidateQueries({ queryKey: ['live-classroom', id, user?.id] }); }, [qc, id, user?.id]);
+  const device = useLiveDevice(id, !!attendance?.id && session?.status === 'live', refreshMine);
+  useEffect(() => { if (session?.status !== 'live') return; const t = window.setInterval(() => void qc.invalidateQueries({ queryKey: ['live-classroom', id, user?.id] }), 15_000); return () => window.clearInterval(t); }, [session?.status, qc, id, user?.id]);
 
   if (!ready || (user && isLoading)) return <Shell><div className="campus-container py-16"><p>Loading classroom…</p></div></Shell>;
   if (!user) return <Shell><div className="campus-container max-w-2xl py-16"><h1 className="text-3xl">Sign in to join this live class.</h1><p className="mt-3 text-muted-foreground">Live classes, attendance and questions are available to verified Campulse members.</p><Button asChild className="mt-6"><Link to="/auth">Sign in or create an account</Link></Button></div></Shell>;
@@ -85,10 +82,10 @@ function LiveClassroom() {
           {session.attendance_require_matric && <li>Your matric number is required, and each matric number can sign in only once.</li>}
           {session.attendance_late_after_minutes > 0 && <li>{session.attendance_late_policy === 'lock' ? `Attendance closes ${session.attendance_late_after_minutes} minutes after the class starts.` : `Joining ${session.attendance_late_after_minutes}+ minutes after the start is marked Late.`}</li>}
         </ul>}
-        {attendance ? <div className="mt-3 text-sm"><p className="flex items-center gap-2 font-semibold text-primary"><CheckCircle2 className="size-5" />Signed in · {attendanceStatusLabel(attendanceStatus(session, attendance))}</p><p className="mt-1 text-muted-foreground">{Math.floor(attendance.active_seconds / 60)}{session.attendance_min_minutes > 0 ? ` of ${session.attendance_min_minutes}` : ''} minutes counted. Keep this tab open while attending.</p></div> : attendanceLocked(session, session.started_at, new Date()) ? <p className="mt-3 text-sm font-semibold text-destructive">Attendance closed {session.attendance_late_after_minutes} minutes after the class started.</p> : <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={async (e) => {
+        {attendance ? <div className="mt-3 text-sm"><p className="flex items-center gap-2 font-semibold text-primary"><CheckCircle2 className="size-5" />Signed in · {attendanceStatusLabel(attendanceStatus(session, attendance))}</p><p className="mt-1 text-muted-foreground">{Math.floor(attendance.active_seconds / 60)}{session.attendance_min_minutes > 0 ? ` of ${session.attendance_min_minutes}` : ''} minutes counted{session.pin_rounds > 0 ? ` · ${attendance.pin_checks} of ${session.pin_rounds} class codes confirmed` : ''}. Keep this tab open while attending.</p>{session.status === 'live' && <><DeviceTransferPanel sessionId={id} token={device.token} beat={device.beat} ping={device.ping} />{device.beat?.state === 'active' && <StudentPinPrompt sessionId={id} token={device.token} round={session.pin_round} expiresAt={session.pin_expires_at} verifiedRound={attendance.pin_last_round} onDone={refreshMine} />}</>}</div> : attendanceLocked(session, session.started_at, new Date()) ? <p className="mt-3 text-sm font-semibold text-destructive">Attendance closed {session.attendance_late_after_minutes} minutes after the class started.</p> : <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={async (e) => {
           e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
           const matric = String(f.get('matric_no') || '').trim().toUpperCase();
-          const { error } = await supabase.from('live_session_attendance').insert({ session_id: id, student_id: user.id, matric_no: matric });
+          const { error } = await supabase.from('live_session_attendance').insert({ session_id: id, student_id: user.id, matric_no: matric, device_token: device.token, device_label: liveDeviceLabel() });
           try { if (f.get('remember') === 'on' && matric) localStorage.setItem(`campulse-matric-${user.id}`, matric); else if (f.get('remember') !== 'on') localStorage.removeItem(`campulse-matric-${user.id}`); } catch { /* storage unavailable */ }
           setBusy(false);
           if (error) toast.error(error.message); else { toast.success('Attendance recorded.'); await qc.invalidateQueries({ queryKey: ['my-live-attendance', id, user.id] }); }
