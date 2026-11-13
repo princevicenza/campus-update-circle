@@ -83,7 +83,7 @@ describe('lecturer attendance overrides', () => {
   });
 });
 
-import { parseYouTubeId, streamEmbedUrl } from '@/lib/campus/live-sessions';
+import { parseYouTubeId, streamEmbedUrl, liveReplaySource, youtubeReplayLink } from '@/lib/campus/live-sessions';
 describe('stream links', () => {
   it('reads YouTube watch, short and live links', () => {
     expect(parseYouTubeId('https://www.youtube.com/watch?v=abcDEF12345')).toBe('abcDEF12345');
@@ -93,5 +93,24 @@ describe('stream links', () => {
   });
   it('gives each class its own Jitsi room', () => {
     expect(streamEmbedUrl('jitsi', '', 'a-b')).toContain('meet.jit.si/campulse-ab');
+  });
+  it('rejects lookalike hosts and incomplete video IDs', () => {
+    expect(parseYouTubeId('https://evil.example/youtube.com/live/abcDEF12345')).toBeNull();
+    expect(parseYouTubeId('https://youtube.com.evil.example/watch?v=abcDEF12345')).toBeNull();
+    expect(parseYouTubeId('https://youtube.com/live/abcDEF123456')).toBeNull();
+  });
+  it('saves a canonical YouTube replay link on ending', () => {
+    expect(youtubeReplayLink('youtube', 'https://youtu.be/abcDEF12345')).toBe('https://www.youtube.com/watch?v=abcDEF12345');
+    expect(youtubeReplayLink('jitsi', '')).toBeNull();
+  });
+  it('uses the YouTube live link as a replay fallback', () => {
+    expect(liveReplaySource({ stream_provider: 'youtube', playback_url: 'https://youtube.com/live/abcDEF12345', recording_url: '' })).toEqual({ provider: 'youtube', link: 'https://youtube.com/live/abcDEF12345' });
+  });
+  it('plays Cloudflare recordings with the Cloudflare player', () => {
+    const link = 'https://videodelivery.net/0123456789abcdef0123456789abcdef';
+    expect(liveReplaySource({ stream_provider: 'cloudflare', playback_url: '', recording_url: link })).toEqual({ provider: 'cloudflare', link });
+  });
+  it('does not treat a Jitsi meeting as an automatic recording', () => {
+    expect(liveReplaySource({ stream_provider: 'jitsi', playback_url: 'https://meet.jit.si/campulse-test', recording_url: '' })).toBeNull();
   });
 });

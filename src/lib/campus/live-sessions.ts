@@ -91,7 +91,7 @@ export function attendanceLocked(rules: AttendanceRules, startedAt: string | nul
 export type StreamProvider = 'youtube' | 'jitsi' | 'cloudflare';
 export const streamProviders: { value: StreamProvider; label: string; note: string }[] = [
   { value: 'youtube', label: 'YouTube Live (free)', note: 'Go live on YouTube Studio as Unlisted, then paste the link here.' },
-  { value: 'jitsi', label: 'Jitsi room (free, interactive)', note: 'A private video room opens inside Campulse. Best for small classes.' },
+  { value: 'jitsi', label: 'Jitsi room (free, interactive)', note: 'Hosted by public Jitsi Meet. The host may need to sign in to Jitsi; recording is not automatic.' },
   { value: 'cloudflare', label: 'Cloudflare Stream (premium)', note: 'Paid plan. Paste the Stream video ID or player link.' },
 ];
 
@@ -103,8 +103,34 @@ export function normalizeStreamProvider(value: string | null | undefined): Strea
 export function parseYouTubeId(url: string): string | null {
   const v = url.trim();
   if (/^[\w-]{11}$/.test(v)) return v;
-  const m = v.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i);
-  return m?.[1] ?? null;
+  try {
+    const parsed = new URL(v);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    const host = parsed.hostname.toLowerCase();
+    const youtubeHosts = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'];
+    let id: string | null = null;
+    if (host === 'youtu.be') id = parsed.pathname.split('/')[1] ?? null;
+    else if (youtubeHosts.includes(host)) {
+      if (parsed.pathname === '/watch') id = parsed.searchParams.get('v');
+      else if (/^\/(live|embed|shorts)\//.test(parsed.pathname)) id = parsed.pathname.split('/')[2] ?? null;
+    }
+    return id && /^[\w-]{11}$/.test(id) ? id : null;
+  } catch { return null; }
+}
+
+/** Only YouTube has a replay fallback; a Jitsi meeting link is never a recording. */
+export function liveReplaySource(session: { stream_provider: string; playback_url: string; recording_url: string }): { provider: StreamProvider; link: string } | null {
+  const link = session.recording_url || (normalizeStreamProvider(session.stream_provider) === 'youtube' ? session.playback_url : '');
+  if (!link) return null;
+  if (parseYouTubeId(link)) return { provider: 'youtube', link };
+  if (parseCloudflareId(link)) return { provider: 'cloudflare', link };
+  return null;
+}
+
+export function youtubeReplayLink(provider: string, link: string): string | null {
+  if (normalizeStreamProvider(provider) !== 'youtube') return null;
+  const id = parseYouTubeId(link);
+  return id ? `https://www.youtube.com/watch?v=${id}` : null;
 }
 
 export function parseCloudflareId(url: string): string | null {
