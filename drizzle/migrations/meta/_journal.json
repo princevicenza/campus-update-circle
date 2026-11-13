@@ -309,6 +309,13 @@
       "when": 1794554165923,
       "tag": "0043_live_attendance_matric_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1794555596512,
+      "tag": "0044_live_device_handover_and_pin",
+      "breakpoints": true
     }
   ]
 }
