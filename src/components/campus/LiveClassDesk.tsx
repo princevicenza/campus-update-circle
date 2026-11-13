@@ -345,7 +345,12 @@ function StreamSettings({ session, onSaved }: { session: LiveSession; onSaved: (
   return <form className="mt-4 grid gap-2 rounded-lg border border-border p-4" onSubmit={save}>
     <label className="text-xs font-semibold">Video stream<select className="field mt-2" value={provider} onChange={(e) => setProvider(normalizeStreamProvider(e.target.value))}>{streamProviders.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
     <p className="text-xs text-muted-foreground">{info?.note}</p>
-    {provider !== 'jitsi' && <input className="field" value={link} onChange={(e) => setLink(e.target.value)} maxLength={500} placeholder={provider === 'youtube' ? 'https://youtube.com/live/…' : 'Cloudflare Stream video ID'} />}
+    {provider === 'youtube' && <div className="flex flex-col items-start gap-2 border-y border-border py-3">
+      <Button asChild size="sm" variant="outline"><a href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer"><Video className="size-4" />Open YouTube Studio<ExternalLink className="size-4" /></a></Button>
+      <p className="text-xs text-muted-foreground">In Studio, choose Go Live and set visibility to Unlisted. Return to this Campulse tab, paste the share link below and save it before starting class.</p>
+      <p className="text-xs text-muted-foreground">YouTube may require channel verification and up to 24 hours to enable your first live stream. Unlisted videos can be watched by anyone who has the link.</p>
+    </div>}
+    {provider !== 'jitsi' && <label className="text-xs font-semibold">{provider === 'youtube' ? 'YouTube live or replay link' : 'Cloudflare Stream video'}<input className="field mt-2" value={link} onChange={(e) => setLink(e.target.value)} maxLength={500} placeholder={provider === 'youtube' ? 'https://youtube.com/live/…' : 'Cloudflare Stream video ID'} /></label>}
     <div><Button size="sm" disabled={busy}>{busy ? 'Saving…' : 'Save video'}</Button></div>
   </form>;
 }

@@ -17,6 +17,8 @@
 - [ ] Verify the signed-in lecturer workflow in the preview (blocked: test sign-in could not match the requesting user's Campulse account); 69 rule/app tests and public screens passed.
 - [x] Add YouTube, public Jitsi and premium Cloudflare video choices with provider-aware replay handling; save the YouTube replay link when ending a class.
 - [ ] Verify a real lecturer broadcast and student playback (blocked: owner must sign in to the preview and supply a playable YouTube class; Cloudflare paid activation remains optional).
+- [x] Add a YouTube Studio launcher that keeps Campulse open, with Unlisted visibility and share-link guidance; attendance settings unchanged.
+- [ ] Add per-lecturer YouTube channel connection and automatic Unlisted broadcast creation (blocked: no YouTube App User Connector is available; requires owner approval for custom Google authorization and Google OAuth setup).
 
 ## Current batch (owner approved)
 - [x] Add public running visit and registered-subscriber totals without identities; verified real counts, repeat-visit deduplication and phone layout. Publishing required for production counting.
