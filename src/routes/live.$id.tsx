@@ -84,10 +84,12 @@ function LiveClassroom() {
         </ul>}
         {attendance ? <div className="mt-3 text-sm"><p className="flex items-center gap-2 font-semibold text-primary"><CheckCircle2 className="size-5" />Signed in · {attendanceStatusLabel(attendanceStatus(session, attendance))}</p><p className="mt-1 text-muted-foreground">{Math.floor(attendance.active_seconds / 60)}{session.attendance_min_minutes > 0 ? ` of ${session.attendance_min_minutes}` : ''} minutes counted. Keep this tab open while attending.</p></div> : attendanceLocked(session, session.started_at, new Date()) ? <p className="mt-3 text-sm font-semibold text-destructive">Attendance closed {session.attendance_late_after_minutes} minutes after the class started.</p> : <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={async (e) => {
           e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
-          const { error } = await supabase.from('live_session_attendance').insert({ session_id: id, student_id: user.id, matric_no: String(f.get('matric_no') || '').trim().toUpperCase() });
+          const matric = String(f.get('matric_no') || '').trim().toUpperCase();
+          const { error } = await supabase.from('live_session_attendance').insert({ session_id: id, student_id: user.id, matric_no: matric });
+          try { if (f.get('remember') === 'on' && matric) localStorage.setItem(`campulse-matric-${user.id}`, matric); else if (f.get('remember') !== 'on') localStorage.removeItem(`campulse-matric-${user.id}`); } catch { /* storage unavailable */ }
           setBusy(false);
           if (error) toast.error(error.message); else { toast.success('Attendance recorded.'); await qc.invalidateQueries({ queryKey: ['my-live-attendance', id, user.id] }); }
-        }}><input name="matric_no" className="field" maxLength={30} placeholder="Matric number (optional)" /><Button disabled={busy}>{busy ? 'Joining…' : 'Mark me present'}</Button></form>}
+        }}><div className="flex flex-1 flex-col gap-1"><input name="matric_no" className="field" maxLength={30} required={session.attendance_require_matric} defaultValue={savedMatric} key={savedMatric} placeholder={session.attendance_require_matric ? 'Matric number (required)' : 'Matric number (optional)'} /><label className="flex items-center gap-2 text-xs text-muted-foreground"><input name="remember" type="checkbox" defaultChecked={!!savedMatric} key={`r-${savedMatric}`} />Remember on this device only (never shown on your profile)</label></div><Button disabled={busy}>{busy ? 'Joining…' : 'Mark me present'}</Button></form>}
       </section>}
 
       <section className="mt-6 rounded-lg border border-border p-5">
