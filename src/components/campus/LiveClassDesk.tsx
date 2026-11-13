@@ -10,6 +10,7 @@ import { AudiencePicker } from '@/components/campus/LecturerDesk';
 import {
   attendanceStatus,
   attendanceStatusLabel,
+  attendanceOverrideOptions,
   canAttendLiveSession,
   canTransitionLiveSession,
   formatLiveSessionDate,
@@ -121,12 +122,50 @@ function AttendanceRuleFields({ session, onSaved }: { session?: LiveSession; onS
     </label>
     <label className="text-xs font-semibold">Late students
       <select name="late_policy" className="field mt-2" defaultValue={session?.attendance_late_policy ?? 'mark_late'} onChange={session ? (e) => void save({ attendance_late_policy: e.target.value }) : undefined}>
-        <option value="mark_late">Can join, marked Late</option>
-        <option value="lock">Cannot sign attendance</option>
+        <option value="mark_late">Mark Late (can still sign in)</option>
+        <option value="lock">Strict Lock (sign-in closes)</option>
       </select>
     </label>
-    <p className="text-xs text-muted-foreground sm:col-span-3">Time only counts while the student keeps the class open. Late is measured from when you press Start.</p>
+    <p className="text-xs text-muted-foreground sm:col-span-3"><strong>Mark Late</strong>: students after the cutoff can still sign in but are flagged Late. <strong>Strict Lock</strong>: sign-in closes at the cutoff; students already signed in keep their place if their network drops. You can always excuse or add a student manually. Time only counts while the student keeps the class open. Late is measured from when you press Start.</p>
   </div>;
+}
+
+function AttendanceOverride({ record, onSaved }: { record: LiveSessionAttendance; onSaved: () => void }) {
+  const [note, setNote] = useState(record.lecturer_note);
+  const save = async (status: string, n = note) => {
+    const { error } = await supabase.rpc('set_live_attendance_override', { _attendance_id: record.id, _status: status, _note: n });
+    if (error) toast.error(error.message); else { toast.success('Attendance updated.'); onSaved(); }
+  };
+  return <div className="mt-2 flex flex-wrap gap-2">
+    <select aria-label="Attendance decision" className="field h-8 max-w-[14rem] py-0 text-xs" value={record.override_status} onChange={(e) => void save(e.target.value)}>
+      {attendanceOverrideOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
+    <input aria-label="Lecturer note" className="field h-8 max-w-[14rem] py-0 text-xs" maxLength={200} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => { if (note !== record.lecturer_note) void save(record.override_status, note); }} />
+  </div>;
+}
+
+function AddStudentAttendance({ sessionId, onSaved }: { sessionId: string; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
+    const { error } = await supabase.rpc('add_live_attendance_manual', { _session_id: sessionId, _username: String(f.get('username') || ''), _matric: String(f.get('matric') || ''), _status: String(f.get('status') || 'present'), _note: String(f.get('note') || '') });
+    setBusy(false);
+    if (error) toast.error(error.message); else { toast.success('Student added to attendance.'); setOpen(false); onSaved(); }
+  };
+  return <>
+    <Button size="sm" variant="outline" onClick={() => setOpen(true)}><Plus className="size-4" />Add student</Button>
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent>
+      <DialogHeader><DialogTitle>Add a student manually</DialogTitle><DialogDescription>For a student who could not sign in, for example because their network dropped or sign-in had closed.</DialogDescription></DialogHeader>
+      <form className="grid gap-3" onSubmit={submit}>
+        <input name="username" required className="field" placeholder="Student's Campulse username, e.g. @ada" />
+        <input name="matric" className="field" maxLength={30} placeholder="Matric number (optional)" />
+        <select name="status" className="field" defaultValue="present"><option value="present">Present</option><option value="late">Late</option><option value="excused">Excused</option></select>
+        <input name="note" className="field" maxLength={200} placeholder="Reason (optional), e.g. network outage" />
+        <Button disabled={busy}>{busy ? 'Adding…' : 'Add to attendance'}</Button>
+      </form>
+    </DialogContent></Dialog>
+  </>;
 }
 
 function csvCell(value: string | number) {
@@ -211,7 +250,7 @@ export function LiveClassDesk({ userId }: { userId: string }) {
   };
   const exportAttendance = () => {
     if (!selected || !attendance.length) return;
-    const rows = [['Student', 'Matric number', 'Joined at', 'Minutes late', 'Minutes in class', 'Status'], ...attendance.map((a) => [nameFor(a.student_id), a.matric_no, a.joined_at, a.joined_after_minutes, Math.floor(a.active_seconds / 60), attendanceStatusLabel(attendanceStatus(selected, a))])];
+    const rows = [['Student', 'Matric number', 'Joined at', 'Minutes late', 'Minutes in class', 'Status', 'Set by lecturer', 'Lecturer note'], ...attendance.map((a) => [nameFor(a.student_id), a.matric_no, a.joined_at, a.joined_after_minutes, Math.floor(a.active_seconds / 60), attendanceStatusLabel(attendanceStatus(selected, a)), a.override_status || a.added_by_lecturer ? 'Yes' : 'No', a.lecturer_note])];
     const blob = new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -271,9 +310,9 @@ export function LiveClassDesk({ userId }: { userId: string }) {
         </section>
 
         <section className="rounded-lg border border-border p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><Users className="size-5 text-primary" /><h3 className="text-lg">Attendance</h3><span className="text-sm text-muted-foreground">{attendance.length} joined</span></div><Button size="sm" variant="outline" disabled={!attendance.length} onClick={exportAttendance}><Download className="size-4" />Export CSV</Button></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><Users className="size-5 text-primary" /><h3 className="text-lg">Attendance</h3><span className="text-sm text-muted-foreground">{attendance.length} joined</span></div><div className="flex gap-2">{['live', 'ended'].includes(selected.status) && <AddStudentAttendance sessionId={selected.id} onSaved={() => void refresh()} />}<Button size="sm" variant="outline" disabled={!attendance.length} onClick={exportAttendance}><Download className="size-4" />Export CSV</Button></div></div>
           {!canAttendLiveSession(selected) && selected.status === 'live' && <p className="mt-3 text-sm text-muted-foreground">Attendance is switched off for this class.</p>}
-          {!attendance.length ? <p className="mt-4 text-sm text-muted-foreground">No students have joined attendance yet.</p> : <ul className="mt-4 divide-y divide-border">{attendance.map((a: LiveSessionAttendance) => <li key={a.id} className="flex items-center justify-between gap-3 py-2 text-sm"><div><p className="font-semibold">{nameFor(a.student_id)}</p><p className="text-xs text-muted-foreground">{a.matric_no || 'Matric number not supplied'}</p></div><span className="text-right text-xs text-muted-foreground"><span className={`block font-semibold ${attendanceStatus(selected, a) === 'present' ? 'text-primary' : 'text-destructive'}`}>{attendanceStatusLabel(attendanceStatus(selected, a))}</span>{Math.floor(a.active_seconds / 60)} min{a.joined_after_minutes > 0 ? ` · joined +${a.joined_after_minutes}m` : ''}</span></li>)}</ul>}
+          {!attendance.length ? <p className="mt-4 text-sm text-muted-foreground">No students have joined attendance yet.</p> : <ul className="mt-4 divide-y divide-border">{attendance.map((a: LiveSessionAttendance) => <li key={a.id} className="flex items-start justify-between gap-3 py-2 text-sm"><div><p className="font-semibold">{nameFor(a.student_id)}{a.added_by_lecturer && <span className="ml-2 text-xs font-normal text-muted-foreground">added by you</span>}</p><p className="text-xs text-muted-foreground">{a.matric_no || 'Matric number not supplied'}</p><AttendanceOverride key={`${a.id}-${a.override_status}`} record={a} onSaved={() => void refresh()} /></div><span className="text-right text-xs text-muted-foreground"><span className={`block font-semibold ${attendanceStatus(selected, a) === 'present' ? 'text-primary' : 'text-destructive'}`}>{attendanceStatusLabel(attendanceStatus(selected, a))}</span>{Math.floor(a.active_seconds / 60)} min{a.joined_after_minutes > 0 ? ` · joined +${a.joined_after_minutes}m` : ''}</span></li>)}</ul>}
         </section>
       </div>}
     </div>}

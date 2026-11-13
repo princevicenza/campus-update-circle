@@ -56,18 +56,31 @@ export function liveElapsedLabel(startedAt: string | null, now: Date, endedAt?: 
   return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
 }
 
-export type AttendanceStatus = 'present' | 'late' | 'incomplete' | 'late_incomplete';
+export type AttendanceStatus = 'present' | 'late' | 'incomplete' | 'late_incomplete' | 'excused' | 'absent';
+export type AttendanceOverride = '' | 'present' | 'late' | 'excused' | 'absent';
 export type AttendanceRules = { attendance_min_minutes: number; attendance_late_after_minutes: number; attendance_late_policy: string };
 
 /** Grades one attendance record against the lecturer's rules (0 = rule off). */
-export function attendanceStatus(rules: AttendanceRules, record: { joined_after_minutes: number; active_seconds: number }): AttendanceStatus {
+export function attendanceStatus(rules: AttendanceRules, record: { joined_after_minutes: number; active_seconds: number; override_status?: string | null }): AttendanceStatus {
+  // A lecturer's manual decision always wins over the automatic grading.
+  const o = record.override_status;
+  if (o === 'present' || o === 'late' || o === 'excused' || o === 'absent') return o;
   const late = rules.attendance_late_after_minutes > 0 && record.joined_after_minutes >= rules.attendance_late_after_minutes;
   const short = rules.attendance_min_minutes > 0 && Math.floor(record.active_seconds / 60) < rules.attendance_min_minutes;
   return late && short ? 'late_incomplete' : late ? 'late' : short ? 'incomplete' : 'present';
 }
 
 export function attendanceStatusLabel(status: AttendanceStatus) {
-  return status === 'present' ? 'Present' : status === 'late' ? 'Late' : status === 'incomplete' ? 'Left early' : 'Late & left early';
+  return status === 'present' ? 'Present' : status === 'late' ? 'Late' : status === 'incomplete' ? 'Left early' : status === 'excused' ? 'Excused' : status === 'absent' ? 'Marked absent' : 'Late & left early';
+}
+
+export const attendanceOverrideOptions: { value: AttendanceOverride; label: string }[] = [
+  { value: '', label: 'Automatic (follow class rules)' },
+  { value: 'present', label: 'Mark present' },
+  { value: 'late', label: 'Mark late' },
+  { value: 'excused', label: 'Excused (e.g. network problem)' },
+  { value: 'absent', label: 'Mark absent' },
+];
 }
 
 /** True when a strict late lock has closed sign-in. */
