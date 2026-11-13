@@ -1,6 +1,6 @@
 # Campus Pulse
 ## Bell sound upgrade
-- [ ] Add selectable synthesized melodies, previews, device-local saving and volume boost; verify timing rules and signed-in timetable controls on desktop and phone.
+- [x] Add selectable synthesized melodies, previews, device-local saving and volume boost; 13 bell/timetable tests passed, signed-in preview completed and choices restored after reload. New controls fit phones; an existing header menu overflow remains outside this sound change. Device speaker loudness requires a physical-device check; phone push/calendar sounds remain system-controlled.
 
 ## Graduate portal
 - [x] Add a separate public Graduate opportunities page, distinct undergraduate listings, navigation and submission audience choices; filtering tests and public desktop/phone checks passed.
