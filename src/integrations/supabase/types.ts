@@ -397,6 +397,7 @@ export type Database = {
           attendance_late_after_minutes: number
           attendance_late_policy: string
           attendance_min_minutes: number
+          attendance_require_matric: boolean
           course_code: string
           created_at: string
           department: string
@@ -422,6 +423,7 @@ export type Database = {
           attendance_late_after_minutes?: number
           attendance_late_policy?: string
           attendance_min_minutes?: number
+          attendance_require_matric?: boolean
           course_code: string
           created_at?: string
           department?: string
@@ -447,6 +449,7 @@ export type Database = {
           attendance_late_after_minutes?: number
           attendance_late_policy?: string
           attendance_min_minutes?: number
+          attendance_require_matric?: boolean
           course_code?: string
           created_at?: string
           department?: string

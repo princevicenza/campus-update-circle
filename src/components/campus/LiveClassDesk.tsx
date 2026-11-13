@@ -65,6 +65,7 @@ function LiveSessionComposer({ userId, open, onOpenChange, onCreated }: { userId
       attendance_min_minutes: Number(f.get('min_minutes') || 0),
       attendance_late_after_minutes: Number(f.get('late_after') || 0),
       attendance_late_policy: String(f.get('late_policy') || 'mark_late'),
+      attendance_require_matric: f.get('require_matric') === 'on',
     }).select('id').single();
     setBusy(false);
     if (error) { toast.error(error.message); return; }
@@ -126,6 +127,7 @@ function AttendanceRuleFields({ session, onSaved }: { session?: LiveSession; onS
         <option value="lock">Strict Lock (sign-in closes)</option>
       </select>
     </label>
+    <label className="flex items-center gap-2 text-xs font-semibold sm:col-span-3"><input name="require_matric" type="checkbox" defaultChecked={session?.attendance_require_matric ?? false} onChange={session ? (e) => void save({ attendance_require_matric: e.target.checked }) : undefined} />Require matric number to sign in (each matric number can only sign in once per class)</label>
     <p className="text-xs text-muted-foreground sm:col-span-3"><strong>Mark Late</strong>: students after the cutoff can still sign in but are flagged Late. <strong>Strict Lock</strong>: sign-in closes at the cutoff; students already signed in keep their place if their network drops. You can always excuse or add a student manually. Time only counts while the student keeps the class open. Late is measured from when you press Start.</p>
   </div>;
 }
