@@ -41,3 +41,27 @@ describe('live session audience and attendance', () => {
     expect(canAttendLiveSession({ status: 'live', attendance_enabled: false })).toBe(false);
   });
 });
+
+import { attendanceLocked, attendanceStatus } from '@/lib/campus/live-sessions';
+const rules = { attendance_min_minutes: 30, attendance_late_after_minutes: 10, attendance_late_policy: 'mark_late' };
+describe('lecturer attendance rules', () => {
+  it('30 active minutes on time counts as present', () => {
+    expect(attendanceStatus(rules, { joined_after_minutes: 2, active_seconds: 30 * 60 })).toBe('present');
+  });
+  it('under 30 active minutes is left early', () => {
+    expect(attendanceStatus(rules, { joined_after_minutes: 2, active_seconds: 29 * 60 })).toBe('incomplete');
+  });
+  it('joining at minute 10 or later is late', () => {
+    expect(attendanceStatus(rules, { joined_after_minutes: 10, active_seconds: 40 * 60 })).toBe('late');
+  });
+  it('rules set to 0 mark everyone present', () => {
+    expect(attendanceStatus({ ...rules, attendance_min_minutes: 0, attendance_late_after_minutes: 0 }, { joined_after_minutes: 50, active_seconds: 60 })).toBe('present');
+  });
+  it('strict lock closes sign-in after 10 minutes', () => {
+    const start = '2026-11-13T09:00:00Z';
+    const lock = { ...rules, attendance_late_policy: 'lock' };
+    expect(attendanceLocked(lock, start, new Date('2026-11-13T09:09:00Z'))).toBe(false);
+    expect(attendanceLocked(lock, start, new Date('2026-11-13T09:10:00Z'))).toBe(true);
+    expect(attendanceLocked(rules, start, new Date('2026-11-13T09:30:00Z'))).toBe(false);
+  });
+});

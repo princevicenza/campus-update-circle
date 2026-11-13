@@ -55,3 +55,23 @@ export function liveElapsedLabel(startedAt: string | null, now: Date, endedAt?: 
   const s = seconds % 60;
   return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
 }
+
+export type AttendanceStatus = 'present' | 'late' | 'incomplete' | 'late_incomplete';
+export type AttendanceRules = { attendance_min_minutes: number; attendance_late_after_minutes: number; attendance_late_policy: string };
+
+/** Grades one attendance record against the lecturer's rules (0 = rule off). */
+export function attendanceStatus(rules: AttendanceRules, record: { joined_after_minutes: number; active_seconds: number }): AttendanceStatus {
+  const late = rules.attendance_late_after_minutes > 0 && record.joined_after_minutes >= rules.attendance_late_after_minutes;
+  const short = rules.attendance_min_minutes > 0 && Math.floor(record.active_seconds / 60) < rules.attendance_min_minutes;
+  return late && short ? 'late_incomplete' : late ? 'late' : short ? 'incomplete' : 'present';
+}
+
+export function attendanceStatusLabel(status: AttendanceStatus) {
+  return status === 'present' ? 'Present' : status === 'late' ? 'Late' : status === 'incomplete' ? 'Left early' : 'Late & left early';
+}
+
+/** True when a strict late lock has closed sign-in. */
+export function attendanceLocked(rules: AttendanceRules, startedAt: string | null, now: Date) {
+  if (!startedAt || rules.attendance_late_policy !== 'lock' || rules.attendance_late_after_minutes <= 0) return false;
+  return (now.getTime() - new Date(startedAt).getTime()) / 60000 >= rules.attendance_late_after_minutes;
+}
