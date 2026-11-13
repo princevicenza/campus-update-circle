@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/campus/queries';
-import { canAttendLiveSession, formatLiveSessionDate, liveSessionStatusLabel, type LiveSession } from '@/lib/campus/live-sessions';
+import { attendanceLocked, attendanceStatus, attendanceStatusLabel, canAttendLiveSession, formatLiveSessionDate, liveSessionStatusLabel, type LiveSession } from '@/lib/campus/live-sessions';
 
 export const Route = createFileRoute('/live/$id')({
   head: () => pageHead('Live class', 'Join your Campulse live class, record attendance and ask your lecturer questions during the session.'),
@@ -42,6 +42,7 @@ function LiveClassroom() {
   const { data: attendance } = useQuery({
     queryKey: ['my-live-attendance', id, user?.id],
     enabled: !!session && !!user,
+    refetchInterval: session?.status === 'live' ? 60_000 : false,
     queryFn: async () => {
       const { data, error } = await supabase.from('live_session_attendance').select('*').eq('session_id', id).eq('student_id', user!.id).maybeSingle();
       if (error) throw error;
@@ -77,7 +78,11 @@ function LiveClassroom() {
 
       {!isHost && canAttendLiveSession(session) && <section className="mt-6 rounded-lg border border-border p-5">
         <h2 className="flex items-center gap-2 text-xl"><Users className="size-5 text-primary" />Attendance</h2>
-        {attendance ? <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-primary"><CheckCircle2 className="size-5" />You are marked present. Keep this tab open while attending.</p> : <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={async (e) => {
+        {(session.attendance_min_minutes > 0 || session.attendance_late_after_minutes > 0) && <ul className="mt-2 list-disc pl-5 text-sm text-muted-foreground">
+          {session.attendance_min_minutes > 0 && <li>Stay in this class for at least {session.attendance_min_minutes} minutes to be counted present.</li>}
+          {session.attendance_late_after_minutes > 0 && <li>{session.attendance_late_policy === 'lock' ? `Attendance closes ${session.attendance_late_after_minutes} minutes after the class starts.` : `Joining ${session.attendance_late_after_minutes}+ minutes after the start is marked Late.`}</li>}
+        </ul>}
+        {attendance ? <div className="mt-3 text-sm"><p className="flex items-center gap-2 font-semibold text-primary"><CheckCircle2 className="size-5" />Signed in · {attendanceStatusLabel(attendanceStatus(session, attendance))}</p><p className="mt-1 text-muted-foreground">{Math.floor(attendance.active_seconds / 60)}{session.attendance_min_minutes > 0 ? ` of ${session.attendance_min_minutes}` : ''} minutes counted. Keep this tab open while attending.</p></div> : attendanceLocked(session, session.started_at, new Date()) ? <p className="mt-3 text-sm font-semibold text-destructive">Attendance closed {session.attendance_late_after_minutes} minutes after the class started.</p> : <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={async (e) => {
           e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
           const { error } = await supabase.from('live_session_attendance').insert({ session_id: id, student_id: user.id, matric_no: String(f.get('matric_no') || '').trim().toUpperCase() });
           setBusy(false);
