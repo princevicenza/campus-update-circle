@@ -122,7 +122,7 @@ export function MyApplications() {
   const { user } = useStudent();
   const { data = [] } = useQuery({
     queryKey: ['my-applications', user?.id], enabled: !!user,
-    queryFn: async () => (await supabase.from('job_applications').select('id,status,kind,created_at,post_id,posts(title)').order('created_at', { ascending: false }).limit(20)).data ?? [],
+    queryFn: async () => (await supabase.from('job_applications').select('id,status,kind,created_at,post_id,posts(title)').eq('user_id', user!.id).order('created_at', { ascending: false }).limit(20)).data ?? [],
   });
   if (!user || !data.length) return null;
   return (
