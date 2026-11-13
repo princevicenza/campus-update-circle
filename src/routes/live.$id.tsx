@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/campus/queries';
+import { LiveStreamPlayer } from '@/components/campus/LiveStreamPlayer';
 import { DeviceTransferPanel, StudentPinPrompt, liveDeviceLabel, useLiveDevice } from '@/components/campus/LiveAttendanceGuard';
 import { attendanceLocked, attendanceStatus, attendanceStatusLabel, canAttendLiveSession, formatLiveSessionDate, liveSessionStatusLabel, type LiveSession } from '@/lib/campus/live-sessions';
 
@@ -52,6 +53,7 @@ function LiveClassroom() {
       return data;
     },
   });
+  const displayName = String((user?.user_metadata as Record<string, unknown> | undefined)?.full_name ?? '');
   const isHost = !!user && session?.lecturer_id === user.id;
 
   const refreshMine = useCallback(() => { void qc.invalidateQueries({ queryKey: ['my-live-attendance', id, user?.id] }); void qc.invalidateQueries({ queryKey: ['live-classroom', id, user?.id] }); }, [qc, id, user?.id]);
@@ -67,12 +69,13 @@ function LiveClassroom() {
       <h1 className="mt-3 text-4xl">{session.title}</h1>
       <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><CalendarClock className="size-4" />{formatLiveSessionDate(session.scheduled_at)}</p>
 
-      <section className="mt-8 flex min-h-64 flex-col items-center justify-center rounded-xl bg-secondary p-8 text-center">
-        <Video className="size-12 text-primary" />
-        <h2 className="mt-4 text-xl">{session.status === 'live' ? 'The classroom is open' : session.status === 'ended' ? 'This lecture has ended' : session.status === 'cancelled' ? 'This lecture was cancelled' : 'This lecture has not started'}</h2>
-        <p className="mt-2 max-w-lg text-sm text-muted-foreground">The video provider is not connected yet. You can use the attendance and question tools below when the lecturer opens them.</p>
-        {session.playback_url && <Button asChild className="mt-5"><a href={session.playback_url} target="_blank" rel="noopener noreferrer">Open lecture video</a></Button>}
-        {session.recording_url && <Button asChild className="mt-5"><a href={session.recording_url} target="_blank" rel="noopener noreferrer">Watch recording</a></Button>}
+      <section className="mt-8">
+        {session.status === 'live' || (session.status === 'scheduled' && session.stream_provider !== 'jitsi')
+          ? <LiveStreamPlayer provider={session.stream_provider} link={session.playback_url} sessionId={session.id} displayName={displayName} title={`${session.course_code} live class`} fallback={session.status === 'live' ? 'The class is open. The lecturer has not added the video yet.' : 'This lecture has not started.'} />
+          : session.status === 'ended' && (session.recording_url || session.playback_url)
+            ? <LiveStreamPlayer provider="youtube" link={session.recording_url || session.playback_url} sessionId={session.id} title={`${session.course_code} replay`} fallback="Replay is not available in Campulse." />
+            : <div className="flex aspect-video flex-col items-center justify-center rounded-xl bg-secondary p-6 text-center"><Video className="size-10 text-primary" /><p className="mt-3 text-sm text-muted-foreground">{session.status === 'cancelled' ? 'This lecture was cancelled.' : session.status === 'ended' ? 'This lecture has ended.' : 'This lecture has not started.'}</p></div>}
+        {session.status === 'ended' && session.recording_url && <Button asChild variant="outline" className="mt-3"><a href={session.recording_url} target="_blank" rel="noopener noreferrer">Open recording</a></Button>}
       </section>
 
       {!isHost && canAttendLiveSession(session) && <section className="mt-6 rounded-lg border border-border p-5">
