@@ -104,14 +104,14 @@ export function parseYouTubeId(url: string): string | null {
   const v = url.trim();
   if (/^[\w-]{11}$/.test(v)) return v;
   const m = v.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 export function parseCloudflareId(url: string): string | null {
   const v = url.trim();
   if (/^[a-f0-9]{32}$/i.test(v)) return v;
   const m = v.match(/cloudflarestream\.com\/([a-f0-9]{32})/i) ?? v.match(/videodelivery\.net\/([a-f0-9]{32})/i);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 export function jitsiRoomName(sessionId: string) {

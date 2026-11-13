@@ -53,7 +53,7 @@ function LiveClassroom() {
       return data;
     },
   });
-  const displayName = String((user?.user_metadata as Record<string, unknown> | undefined)?.full_name ?? '');
+  const displayName = String((user?.user_metadata as Record<string, unknown> | undefined)?.['full_name'] ?? '');
   const isHost = !!user && session?.lecturer_id === user.id;
 
   const refreshMine = useCallback(() => { void qc.invalidateQueries({ queryKey: ['my-live-attendance', id, user?.id] }); void qc.invalidateQueries({ queryKey: ['live-classroom', id, user?.id] }); }, [qc, id, user?.id]);
