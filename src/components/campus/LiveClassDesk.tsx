@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { CalendarClock, Check, Download, ExternalLink, MessageCircle, Play, Plus, Radio, Square, Trash2, Users, Video } from 'lucide-react';
+import { useServerFn } from '@tanstack/react-start';
+import { pushLiveClassStarted } from '@/lib/campus/push.functions';
 import { LecturerPinPanel } from '@/components/campus/LiveAttendanceGuard';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -241,6 +243,7 @@ export function LiveClassDesk({ userId }: { userId: string }) {
       qc.invalidateQueries({ queryKey: ['live-session-attendance', selected?.id] }),
     ]);
   };
+  const notifyLive = useServerFn(pushLiveClassStarted);
   const changeStatus = async (status: LiveSessionStatus) => {
     if (!selected || !canTransitionLiveSession(selected.status, status)) return;
     if (status === 'ended' && !window.confirm('End this lecture? Students will no longer be able to join attendance or ask new questions.')) return;
@@ -249,7 +252,7 @@ export function LiveClassDesk({ userId }: { userId: string }) {
     const { error } = await supabase.from('live_sessions').update({ status, ...(replay ? { recording_url: replay } : {}) }).eq('id', selected.id);
     setBusy(false);
     if (error) toast.error(error.message);
-    else { toast.success(status === 'live' ? 'Class is live. Attendance and questions are open.' : 'Lecture ended.'); await refresh(); }
+    else { if (status === 'live') void notifyLive({ data: { id: selected.id } }).catch(() => undefined); toast.success(status === 'live' ? 'Class is live. Attendance and questions are open.' : 'Lecture ended.'); await refresh(); }
   };
   const answerQuestion = async (question: LiveSessionQuestion) => {
     const { error } = await supabase.rpc('answer_live_session_question', { _question_id: question.id, _answered: !question.is_answered });
