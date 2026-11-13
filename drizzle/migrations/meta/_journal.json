@@ -302,6 +302,13 @@
       "when": 1794553542574,
       "tag": "0042_live_attendance_overrides",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794554165923,
+      "tag": "0043_live_attendance_matric_rules",
+      "breakpoints": true
     }
   ]
 }
