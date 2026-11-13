@@ -58,7 +58,7 @@ export async function playBell(preference = readBellPreference()): Promise<boole
     const gains: GainNode[] = [];
     const start = audio.currentTime + 0.03;
     for (const note of bellScore(preference.tone)) {
-      for (const [harmonic, volume] of [[1, 0.65], [2, 0.18], [3, 0.06]]) {
+      for (const [harmonic, volume] of [[1, 0.65], [2, 0.18], [3, 0.06]] as const) {
         const oscillator = audio.createOscillator();
         const gain = audio.createGain();
         oscillator.type = 'sine';
