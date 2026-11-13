@@ -8,7 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { LiveStreamPlayer } from '@/components/campus/LiveStreamPlayer';
-import { normalizeStreamProvider, parseCloudflareId, parseYouTubeId, streamProviders } from '@/lib/campus/live-sessions';
+import { normalizeStreamProvider, parseCloudflareId, parseYouTubeId, streamProviders, youtubeReplayLink } from '@/lib/campus/live-sessions';
 import { AudiencePicker } from '@/components/campus/LecturerDesk';
 import {
   attendanceStatus,
@@ -197,7 +197,8 @@ export function LiveClassDesk({ userId }: { userId: string }) {
     enabled: !!selected,
     refetchInterval: selected?.status === 'live' ? 5000 : false,
     queryFn: async () => {
-      const { data, error } = await supabase.from('live_session_questions').select('*').eq('session_id', selected!.id).order('created_at', { ascending: true });
+      if (!selected) return [];
+      const { data, error } = await supabase.from('live_session_questions').select('*').eq('session_id', selected.id).order('created_at', { ascending: true });
       if (error) throw error;
       return data ?? [];
     },
@@ -207,7 +208,8 @@ export function LiveClassDesk({ userId }: { userId: string }) {
     enabled: !!selected,
     refetchInterval: selected?.status === 'live' ? 10000 : false,
     queryFn: async () => {
-      const { data, error } = await supabase.from('live_session_attendance').select('*').eq('session_id', selected!.id).order('joined_at', { ascending: true });
+      if (!selected) return [];
+      const { data, error } = await supabase.from('live_session_attendance').select('*').eq('session_id', selected.id).order('joined_at', { ascending: true });
       if (error) throw error;
       return data ?? [];
     },
@@ -243,7 +245,8 @@ export function LiveClassDesk({ userId }: { userId: string }) {
     if (!selected || !canTransitionLiveSession(selected.status, status)) return;
     if (status === 'ended' && !window.confirm('End this lecture? Students will no longer be able to join attendance or ask new questions.')) return;
     setBusy(true);
-    const { error } = await supabase.from('live_sessions').update({ status }).eq('id', selected.id);
+    const replay = status === 'ended' && !selected.recording_url ? youtubeReplayLink(selected.stream_provider, selected.playback_url) : null;
+    const { error } = await supabase.from('live_sessions').update({ status, ...(replay ? { recording_url: replay } : {}) }).eq('id', selected.id);
     setBusy(false);
     if (error) toast.error(error.message);
     else { toast.success(status === 'live' ? 'Class is live. Attendance and questions are open.' : 'Lecture ended.'); await refresh(); }
@@ -326,7 +329,7 @@ function StreamSettings({ session, onSaved }: { session: LiveSession; onSaved: (
   const [provider, setProvider] = useState(normalizeStreamProvider(session.stream_provider));
   const [link, setLink] = useState(session.playback_url);
   const [busy, setBusy] = useState(false);
-  const info = streamProviders.find((p) => p.value === provider)!;
+  const info = streamProviders.find((p) => p.value === provider) ?? streamProviders[0];
   async function save(e: FormEvent) {
     e.preventDefault();
     const value = link.trim();
@@ -341,7 +344,7 @@ function StreamSettings({ session, onSaved }: { session: LiveSession; onSaved: (
   }
   return <form className="mt-4 grid gap-2 rounded-lg border border-border p-4" onSubmit={save}>
     <label className="text-xs font-semibold">Video stream<select className="field mt-2" value={provider} onChange={(e) => setProvider(normalizeStreamProvider(e.target.value))}>{streamProviders.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
-    <p className="text-xs text-muted-foreground">{info.note}</p>
+    <p className="text-xs text-muted-foreground">{info?.note}</p>
     {provider !== 'jitsi' && <input className="field" value={link} onChange={(e) => setLink(e.target.value)} maxLength={500} placeholder={provider === 'youtube' ? 'https://youtube.com/live/…' : 'Cloudflare Stream video ID'} />}
     <div><Button size="sm" disabled={busy}>{busy ? 'Saving…' : 'Save video'}</Button></div>
   </form>;

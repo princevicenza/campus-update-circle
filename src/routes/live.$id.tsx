@@ -10,7 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/campus/queries';
 import { LiveStreamPlayer } from '@/components/campus/LiveStreamPlayer';
 import { DeviceTransferPanel, StudentPinPrompt, liveDeviceLabel, useLiveDevice } from '@/components/campus/LiveAttendanceGuard';
-import { attendanceLocked, attendanceStatus, attendanceStatusLabel, canAttendLiveSession, formatLiveSessionDate, liveSessionStatusLabel, type LiveSession } from '@/lib/campus/live-sessions';
+import { attendanceLocked, attendanceStatus, attendanceStatusLabel, canAttendLiveSession, formatLiveSessionDate, liveReplaySource, liveSessionStatusLabel, type LiveSession } from '@/lib/campus/live-sessions';
 
 export const Route = createFileRoute('/live/$id')({
   head: () => pageHead('Live class', 'Join your Campulse live class, record attendance and ask your lecturer questions during the session.'),
@@ -48,13 +48,15 @@ function LiveClassroom() {
     enabled: !!session && !!user,
     refetchInterval: session?.status === 'live' ? 60_000 : false,
     queryFn: async () => {
-      const { data, error } = await supabase.from('live_session_attendance').select('*').eq('session_id', id).eq('student_id', user!.id).maybeSingle();
+      if (!user) return null;
+      const { data, error } = await supabase.from('live_session_attendance').select('*').eq('session_id', id).eq('student_id', user.id).maybeSingle();
       if (error) throw error;
       return data;
     },
   });
   const displayName = String((user?.user_metadata as Record<string, unknown> | undefined)?.['full_name'] ?? '');
   const isHost = !!user && session?.lecturer_id === user.id;
+  const replay = session ? liveReplaySource(session) : null;
 
   const refreshMine = useCallback(() => { void qc.invalidateQueries({ queryKey: ['my-live-attendance', id, user?.id] }); void qc.invalidateQueries({ queryKey: ['live-classroom', id, user?.id] }); }, [qc, id, user?.id]);
   const device = useLiveDevice(id, !!attendance?.id && session?.status === 'live', refreshMine);
@@ -72,8 +74,8 @@ function LiveClassroom() {
       <section className="mt-8">
         {session.status === 'live' || (session.status === 'scheduled' && session.stream_provider !== 'jitsi')
           ? <LiveStreamPlayer provider={session.stream_provider} link={session.playback_url} sessionId={session.id} displayName={displayName} title={`${session.course_code} live class`} fallback={session.status === 'live' ? 'The class is open. The lecturer has not added the video yet.' : 'This lecture has not started.'} />
-          : session.status === 'ended' && (session.recording_url || session.playback_url)
-            ? <LiveStreamPlayer provider="youtube" link={session.recording_url || session.playback_url} sessionId={session.id} title={`${session.course_code} replay`} fallback="Replay is not available in Campulse." />
+          : session.status === 'ended' && replay
+            ? <LiveStreamPlayer provider={replay.provider} link={replay.link} sessionId={session.id} title={`${session.course_code} replay`} fallback="Replay is not available in Campulse." />
             : <div className="flex aspect-video flex-col items-center justify-center rounded-xl bg-secondary p-6 text-center"><Video className="size-10 text-primary" /><p className="mt-3 text-sm text-muted-foreground">{session.status === 'cancelled' ? 'This lecture was cancelled.' : session.status === 'ended' ? 'This lecture has ended.' : 'This lecture has not started.'}</p></div>}
         {session.status === 'ended' && session.recording_url && <Button asChild variant="outline" className="mt-3"><a href={session.recording_url} target="_blank" rel="noopener noreferrer">Open recording</a></Button>}
       </section>
