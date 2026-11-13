@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { CalendarClock, CheckCircle2, MessageCircle, Radio, Users, Video } from 'lucide-react';
+import { Shell } from '@/components/Shell';
+import { Button } from '@/components/ui/button';
+import { useStudent } from '@/components/campus/AuthProvider';
+import { supabase } from '@/integrations/supabase/client';
+import { pageHead } from '@/lib/campus/queries';
+import { canAttendLiveSession, formatLiveSessionDate, liveSessionStatusLabel, type LiveSession } from '@/lib/campus/live-sessions';
+
+export const Route = createFileRoute('/live/$id')({
+  head: () => pageHead('Live class', 'Join your Campulse live class, record attendance and ask your lecturer questions during the session.'),
+  component: LiveClassroom,
+});
+
+function LiveClassroom() {
+  const { id } = Route.useParams();
+  const { user, ready } = useStudent();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const { data: session, isLoading } = useQuery({
+    queryKey: ['live-classroom', id, user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('live_sessions').select('*').eq('id', id).maybeSingle();
+      if (error) throw error;
+      return data as LiveSession | null;
+    },
+  });
+  const { data: questions = [] } = useQuery({
+    queryKey: ['live-classroom-questions', id],
+    enabled: !!session,
+    refetchInterval: session?.status === 'live' ? 5000 : false,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('live_session_questions').select('*').eq('session_id', id).order('created_at', { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const { data: attendance } = useQuery({
+    queryKey: ['my-live-attendance', id, user?.id],
+    enabled: !!session && !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('live_session_attendance').select('*').eq('session_id', id).eq('student_id', user!.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const isHost = !!user && session?.lecturer_id === user.id;
+
+  useEffect(() => {
+    if (!attendance?.id || session?.status !== 'live') return;
+    const timer = window.setInterval(() => {
+      void supabase.from('live_session_attendance').update({ last_seen_at: new Date().toISOString() }).eq('id', attendance.id).then(({ error }) => { if (error) console.error('Attendance heartbeat failed', error.message); });
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [attendance?.id, session?.status]);
+
+  if (!ready || (user && isLoading)) return <Shell><div className="campus-container py-16"><p>Loading classroom…</p></div></Shell>;
+  if (!user) return <Shell><div className="campus-container max-w-2xl py-16"><h1 className="text-3xl">Sign in to join this live class.</h1><p className="mt-3 text-muted-foreground">Live classes, attendance and questions are available to verified Campulse members.</p><Button asChild className="mt-6"><Link to="/auth">Sign in or create an account</Link></Button></div></Shell>;
+
+  return <Shell><div className="campus-container max-w-4xl py-10">
+    {!session ? <><h1 className="text-3xl">Classroom not available.</h1><p className="mt-3 text-muted-foreground">This session may not be intended for your department or level, or the link is incorrect.</p></> : <>
+      <div className="flex flex-wrap items-center gap-2"><span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-bold uppercase">{session.status === 'live' && <Radio className="size-3" />}{liveSessionStatusLabel(session.status)}</span><span className="text-sm font-semibold">{session.course_code}</span></div>
+      <h1 className="mt-3 text-4xl">{session.title}</h1>
+      <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><CalendarClock className="size-4" />{formatLiveSessionDate(session.scheduled_at)}</p>
+
+      <section className="mt-8 flex min-h-64 flex-col items-center justify-center rounded-xl bg-secondary p-8 text-center">
+        <Video className="size-12 text-primary" />
+        <h2 className="mt-4 text-xl">{session.status === 'live' ? 'The classroom is open' : session.status === 'ended' ? 'This lecture has ended' : session.status === 'cancelled' ? 'This lecture was cancelled' : 'This lecture has not started'}</h2>
+        <p className="mt-2 max-w-lg text-sm text-muted-foreground">The video provider is not connected yet. You can use the attendance and question tools below when the lecturer opens them.</p>
+        {session.playback_url && <Button asChild className="mt-5"><a href={session.playback_url} target="_blank" rel="noopener noreferrer">Open lecture video</a></Button>}
+        {session.recording_url && <Button asChild className="mt-5"><a href={session.recording_url} target="_blank" rel="noopener noreferrer">Watch recording</a></Button>}
+      </section>
+
+      {!isHost && canAttendLiveSession(session) && <section className="mt-6 rounded-lg border border-border p-5">
+        <h2 className="flex items-center gap-2 text-xl"><Users className="size-5 text-primary" />Attendance</h2>
+        {attendance ? <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-primary"><CheckCircle2 className="size-5" />You are marked present. Keep this tab open while attending.</p> : <form className="mt-4 flex flex-col gap-3 sm:flex-row" onSubmit={async (e) => {
+          e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
+          const { error } = await supabase.from('live_session_attendance').insert({ session_id: id, student_id: user.id, matric_no: String(f.get('matric_no') || '').trim().toUpperCase() });
+          setBusy(false);
+          if (error) toast.error(error.message); else { toast.success('Attendance recorded.'); await qc.invalidateQueries({ queryKey: ['my-live-attendance', id, user.id] }); }
+        }}><input name="matric_no" className="field" maxLength={30} placeholder="Matric number (optional)" /><Button disabled={busy}>{busy ? 'Joining…' : 'Mark me present'}</Button></form>}
+      </section>}
+
+      <section className="mt-6 rounded-lg border border-border p-5">
+        <div className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-xl"><MessageCircle className="size-5 text-primary" />Lecture questions</h2><span className="text-sm text-muted-foreground">{questions.length}</span></div>
+        {!isHost && session.status === 'live' && <form className="mt-4" onSubmit={async (e) => {
+          e.preventDefault(); const form = e.currentTarget; const f = new FormData(form); setBusy(true);
+          const { error } = await supabase.from('live_session_questions').insert({ session_id: id, student_id: user.id, body: String(f.get('question')).trim() });
+          setBusy(false);
+          if (error) toast.error(error.message); else { toast.success('Question sent to the lecturer.'); form.reset(); await qc.invalidateQueries({ queryKey: ['live-classroom-questions', id] }); }
+        }}><label className="text-sm font-semibold">Ask the lecturer<textarea name="question" className="field mt-2" required minLength={1} maxLength={300} rows={3} placeholder="What would you like explained?" /></label><Button className="mt-3" disabled={busy}>{busy ? 'Sending…' : 'Send question'}</Button></form>}
+        {!questions.length ? <p className="mt-5 text-sm text-muted-foreground">No questions yet.</p> : <ul className="mt-5 space-y-3">{questions.map((q) => <li key={q.id} className="rounded-md bg-secondary p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold">{q.student_name}</p>{q.is_answered && <span className="text-xs font-bold text-primary">Answered</span>}</div><p className="mt-2 whitespace-pre-wrap text-sm">{q.body}</p></li>)}</ul>}
+      </section>
+    </>}
+  </div></Shell>;
+}

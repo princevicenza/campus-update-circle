@@ -300,6 +300,151 @@ export type Database = {
         }
         Relationships: []
       }
+      live_session_attendance: {
+        Row: {
+          duration_mins: number
+          id: string
+          joined_at: string
+          last_seen_at: string
+          matric_no: string
+          session_id: string
+          student_id: string
+        }
+        Insert: {
+          duration_mins?: number
+          id?: string
+          joined_at?: string
+          last_seen_at?: string
+          matric_no?: string
+          session_id: string
+          student_id: string
+        }
+        Update: {
+          duration_mins?: number
+          id?: string
+          joined_at?: string
+          last_seen_at?: string
+          matric_no?: string
+          session_id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_session_attendance_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "live_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_session_questions: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          is_answered: boolean
+          session_id: string
+          student_id: string
+          student_name: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          is_answered?: boolean
+          session_id: string
+          student_id: string
+          student_name?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          is_answered?: boolean
+          session_id?: string
+          student_id?: string
+          student_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_session_questions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "live_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_sessions: {
+        Row: {
+          attendance_enabled: boolean
+          course_code: string
+          created_at: string
+          department: string
+          ended_at: string | null
+          extra_departments: string[]
+          faculty: string
+          id: string
+          lecturer_id: string
+          level: string
+          playback_url: string
+          recording_url: string
+          scheduled_at: string
+          started_at: string | null
+          status: string
+          stream_provider: string
+          stream_room: string
+          title: string
+          university: string
+          updated_at: string
+        }
+        Insert: {
+          attendance_enabled?: boolean
+          course_code: string
+          created_at?: string
+          department?: string
+          ended_at?: string | null
+          extra_departments?: string[]
+          faculty?: string
+          id?: string
+          lecturer_id: string
+          level?: string
+          playback_url?: string
+          recording_url?: string
+          scheduled_at: string
+          started_at?: string | null
+          status?: string
+          stream_provider?: string
+          stream_room?: string
+          title: string
+          university?: string
+          updated_at?: string
+        }
+        Update: {
+          attendance_enabled?: boolean
+          course_code?: string
+          created_at?: string
+          department?: string
+          ended_at?: string | null
+          extra_departments?: string[]
+          faculty?: string
+          id?: string
+          lecturer_id?: string
+          level?: string
+          playback_url?: string
+          recording_url?: string
+          scheduled_at?: string
+          started_at?: string | null
+          status?: string
+          stream_provider?: string
+          stream_room?: string
+          title?: string
+          university?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           author_id: string
@@ -1034,7 +1179,13 @@ export type Database = {
         }[]
       }
       admin_revoke_role: { Args: { role_row: string }; Returns: undefined }
+      answer_live_session_question: {
+        Args: { _answered: boolean; _question_id: string }
+        Returns: undefined
+      }
+      can_host_live_session: { Args: { _session_id: string }; Returns: boolean }
       can_message: { Args: { recipient: string }; Returns: boolean }
+      can_read_live_session: { Args: { _session_id: string }; Returns: boolean }
       can_read_material: { Args: { _path: string }; Returns: boolean }
       community_totals: {
         Args: never

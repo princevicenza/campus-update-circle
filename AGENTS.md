@@ -21,3 +21,4 @@
 - Lecturer accounts are profiles.account_type='lecturer' (no student level); lecturer notices and handouts are separate tables writable only by is_lecturer(), so official notices bypass the editorial queue.
 - Push notifications use public/push-sw.js; on the live site it is imported into the generated offline worker (/sw.js, vite-plugin-pwa, registered only via src/lib/campus/app-sw.ts) so one worker owns scope '/'; a 5-minute cron route computes Lagos time server-side so reminders match the in-tab bell.
 - Installed-app UI is detected client-side (display-mode standalone or ?app=1) and toggles the Shell to app layout; never branch on it during SSR render.
+- Live classes use RLS-scoped session, question and attendance tables; the database enforces lifecycle and answer permissions so streaming credentials never enter student-readable rows.

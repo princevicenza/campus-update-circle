@@ -79,7 +79,7 @@ export function MyCourseNotices({ limit = 8 }: { limit?: number }) {
 const allDepartments = [...new Set(Object.values(directory).flat())].sort();
 
 /** Home department is pre-filled from the lecturer's profile; extra departments offering the course are optional. */
-function AudiencePicker({ prefix, userId }: { prefix: string; userId: string }) {
+export function AudiencePicker({ prefix, userId }: { prefix: string; userId: string }) {
   const { data: home } = useQuery({
     queryKey: ['lecturer-home', userId],
     queryFn: async () => (await supabase.from('profiles').select('faculty,department').eq('id', userId).single()).data,

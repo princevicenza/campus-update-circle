@@ -11,6 +11,12 @@
 - [ ] Verify key flows and phone/computer layouts.
 - [ ] Owner supplies permissioned campus photos, real news, official contact/social links, and first editor account.
 
+## Live Class Sessions (owner approved)
+- [x] Add secure live-session, question and attendance tables with lecturer/student RLS.
+- [x] Add the Lecturer Desk live-class setup, presenter controls, question queue and attendance view.
+- [ ] Verify the signed-in lecturer workflow in the preview (blocked: test sign-in could not match the requesting user's Campulse account); 69 rule/app tests and public screens passed.
+- [ ] Connect a real video provider and automatic recordings (separate streaming phase).
+
 ## Current batch (owner approved)
 - [x] Add public running visit and registered-subscriber totals without identities; verified real counts, repeat-visit deduplication and phone layout. Publishing required for production counting.
 - [x] 5. Mobile layout pass — all 19 pages tested at 390px, no overflow; menu/search verified

@@ -1,15 +1,16 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { BadgeCheck, CalendarClock, Clock, FileText, Mail, Megaphone, School } from 'lucide-react';
+import { BadgeCheck, CalendarClock, Clock, FileText, Mail, Megaphone, Radio, School } from 'lucide-react';
 import { Shell } from '@/components/Shell';
 import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from '@/lib/campus/queries';
 import { Handouts, LecturerNotices, NoticeComposer, OfficeHoursForm, TeachingSchedule } from '@/components/campus/LecturerDesk';
+import { LiveClassDesk } from '@/components/campus/LiveClassDesk';
 
 export const Route = createFileRoute('/lecturer-portal')({
-  head: () => pageHead('Lecturer portal', 'Verified lecturers post instant course notices, manage teaching schedules and venues, office hours and course materials on Campulse.'),
+  head: () => pageHead('Lecturer portal', 'Verified lecturers host live classes, post instant course notices, manage teaching schedules, office hours and course materials on Campulse.'),
   component: LecturerPortal,
 });
 
@@ -42,9 +43,12 @@ function LecturerPortal() {
           <>
             <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary"><BadgeCheck className="size-4" />Verified lecturer{name ? ` · ${name}` : ''}</p>
             <nav className="mt-6 flex flex-wrap gap-2 text-sm">
-              {[['#announce', 'Announcements'], ['#schedule', 'Teaching schedule'], ['#office', 'Office hours'], ['#materials', 'Materials']].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-border px-3 py-1 hover:border-primary">{l}</a>)}
+              {[['#live', 'Live classes'], ['#announce', 'Announcements'], ['#schedule', 'Teaching schedule'], ['#office', 'Office hours'], ['#materials', 'Materials']].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-border px-3 py-1 hover:border-primary">{l}</a>) }
               <Link to="/lecture-room" search={{ join: undefined, room: undefined, circles: undefined }} className="rounded-full border border-border px-3 py-1 hover:border-primary">Course rooms</Link>
             </nav>
+            <Section id="live" icon={Radio} title="Live Class Sessions">
+              <LiveClassDesk userId={user.id} />
+            </Section>
             <Section id="announce" icon={Megaphone} title="Official announcements">
               <NoticeComposer userId={user.id} authorName={name || 'Verified lecturer'} />
               <h3 className="mb-3 mt-6 text-sm font-bold">Your published notices</h3>
