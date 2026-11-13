@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { PushToggle } from '@/components/campus/PushToggle';
 import { supabase } from '@/integrations/supabase/client';
-import { useMyTimetable, BellToggle, EntryLine, ringBell } from '@/components/campus/Timetable';
+import { useMyTimetable, BellToggle, EntryLine } from '@/components/campus/Timetable';
 import { DAYS, sortByTime, statusNow, timetableIcs, type TimetableEntry } from '@/lib/campus/timetable';
 
 export const Route = createFileRoute('/timetable')({
@@ -86,7 +86,8 @@ function TimetablePage() {
             ) : null}
             {!isLecturer && <LiveClassBanner userId={user.id} />}
             <div className="mb-4"><PushToggle userId={user.id} /></div>
-            <div className="flex flex-wrap items-center gap-3"><div className="flex-1"><BellToggle /></div><Button variant="outline" size="sm" onClick={() => ringBell(2)}>Test bell</Button><Button size="sm" disabled={!shown.length} onClick={() => {
+            <div className="mb-4"><BellToggle /></div>
+            <div className="flex flex-wrap items-center gap-3"><Button size="sm" disabled={!shown.length} onClick={() => {
               const blob = new Blob([timetableIcs(shown)], { type: 'text/calendar' });
               const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'campulse-timetable.ics'; a.click();
               setTimeout(() => URL.revokeObjectURL(a.href), 1000);
