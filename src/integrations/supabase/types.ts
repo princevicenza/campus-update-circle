@@ -302,8 +302,10 @@ export type Database = {
       }
       live_session_attendance: {
         Row: {
+          active_seconds: number
           duration_mins: number
           id: string
+          joined_after_minutes: number
           joined_at: string
           last_seen_at: string
           matric_no: string
@@ -311,8 +313,10 @@ export type Database = {
           student_id: string
         }
         Insert: {
+          active_seconds?: number
           duration_mins?: number
           id?: string
+          joined_after_minutes?: number
           joined_at?: string
           last_seen_at?: string
           matric_no?: string
@@ -320,8 +324,10 @@ export type Database = {
           student_id: string
         }
         Update: {
+          active_seconds?: number
           duration_mins?: number
           id?: string
+          joined_after_minutes?: number
           joined_at?: string
           last_seen_at?: string
           matric_no?: string
@@ -379,6 +385,9 @@ export type Database = {
       live_sessions: {
         Row: {
           attendance_enabled: boolean
+          attendance_late_after_minutes: number
+          attendance_late_policy: string
+          attendance_min_minutes: number
           course_code: string
           created_at: string
           department: string
@@ -401,6 +410,9 @@ export type Database = {
         }
         Insert: {
           attendance_enabled?: boolean
+          attendance_late_after_minutes?: number
+          attendance_late_policy?: string
+          attendance_min_minutes?: number
           course_code: string
           created_at?: string
           department?: string
@@ -423,6 +435,9 @@ export type Database = {
         }
         Update: {
           attendance_enabled?: boolean
+          attendance_late_after_minutes?: number
+          attendance_late_policy?: string
+          attendance_min_minutes?: number
           course_code?: string
           created_at?: string
           department?: string
