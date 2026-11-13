@@ -12,9 +12,9 @@
 - [ ] Owner supplies permissioned campus photos, real news, official contact/social links, and first editor account.
 
 ## Live Class Sessions (owner approved)
-- [ ] Add secure live-session, question and attendance tables with lecturer/student RLS.
-- [ ] Add the Lecturer Desk live-class setup, presenter controls, question queue and attendance view.
-- [ ] Test audience and session-state rules, then verify the lecturer workflow in the preview.
+- [x] Add secure live-session, question and attendance tables with lecturer/student RLS.
+- [x] Add the Lecturer Desk live-class setup, presenter controls, question queue and attendance view.
+- [ ] Verify the signed-in lecturer workflow in the preview (blocked: test sign-in could not match the requesting user's Campulse account); 69 rule/app tests and public screens passed.
 - [ ] Connect a real video provider and automatic recordings (separate streaming phase).
 
 ## Current batch (owner approved)
