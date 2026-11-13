@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { BadgeCheck, CalendarClock, Clock, FileText, Mail, Megaphone, School } from 'lucide-react';
+import { BadgeCheck, CalendarClock, Clock, FileText, Mail, Megaphone, Radio, School } from 'lucide-react';
 import { Shell } from '@/components/Shell';
 import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
