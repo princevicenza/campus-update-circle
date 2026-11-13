@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AudiencePicker } from '@/components/campus/LecturerDesk';
 import {
+  attendanceStatus,
+  attendanceStatusLabel,
   canAttendLiveSession,
   canTransitionLiveSession,
   formatLiveSessionDate,
@@ -59,6 +61,9 @@ function LiveSessionComposer({ userId, open, onOpenChange, onCreated }: { userId
       level: String(f.get('live_level') || ''),
       extra_departments: extra.slice(0, 40),
       attendance_enabled: f.get('attendance_enabled') === 'on',
+      attendance_min_minutes: Number(f.get('min_minutes') || 0),
+      attendance_late_after_minutes: Number(f.get('late_after') || 0),
+      attendance_late_policy: String(f.get('late_policy') || 'mark_late'),
     }).select('id').single();
     setBusy(false);
     if (error) { toast.error(error.message); return; }
@@ -87,11 +92,41 @@ function LiveSessionComposer({ userId, open, onOpenChange, onCreated }: { userId
         <label className="text-xs font-semibold sm:col-span-2">Date and time<input className="field mt-2" type="datetime-local" required value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} /></label>
         <AudiencePicker prefix="live_" userId={userId} />
         <label className="flex items-center gap-2 rounded-md border border-border p-3 text-sm sm:col-span-2"><input name="attendance_enabled" type="checkbox" defaultChecked />Record student attendance during this class</label>
+        <AttendanceRuleFields />
         <p className="rounded-md bg-secondary p-3 text-xs text-muted-foreground sm:col-span-2">Video streaming is a separate connection. This panel already manages the class, attendance and Q&A without claiming that a camera stream is live.</p>
         <div className="sm:col-span-2"><Button disabled={busy}>{busy ? 'Scheduling…' : 'Schedule live class'}</Button></div>
       </form>
     </DialogContent>
   </Dialog>;
+}
+
+function AttendanceRuleFields({ session, onSaved }: { session?: LiveSession; onSaved?: () => void }) {
+  const save = async (patch: Partial<LiveSession>) => {
+    if (!session) return;
+    const { error } = await supabase.from('live_sessions').update(patch).eq('id', session.id);
+    if (error) toast.error(error.message); else { toast.success('Attendance rule saved.'); onSaved?.(); }
+  };
+  const minOptions = [0, 15, 30, 45, 60];
+  const lateOptions = [0, 5, 10, 15, 20, 30];
+  return <div className="grid gap-3 rounded-md border border-border p-3 sm:col-span-2 sm:grid-cols-3">
+    <label className="text-xs font-semibold">Minimum time in class
+      <select name="min_minutes" className="field mt-2" defaultValue={session?.attendance_min_minutes ?? 0} onChange={session ? (e) => void save({ attendance_min_minutes: Number(e.target.value) }) : undefined}>
+        {minOptions.map((m) => <option key={m} value={m}>{m ? `At least ${m} minutes` : 'Any time counts'}</option>)}
+      </select>
+    </label>
+    <label className="text-xs font-semibold">Late after
+      <select name="late_after" className="field mt-2" defaultValue={session?.attendance_late_after_minutes ?? 0} onChange={session ? (e) => void save({ attendance_late_after_minutes: Number(e.target.value) }) : undefined}>
+        {lateOptions.map((m) => <option key={m} value={m}>{m ? `${m} minutes after start` : 'No late rule'}</option>)}
+      </select>
+    </label>
+    <label className="text-xs font-semibold">Late students
+      <select name="late_policy" className="field mt-2" defaultValue={session?.attendance_late_policy ?? 'mark_late'} onChange={session ? (e) => void save({ attendance_late_policy: e.target.value }) : undefined}>
+        <option value="mark_late">Can join, marked Late</option>
+        <option value="lock">Cannot sign attendance</option>
+      </select>
+    </label>
+    <p className="text-xs text-muted-foreground sm:col-span-3">Time only counts while the student keeps the class open. Late is measured from when you press Start.</p>
+  </div>;
 }
 
 function csvCell(value: string | number) {
@@ -176,7 +211,7 @@ export function LiveClassDesk({ userId }: { userId: string }) {
   };
   const exportAttendance = () => {
     if (!selected || !attendance.length) return;
-    const rows = [['Student', 'Matric number', 'Joined at', 'Minutes'], ...attendance.map((a) => [nameFor(a.student_id), a.matric_no, a.joined_at, a.duration_mins])];
+    const rows = [['Student', 'Matric number', 'Joined at', 'Minutes late', 'Minutes in class', 'Status'], ...attendance.map((a) => [nameFor(a.student_id), a.matric_no, a.joined_at, a.joined_after_minutes, Math.floor(a.active_seconds / 60), attendanceStatusLabel(attendanceStatus(selected, a))])];
     const blob = new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -219,6 +254,7 @@ export function LiveClassDesk({ userId }: { userId: string }) {
             }} />Attendance open</label>}
             {selected.recording_url && <Button asChild variant="outline"><a href={selected.recording_url} target="_blank" rel="noopener noreferrer">Open recording<ExternalLink className="size-4" /></a></Button>}
           </div>
+          {['scheduled', 'live'].includes(selected.status) && selected.attendance_enabled && <div className="mt-4 grid"><AttendanceRuleFields key={selected.id} session={selected} onSaved={() => void refresh()} /></div>}
           {selected.status === 'ended' && <form className="mt-4 flex flex-col gap-2 sm:flex-row" onSubmit={async (e) => {
             e.preventDefault(); const f = new FormData(e.currentTarget);
             const { error } = await supabase.from('live_sessions').update({ recording_url: String(f.get('recording_url')).trim() }).eq('id', selected.id);
@@ -237,7 +273,7 @@ export function LiveClassDesk({ userId }: { userId: string }) {
         <section className="rounded-lg border border-border p-5">
           <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><Users className="size-5 text-primary" /><h3 className="text-lg">Attendance</h3><span className="text-sm text-muted-foreground">{attendance.length} joined</span></div><Button size="sm" variant="outline" disabled={!attendance.length} onClick={exportAttendance}><Download className="size-4" />Export CSV</Button></div>
           {!canAttendLiveSession(selected) && selected.status === 'live' && <p className="mt-3 text-sm text-muted-foreground">Attendance is switched off for this class.</p>}
-          {!attendance.length ? <p className="mt-4 text-sm text-muted-foreground">No students have joined attendance yet.</p> : <ul className="mt-4 divide-y divide-border">{attendance.map((a: LiveSessionAttendance) => <li key={a.id} className="flex items-center justify-between gap-3 py-2 text-sm"><div><p className="font-semibold">{nameFor(a.student_id)}</p><p className="text-xs text-muted-foreground">{a.matric_no || 'Matric number not supplied'}</p></div><span className="text-xs text-muted-foreground">{a.duration_mins} min</span></li>)}</ul>}
+          {!attendance.length ? <p className="mt-4 text-sm text-muted-foreground">No students have joined attendance yet.</p> : <ul className="mt-4 divide-y divide-border">{attendance.map((a: LiveSessionAttendance) => <li key={a.id} className="flex items-center justify-between gap-3 py-2 text-sm"><div><p className="font-semibold">{nameFor(a.student_id)}</p><p className="text-xs text-muted-foreground">{a.matric_no || 'Matric number not supplied'}</p></div><span className="text-right text-xs text-muted-foreground"><span className={`block font-semibold ${attendanceStatus(selected, a) === 'present' ? 'text-primary' : 'text-destructive'}`}>{attendanceStatusLabel(attendanceStatus(selected, a))}</span>{Math.floor(a.active_seconds / 60)} min{a.joined_after_minutes > 0 ? ` · joined +${a.joined_after_minutes}m` : ''}</span></li>)}</ul>}
         </section>
       </div>}
     </div>}
