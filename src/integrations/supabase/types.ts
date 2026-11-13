@@ -303,34 +303,43 @@ export type Database = {
       live_session_attendance: {
         Row: {
           active_seconds: number
+          added_by_lecturer: boolean
           duration_mins: number
           id: string
           joined_after_minutes: number
           joined_at: string
           last_seen_at: string
+          lecturer_note: string
           matric_no: string
+          override_status: string
           session_id: string
           student_id: string
         }
         Insert: {
           active_seconds?: number
+          added_by_lecturer?: boolean
           duration_mins?: number
           id?: string
           joined_after_minutes?: number
           joined_at?: string
           last_seen_at?: string
+          lecturer_note?: string
           matric_no?: string
+          override_status?: string
           session_id: string
           student_id: string
         }
         Update: {
           active_seconds?: number
+          added_by_lecturer?: boolean
           duration_mins?: number
           id?: string
           joined_after_minutes?: number
           joined_at?: string
           last_seen_at?: string
+          lecturer_note?: string
           matric_no?: string
+          override_status?: string
           session_id?: string
           student_id?: string
         }
@@ -1160,6 +1169,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_live_attendance_manual: {
+        Args: {
+          _matric: string
+          _note: string
+          _session_id: string
+          _status: string
+          _username: string
+        }
+        Returns: string
+      }
       admin_applicant_emails: {
         Args: { user_ids: string[] }
         Returns: {
@@ -1305,6 +1324,10 @@ export type Database = {
       }
       room_moderator: { Args: { room: string }; Returns: boolean }
       room_owner: { Args: { room: string }; Returns: boolean }
+      set_live_attendance_override: {
+        Args: { _attendance_id: string; _note: string; _status: string }
+        Returns: undefined
+      }
       set_role_publish: {
         Args: { allowed: boolean; target_role: string }
         Returns: undefined

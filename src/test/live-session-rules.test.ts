@@ -65,3 +65,20 @@ describe('lecturer attendance rules', () => {
     expect(attendanceLocked(rules, start, new Date('2026-11-13T09:30:00Z'))).toBe(false);
   });
 });
+
+import { attendanceStatus as gradeAttendance } from '@/lib/campus/live-sessions';
+describe('lecturer attendance overrides', () => {
+  const rules = { attendance_min_minutes: 30, attendance_late_after_minutes: 10, attendance_late_policy: 'lock' };
+  it('excusing a student who dropped off overrides "late & left early"', () => {
+    expect(gradeAttendance(rules, { joined_after_minutes: 15, active_seconds: 300, override_status: 'excused' })).toBe('excused');
+  });
+  it('marking present overrides a short stay', () => {
+    expect(gradeAttendance(rules, { joined_after_minutes: 0, active_seconds: 60, override_status: 'present' })).toBe('present');
+  });
+  it('marking absent overrides a full stay', () => {
+    expect(gradeAttendance(rules, { joined_after_minutes: 0, active_seconds: 3600, override_status: 'absent' })).toBe('absent');
+  });
+  it('no override keeps automatic grading', () => {
+    expect(gradeAttendance(rules, { joined_after_minutes: 12, active_seconds: 3600, override_status: '' })).toBe('late');
+  });
+});
