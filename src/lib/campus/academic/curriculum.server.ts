@@ -15,5 +15,5 @@ export function courseListAnswer(level: string) {
 export function curriculumContext(level: string, question: string) {
   const terms = question.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
   const ranked = curriculum.pages.filter(p => p.page >= 5).map(p => ({ ...p, score: terms.reduce((n, term) => n + (p.text.toLowerCase().includes(term) ? 1 : 0), 0) })).sort((a, b) => b.score - a.score).slice(0, 5);
-  return JSON.stringify({ notes: curriculum.notes, level, courses: coursesForLevel(level), excerpts: ranked.map(({ page, text }) => ({ page, text })) });
+  return JSON.stringify({ source: curriculum.source, notes: curriculum.notes, level, courses: coursesForLevel(level), excerpts: ranked.map(({ page, text }) => ({ page, text })) });
 }
