@@ -21,7 +21,7 @@ export function rankPages(pages: HandbookPage[], question: string, level: string
       const lower = p.text.toLowerCase();
       let score = terms.reduce((n, t) => n + Math.min(5, lower.split(t).length - 1), 0);
       const codes = [...p.text.matchAll(COURSE_CODE)];
-      score += Math.min(12, codes.filter(m => m[2].startsWith(digit)).length);
+      score += Math.min(12, codes.filter(m => (m[2] ?? '').startsWith(digit)).length);
       if (levelWords.some(w => lower.includes(w))) score += 6;
       return { ...p, score };
     })
@@ -33,6 +33,6 @@ export function rankPages(pages: HandbookPage[], question: string, level: string
 
 /** Course codes in an answer that do not appear anywhere in the supplied excerpts. */
 export function unsupportedCodes(answer: string, excerpts: string) {
-  const known = new Set([...excerpts.matchAll(COURSE_CODE)].map(m => m[1] + m[2]));
-  return [...new Set([...answer.matchAll(COURSE_CODE)].map(m => m[1] + ' ' + m[2]))].filter(c => !known.has(c.replace(' ', '')));
+  const known = new Set([...excerpts.matchAll(COURSE_CODE)].map(m => (m[1] ?? '') + (m[2] ?? '')));
+  return [...new Set([...answer.matchAll(COURSE_CODE)].map(m => (m[1] ?? '') + ' ' + (m[2] ?? '')))].filter(c => !known.has(c.replace(' ', '')));
 }
