@@ -6,7 +6,7 @@ export const askAcademicAdviser = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ level: z.enum(['100L', '200L', '300L', '400L', '500L']), question: z.string().trim().min(3).max(1200) }))
   .handler(async ({ data, context }) => {
-    if (!context.claims.email_verified) {
+    if (!context.claims['email_verified']) {
       const { data: account } = await context.supabase.auth.getUser();
       if (!account.user?.email_confirmed_at) throw new Error('Confirm your email before asking the academic adviser.');
     }
