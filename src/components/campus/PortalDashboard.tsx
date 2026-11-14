@@ -109,7 +109,7 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
       <div className="flex gap-2"><Button asChild variant="outline"><Link to="/account"><Settings /> Edit profile</Link></Button><Button asChild><Link to="/submit">Submit a story</Link></Button></div>
     </div>
     {!graduate && <LiveClassBanner userId={user.id} />}
-    {!graduate && <AcademicAdviser profileLevel={p?.level ?? null} />}
+    {!graduate && <AcademicAdviser profileLevel={p?.level ?? null} profileDepartment={p?.department ?? null} />}
     {!graduate && <section className="mb-8"><h2 className="mb-3 text-xl">From your lecturers</h2><MyCourseNotices limit={6} /></section>}
     <MyApplications />
     {incomplete && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm"><span className="flex items-center gap-2"><UserRound className="size-4 text-primary" />Finish your profile so we can show updates for your faculty and level.</span><Button asChild size="sm"><Link to="/account">Complete profile</Link></Button></div>}
