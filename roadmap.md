@@ -1,4 +1,6 @@
 # Campus Pulse
+## Agricultural Extension adviser
+- [ ] Connect the private uploaded curriculum to level-specific student-portal answers and verify a signed-in question.
 ## Bell sound upgrade
 - [x] Add selectable synthesized melodies, previews, device-local saving and volume boost; 13 bell/timetable tests passed, signed-in preview completed and choices restored after reload. New controls fit phones; an existing header menu overflow remains outside this sound change. Device speaker loudness requires a physical-device check; phone push/calendar sounds remain system-controlled.
 
