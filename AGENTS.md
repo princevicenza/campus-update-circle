@@ -25,3 +25,4 @@
 - Live classes use RLS-scoped session, question and attendance tables; the database enforces lifecycle and answer permissions so streaming credentials never enter student-readable rows.
 - Live video uses the shared player and browser-safe provider helpers; replay selection must detect its actual provider and never treat a Jitsi room as a recording.
 - Launch external broadcast studios in a separate tab without changing class state; only saved video settings and explicit presenter controls affect the class.
+- Academic curriculum text stays in server-only modules; authenticated adviser functions return sourced answers, with exact level course lists rendered deterministically to avoid invented course codes.
