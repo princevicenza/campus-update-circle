@@ -19,6 +19,7 @@ import { AvatarImage } from '@/components/campus/AvatarImage';
 import { GraduateUpdates } from '@/components/campus/GraduateUpdates';
 import { DeletePostButton } from '@/components/campus/DeletePostButton';
 import { MyApplications } from '@/components/campus/OpportunityApply';
+import { AcademicAdviser } from '@/components/campus/AcademicAdviser';
 
 function Section({ icon: Icon, title, action, children }: { icon: typeof Bell; title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return <section className="min-w-0 border-t border-border py-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-lg"><Icon className="size-4 text-primary" />{title}</h2>{action}</div>{children}</section>;
@@ -108,6 +109,7 @@ export function PortalDashboard({ graduate = false }: { graduate?: boolean }) {
       <div className="flex gap-2"><Button asChild variant="outline"><Link to="/account"><Settings /> Edit profile</Link></Button><Button asChild><Link to="/submit">Submit a story</Link></Button></div>
     </div>
     {!graduate && <LiveClassBanner userId={user.id} />}
+    {!graduate && <AcademicAdviser profileLevel={p?.level} />}
     {!graduate && <section className="mb-8"><h2 className="mb-3 text-xl">From your lecturers</h2><MyCourseNotices limit={6} /></section>}
     <MyApplications />
     {incomplete && <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-secondary p-4 text-sm"><span className="flex items-center gap-2"><UserRound className="size-4 text-primary" />Finish your profile so we can show updates for your faculty and level.</span><Button asChild size="sm"><Link to="/account">Complete profile</Link></Button></div>}
