@@ -34,7 +34,8 @@ type Attempt = { id: string; course_code: string; percent: number; credit_units:
 const codeKey = (t: string) => t.trim().toUpperCase().replace(/\s+/g, ' ');
 
 function PracticePage() {
-  const { user, ready, profile } = useStudent() as ReturnType<typeof useStudent> & { profile?: { department?: string; level?: string } | null };
+  const { user, ready } = useStudent();
+  const [profile, setProfile] = useState<{ department: string; level: string } | null>(null);
   const gen = useServerFn(generatePractice);
   const [department, setDepartment] = useState<string>(academicDepartments[0]?.id ?? '');
   const [level, setLevel] = useState<(typeof LEVELS)[number]>('100L');
@@ -66,7 +67,11 @@ function PracticePage() {
     const { data } = await supabase.from('practice_attempts').select('id,course_code,percent,credit_units,created_at,phase,grade').order('created_at', { ascending: false }).limit(500);
     setAttempts((data ?? []) as Attempt[]);
   };
-  useEffect(() => { if (user) void loadAttempts(); }, [user]);
+  useEffect(() => {
+    if (!user) return;
+    void loadAttempts();
+    void supabase.from('profiles').select('department,level').eq('id', user.id).maybeSingle().then(({ data }) => { if (data) setProfile(data); });
+  }, [user]);
 
   const latestFor = (code: string) => attempts.find(a => codeKey(a.course_code) === codeKey(code));
   const upcoming = (code: string) => { const last = latestFor(code); return last ? nextPhase(last.phase, last.percent) : { phase: 1, stepUp: false }; };
