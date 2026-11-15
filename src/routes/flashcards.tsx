@@ -33,7 +33,7 @@ function FlashcardsPage() {
   const { user, ready } = useStudent();
   const gen = useServerFn(generateFlashcards);
   const [decks, setDecks] = useState<Deck[]>([]);
-  const [department, setDepartment] = useState(academicDepartments[0]?.id ?? '');
+  const [department, setDepartment] = useState<string>(academicDepartments[0]?.id ?? '');
   const [level, setLevel] = useState<(typeof LEVELS)[number]>('100L');
   const [topic, setTopic] = useState('');
   const [loading, setLoading] = useState(false);

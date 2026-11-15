@@ -1,5 +1,5 @@
 // Browser-safe practice/exam types, scoring, adaptive phases and OAU 5.0 CGPA.
-export type PracticeQuestion = { q: string; options: string[]; answer: number; explanation: string; source: string; topic?: string };
+export type PracticeQuestion = { q: string; options: string[]; answer: number; explanation: string; source: string; topic?: string | undefined };
 export type PracticeResult = { correct: number; total: number; percent: number; missed: number[] };
 
 export function scorePractice(questions: PracticeQuestion[], picks: (number | null)[]): PracticeResult {
