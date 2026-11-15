@@ -77,7 +77,7 @@ function FlashcardsPage() {
           {flipped ? card.back : card.front}
         </button>
         <p className="mt-2 text-center text-xs text-muted-foreground">{flipped ? 'Did you know it?' : 'Tap the card to see the answer'}</p>
-        {flipped && <div className="mt-3 grid grid-cols-2 gap-2"><Button variant="outline" onClick={() => answer(false)}>Missed it</Button><Button onClick={() => answer(true)}>Knew it</Button></div>}
+        {flipped && <div className="mt-3 grid grid-cols-2 gap-2"><Button variant="destructive" onClick={() => answer(false)}>Missed it</Button><Button className="bg-success text-success-foreground hover:bg-success/90" onClick={() => answer(true)}>Knew it</Button></div>}
       </> : <div className="mt-6 rounded-lg border bg-card p-6 text-center"><p className="font-semibold">All done for now!</p><p className="text-sm text-muted-foreground">Come back later — your cards will be due again.</p><Link to="/practice" className="mt-3 inline-block underline">Take a practice test</Link></div>}
     </div></Shell>;
   }

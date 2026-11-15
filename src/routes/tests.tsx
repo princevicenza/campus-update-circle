@@ -91,7 +91,7 @@ function TestsPage() {
     <p className="mt-2 text-sm text-muted-foreground">Official tests set by your lecturers for your department and level. One attempt each — the timer keeps running even if you close the page.</p>
     {review && <div className="mt-6 rounded-lg border bg-card p-4">
       <p className="text-2xl font-bold">{review.score}/{review.total} · {review.percent}% · Grade {review.grade}</p>
-      <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm">{review.questions.map((q, i) => { const p = review.picks[i]; const ok = p === q.answer; return <li key={i}><p className="break-words">{q.q}</p><p className={ok ? 'text-primary' : 'text-destructive'}>Your answer: {p == null ? 'None' : q.options[p]} {ok ? '✓' : `· Correct: ${q.options[q.answer]}`}</p>{q.explanation && <p className="text-muted-foreground">{q.explanation}</p>}</li>; })}</ol>
+      <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm">{review.questions.map((q, i) => { const p = review.picks[i]; const ok = p === q.answer; return <li key={i}><p className="break-words">{q.q}</p><p className={ok ? 'text-success' : 'text-destructive'}>Your answer: {p == null ? 'None' : q.options[p]} {ok ? '✓' : `· Correct: ${q.options[q.answer]}`}</p>{q.explanation && <p className="text-muted-foreground">{q.explanation}</p>}</li>; })}</ol>
       <Button className="mt-3" variant="outline" onClick={() => setReview(null)}>Close</Button></div>}
     <div className="mt-6 grid gap-3">
       {items.length === 0 && <p className="text-sm text-muted-foreground">No tests for your department and level yet. Make sure your profile shows the right department and level.</p>}
