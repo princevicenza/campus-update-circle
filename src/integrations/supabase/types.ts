@@ -757,6 +757,54 @@ export type Database = {
         }
         Relationships: []
       }
+      practice_attempts: {
+        Row: {
+          course_code: string
+          created_at: string
+          credit_units: number
+          department: string
+          grade: string
+          grade_point: number
+          id: string
+          level: string
+          percent: number
+          phase: number
+          score: number
+          total: number
+          user_id: string
+        }
+        Insert: {
+          course_code: string
+          created_at?: string
+          credit_units?: number
+          department?: string
+          grade: string
+          grade_point: number
+          id?: string
+          level?: string
+          percent: number
+          phase?: number
+          score: number
+          total: number
+          user_id?: string
+        }
+        Update: {
+          course_code?: string
+          created_at?: string
+          credit_units?: number
+          department?: string
+          grade?: string
+          grade_point?: number
+          id?: string
+          level?: string
+          percent?: number
+          phase?: number
+          score?: number
+          total?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_type: string

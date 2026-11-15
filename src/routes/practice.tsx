@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
 import { Shell } from '@/components/Shell';
@@ -8,7 +8,10 @@ import { useStudent } from '@/components/campus/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { academicDepartments } from '@/lib/campus/academic/departments';
 import { generatePractice } from '@/lib/campus/practice.functions';
-import { examSeconds, grade, scorePractice, type PracticeQuestion } from '@/lib/campus/practice';
+import { coachMessage, computeCgpa, examSeconds, grade, gradeInfo, nextPhase, PHASES, scorePractice, type PracticeQuestion } from '@/lib/campus/practice';
+import { pdfToText } from '@/lib/campus/pdf-text';
+import { supabase } from '@/integrations/supabase/client';
+import { departmentIdFor } from '@/components/campus/AcademicAdviser';
 
 export const Route = createFileRoute('/practice')({
   head: () => ({
@@ -26,15 +29,23 @@ export const Route = createFileRoute('/practice')({
 
 const LEVELS = ['100L', '200L', '300L', '400L', '500L', '600L'] as const;
 type Mode = 'practice' | 'exam';
+type Pace = 'cbt' | 'speed' | 'custom';
+type Attempt = { id: string; course_code: string; percent: number; credit_units: number; created_at: string; phase: number; grade: string };
+const codeKey = (t: string) => t.trim().toUpperCase().replace(/\s+/g, ' ');
 
 function PracticePage() {
   const { user, ready } = useStudent();
+  const [profile, setProfile] = useState<{ department: string; level: string } | null>(null);
   const gen = useServerFn(generatePractice);
   const [department, setDepartment] = useState<string>(academicDepartments[0]?.id ?? '');
   const [level, setLevel] = useState<(typeof LEVELS)[number]>('100L');
   const [topic, setTopic] = useState('');
+  const [units, setUnits] = useState(3);
   const [count, setCount] = useState(10);
   const [mode, setMode] = useState<Mode>('practice');
+  const [pace, setPace] = useState<Pace>('cbt');
+  const [customMin, setCustomMin] = useState(30);
+  const [notes, setNotes] = useState(''); const [notesName, setNotesName] = useState('');
   const [loading, setLoading] = useState(false);
   const [qs, setQs] = useState<PracticeQuestion[] | null>(null);
   const [picks, setPicks] = useState<(number | null)[]>([]);
@@ -42,6 +53,28 @@ function PracticePage() {
   const [current, setCurrent] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [left, setLeft] = useState(0);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [session, setSession] = useState<{ code: string; phase: number; stepUp: boolean; units: number; isRetake: boolean } | null>(null);
+  const saved = useRef(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    const id = departmentIdFor(profile.department); if (id) setDepartment(id);
+    const lv = LEVELS.find(l => l === profile.level); if (lv) setLevel(lv);
+  }, [profile]);
+
+  const loadAttempts = async () => {
+    const { data } = await supabase.from('practice_attempts').select('id,course_code,percent,credit_units,created_at,phase,grade').order('created_at', { ascending: false }).limit(500);
+    setAttempts((data ?? []) as Attempt[]);
+  };
+  useEffect(() => {
+    if (!user) return;
+    void loadAttempts();
+    void supabase.from('profiles').select('department,level').eq('id', user.id).maybeSingle().then(({ data }) => { if (data) setProfile(data); });
+  }, [user]);
+
+  const latestFor = (code: string) => attempts.find(a => codeKey(a.course_code) === codeKey(code));
+  const upcoming = (code: string) => { const last = latestFor(code); return last ? nextPhase(last.phase, last.percent) : { phase: 1, stepUp: false }; };
 
   useEffect(() => {
     if (!qs || mode !== 'exam' || submitted) return;
@@ -50,43 +83,85 @@ function PracticePage() {
     return () => clearTimeout(t);
   }, [qs, mode, submitted, left]);
 
-  const start = (list: PracticeQuestion[]) => {
+  useEffect(() => {
+    if (!submitted || !qs || !session || session.isRetake || saved.current) return;
+    saved.current = true;
+    const r = scorePractice(qs, picks); const g = gradeInfo(r.percent);
+    void supabase.from('practice_attempts').insert({ user_id: user!.id, department, level, course_code: session.code, phase: session.phase, score: r.correct, total: r.total, percent: r.percent, grade: g.letter, grade_point: g.point, credit_units: session.units })
+      .then(({ error }) => { if (error) toast.error('Your score could not be saved.'); else void loadAttempts(); });
+  }, [submitted]);
+
+  const totalSeconds = (n: number) => pace === 'custom' ? Math.max(1, customMin) * 60 : examSeconds(n, pace === 'speed' ? 30 : 60);
+  const start = (list: PracticeQuestion[], isRetake: boolean, s = session) => {
     setQs(list); setPicks(list.map(() => null)); setRevealed(list.map(() => false));
-    setCurrent(0); setSubmitted(false); setLeft(examSeconds(list.length));
+    setCurrent(0); setSubmitted(false); setLeft(totalSeconds(list.length)); saved.current = false;
+    if (s) setSession({ ...s, isRetake });
   };
 
-  const generate = async () => {
-    if (topic.trim().length < 2) { toast.error('Type a course code or topic, e.g. SOC 201 or Research methods.'); return; }
+  const generate = async (code = topic) => {
+    if (code.trim().length < 2) { toast.error('Type a course code or topic, e.g. SOC 201 or Research methods.'); return; }
+    const next = upcoming(code);
     setLoading(true);
-    try { start((await gen({ data: { department, level, topic, count } })).questions); }
-    catch (e) { toast.error(e instanceof Error ? e.message : 'Could not prepare questions.'); }
+    try {
+      const res = await gen({ data: { department, level, topic: code, count, phase: next.phase, stepUp: next.stepUp, notes } });
+      start(res.questions, false, { code: codeKey(code), phase: next.phase, stepUp: next.stepUp, units, isRetake: false });
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not prepare questions.'); }
     finally { setLoading(false); }
+  };
+
+  const onPdf = async (file?: File) => {
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) { toast.error('Choose a PDF under 25 MB.'); return; }
+    try { const text = await pdfToText(file); if (text.length < 50) { toast.error('No readable text found in this PDF (scanned pages are not supported yet).'); return; } setNotes(text); setNotesName(file.name); toast.success('Notes added — questions will come from them.'); }
+    catch { toast.error('That PDF could not be read.'); }
   };
 
   if (!ready) return <Shell><p className="campus-container py-12 text-sm">Loading…</p></Shell>;
   if (!user) return <Shell><div className="campus-container max-w-3xl py-12"><h1 className="mb-6 text-3xl">Practice & mock exams</h1><SignInPrompt text="practise questions and sit mock exams" /></div></Shell>;
 
+  const report = computeCgpa(attempts);
+  const preview = topic.trim().length >= 2 ? upcoming(topic) : null;
+
   if (!qs) return <Shell><div className="campus-container max-w-2xl py-8">
     <h1 className="text-3xl">Practice & mock exams</h1>
-    <p className="my-3 text-sm text-muted-foreground">Questions are AI-generated from your department's course outlines. Use them to study — always confirm with your lecturers.</p>
+    <p className="my-3 text-sm text-muted-foreground">Questions are AI-generated from your department's course outlines and your notes. Each test gets harder as you improve.</p>
     <div className="grid gap-3 rounded-lg border bg-card p-4">
       <label className="grid gap-1 text-sm">Department
         <select className="rounded-md border bg-background p-2" value={department} onChange={e => setDepartment(e.target.value)}>
           {academicDepartments.map(d => <option key={d.id} value={d.id}>{d.name} ({d.faculty})</option>)}
         </select></label>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         <label className="grid gap-1 text-sm">Level
           <select className="rounded-md border bg-background p-2" value={level} onChange={e => setLevel(e.target.value as typeof level)}>{LEVELS.map(l => <option key={l}>{l}</option>)}</select></label>
         <label className="grid gap-1 text-sm">Questions
-          <select className="rounded-md border bg-background p-2" value={count} onChange={e => setCount(Number(e.target.value))}>{[5, 10, 20, 30].map(n => <option key={n}>{n}</option>)}</select></label>
+          <select className="rounded-md border bg-background p-2" value={count} onChange={e => setCount(Number(e.target.value))}>{[5, 10, 20, 30, 50, 100].map(n => <option key={n}>{n}</option>)}</select></label>
+        <label className="grid gap-1 text-sm">Units
+          <select className="rounded-md border bg-background p-2" value={units} onChange={e => setUnits(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n}>{n}</option>)}</select></label>
       </div>
-      <label className="grid gap-1 text-sm">Course or topic
-        <input className="rounded-md border bg-background p-2" placeholder="e.g. SOC 201 or Classical sociological theory" value={topic} onChange={e => setTopic(e.target.value)} maxLength={200} /></label>
+      <label className="grid gap-1 text-sm">Course code or topic
+        <input className="rounded-md border bg-background p-2" placeholder="e.g. SOC 201" value={topic} onChange={e => setTopic(e.target.value)} maxLength={200} /></label>
+      {preview && <p className="text-xs text-muted-foreground">Your next level for this course: <strong>Phase {preview.phase} — {PHASES[preview.phase - 1]!.name}</strong>{preview.stepUp ? ' (stepped up)' : ''}</p>}
+      <label className="grid gap-1 text-sm">Your lecture notes or past questions (PDF, optional)
+        <input type="file" accept="application/pdf" className="text-sm" onChange={e => void onPdf(e.target.files?.[0])} /></label>
+      {notesName && <p className="text-xs">Using <strong>{notesName}</strong> <button type="button" className="underline" onClick={() => { setNotes(''); setNotesName(''); }}>remove</button></p>}
       <div className="grid grid-cols-2 gap-2">
-        {(['practice', 'exam'] as Mode[]).map(m => <Button key={m} type="button" variant={mode === m ? 'default' : 'outline'} onClick={() => setMode(m)}>{m === 'practice' ? 'Practice (see answers)' : `Timed test (${count} min)`}</Button>)}
+        {(['practice', 'exam'] as Mode[]).map(m => <Button key={m} type="button" variant={mode === m ? 'default' : 'outline'} onClick={() => setMode(m)}>{m === 'practice' ? 'Practice (untimed)' : 'Timed test'}</Button>)}
       </div>
-      <Button onClick={generate} disabled={loading}>{loading ? 'Preparing questions…' : 'Start'}</Button>
+      {mode === 'exam' && <div className="grid gap-2 text-sm sm:grid-cols-3">
+        {([['cbt', `OAU CBT (${count} min)`], ['speed', `Speed drill (${Math.ceil(count / 2)} min)`], ['custom', 'Set my own time']] as [Pace, string][]).map(([v, l]) => <Button key={v} type="button" size="sm" variant={pace === v ? 'default' : 'outline'} onClick={() => setPace(v)}>{l}</Button>)}
+        {pace === 'custom' && <label className="flex items-center gap-2 sm:col-span-3">Minutes <input type="number" min={1} max={300} className="w-24 rounded-md border bg-background p-2" value={customMin} onChange={e => setCustomMin(Math.min(300, Math.max(1, Number(e.target.value) || 1)))} /></label>}
+      </div>}
+      <Button onClick={() => void generate()} disabled={loading}>{loading ? (count > 20 ? 'Preparing questions… (large tests take up to a minute)' : 'Preparing questions…') : 'Start'}</Button>
     </div>
+    <section className="mt-8 rounded-lg border bg-card p-4">
+      <h2 className="text-xl">My mock CGPA</h2>
+      {report.courses.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Finish a test to start your projected CGPA. Each course's latest score counts.</p> : <>
+        <p className="mt-2 text-4xl font-bold">{report.cgpa.toFixed(2)} <span className="text-base font-normal text-muted-foreground">/ 5.00 · {report.degreeClass}</span></p>
+        <p className="text-xs text-muted-foreground">{report.tcu} units · {report.tqp} quality points</p>
+        <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-1">Course</th><th>Score</th><th>Grade</th><th>Units</th><th></th></tr></thead>
+          <tbody>{report.courses.map(c => <tr key={c.code} className="border-t"><td className="py-1">{c.code}</td><td>{c.percent}%</td><td>{c.letter} ({c.point})</td><td>{c.units}</td><td><Button size="sm" variant="ghost" onClick={() => { setTopic(c.code); setUnits(c.units); window.scrollTo({ top: 0 }); }}>Retest</Button></td></tr>)}</tbody></table></div>
+      </>}
+    </section>
   </div></Shell>;
 
   const result = scorePractice(qs, picks);
@@ -94,11 +169,14 @@ function PracticePage() {
     <div className="rounded-lg border bg-card p-5 text-center">
       <p className="text-sm text-muted-foreground">Your score</p>
       <p className="text-5xl font-bold">{result.percent}%</p>
-      <p className="mt-1">{result.correct} of {result.total} correct · {grade(result.percent)}</p>
+      <p className="mt-1">{result.correct} of {result.total} correct · {grade(result.percent)} · {gradeInfo(result.percent).point}.0 points</p>
+      <p className="mx-auto mt-3 max-w-xl text-sm">{coachMessage(result.percent)}</p>
+      {session && !session.isRetake && (() => { const n = nextPhase(session.phase, result.percent); return <p className="mt-2 text-xs text-muted-foreground">This was Phase {session.phase}. Next time: Phase {n.phase} — {PHASES[n.phase - 1]!.name}{n.stepUp ? ', a little harder' : ''}.</p>; })()}
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        {result.missed.length > 0 && <Button onClick={() => start(result.missed.map(i => qs[i]!))}>Retake missed ({result.missed.length})</Button>}
-        <Button variant="outline" onClick={() => start(qs)}>Retake all</Button>
-        <Button variant="outline" onClick={() => setQs(null)}>New test</Button>
+        {result.missed.length > 0 && <Button onClick={() => start(result.missed.map(i => qs[i]!), true)}>Retake missed ({result.missed.length})</Button>}
+        <Button variant="outline" onClick={() => start(qs, true)}>Retake all</Button>
+        <Button variant="outline" onClick={() => setQs(null)}>Back to setup</Button>
+        {session && <Button disabled={loading} onClick={() => void generate(session.code)}>{loading ? 'Preparing…' : 'Next phase test'}</Button>}
       </div>
     </div>
     <h2 className="mt-8 mb-3 text-xl">Corrections</h2>
