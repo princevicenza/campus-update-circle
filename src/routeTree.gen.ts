@@ -41,6 +41,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SubmitRouteImport } from './routes/submit'
+import { Route as TestsRouteImport } from './routes/tests'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callback'
@@ -216,6 +217,11 @@ const SubmitRoute = SubmitRouteImport.update({
   path: '/submit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TestsRoute = TestsRouteImport.update({
+  id: '/tests',
+  path: '/tests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TimetableRoute = TimetableRouteImport.update({
   id: '/timetable',
   path: '/timetable',
@@ -318,6 +324,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit': typeof SubmitRoute
+  '/tests': typeof TestsRoute
   '/timetable': typeof TimetableRoute
   '/welcome': typeof WelcomeRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
@@ -365,6 +372,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit': typeof SubmitRoute
+  '/tests': typeof TestsRoute
   '/timetable': typeof TimetableRoute
   '/welcome': typeof WelcomeRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
@@ -413,6 +421,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit': typeof SubmitRoute
+  '/tests': typeof TestsRoute
   '/timetable': typeof TimetableRoute
   '/welcome': typeof WelcomeRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
@@ -462,6 +471,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/submit'
+    | '/tests'
     | '/timetable'
     | '/welcome'
     | '/advertise/callback'
@@ -509,6 +519,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/submit'
+    | '/tests'
     | '/timetable'
     | '/welcome'
     | '/advertise/callback'
@@ -556,6 +567,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sitemap.xml'
     | '/submit'
+    | '/tests'
     | '/timetable'
     | '/welcome'
     | '/advertise/callback'
@@ -604,6 +616,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubmitRoute: typeof SubmitRoute
+  TestsRoute: typeof TestsRoute
   TimetableRoute: typeof TimetableRoute
   WelcomeRoute: typeof WelcomeRoute
   LiveIdRoute: typeof LiveIdRoute
@@ -844,6 +857,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubmitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tests': {
+      id: '/tests'
+      path: '/tests'
+      fullPath: '/tests'
+      preLoaderRoute: typeof TestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/timetable': {
       id: '/timetable'
       path: '/timetable'
@@ -983,6 +1003,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubmitRoute: SubmitRoute,
+  TestsRoute: TestsRoute,
   TimetableRoute: TimetableRoute,
   WelcomeRoute: WelcomeRoute,
   LiveIdRoute: LiveIdRoute,
