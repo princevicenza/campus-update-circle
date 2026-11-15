@@ -71,6 +71,59 @@ export type Database = {
         }
         Relationships: []
       }
+      assessment_submissions: {
+        Row: {
+          assessment_id: string
+          deadline: string
+          grade: string
+          id: string
+          percent: number
+          picks: Json
+          score: number
+          started_at: string
+          student_id: string
+          student_name: string
+          submitted_at: string | null
+          total: number
+        }
+        Insert: {
+          assessment_id: string
+          deadline: string
+          grade?: string
+          id?: string
+          percent?: number
+          picks?: Json
+          score?: number
+          started_at?: string
+          student_id: string
+          student_name?: string
+          submitted_at?: string | null
+          total?: number
+        }
+        Update: {
+          assessment_id?: string
+          deadline?: string
+          grade?: string
+          id?: string
+          percent?: number
+          picks?: Json
+          score?: number
+          started_at?: string
+          student_id?: string
+          student_name?: string
+          submitted_at?: string | null
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assessment_submissions_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "lecturer_assessments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           author_id: string
@@ -221,6 +274,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      lecturer_assessments: {
+        Row: {
+          author_id: string
+          author_name: string
+          course_code: string
+          created_at: string
+          department: string
+          duration_minutes: number
+          ends_at: string | null
+          id: string
+          level: string
+          mode: string
+          published: boolean
+          questions: Json
+          show_results: boolean
+          starts_at: string | null
+          title: string
+        }
+        Insert: {
+          author_id: string
+          author_name?: string
+          course_code: string
+          created_at?: string
+          department?: string
+          duration_minutes?: number
+          ends_at?: string | null
+          id?: string
+          level?: string
+          mode?: string
+          published?: boolean
+          questions?: Json
+          show_results?: boolean
+          starts_at?: string | null
+          title: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          course_code?: string
+          created_at?: string
+          department?: string
+          duration_minutes?: number
+          ends_at?: string | null
+          id?: string
+          level?: string
+          mode?: string
+          published?: boolean
+          questions?: Json
+          show_results?: boolean
+          starts_at?: string | null
+          title?: string
+        }
+        Relationships: []
       }
       lecturer_handouts: {
         Row: {
@@ -1410,6 +1517,25 @@ export type Database = {
           username: string
         }[]
       }
+      my_assessment_review: { Args: { _id: string }; Returns: Json }
+      my_assessments: {
+        Args: never
+        Returns: {
+          author_name: string
+          course_code: string
+          duration_minutes: number
+          ends_at: string
+          grade: string
+          id: string
+          mode: string
+          percent: number
+          question_count: number
+          show_results: boolean
+          starts_at: string
+          status: string
+          title: string
+        }[]
+      }
       new_room_invite_code: { Args: { room: string }; Returns: string }
       poll_results: {
         Args: { poll: string }
@@ -1475,6 +1601,7 @@ export type Database = {
         Args: { allowed: boolean; target_role: string }
         Returns: undefined
       }
+      start_assessment: { Args: { _id: string }; Returns: Json }
       start_live_pin: {
         Args: { _seconds: number; _session_id: string }
         Returns: Json
@@ -1503,6 +1630,7 @@ export type Database = {
           views: number
         }[]
       }
+      submit_assessment: { Args: { _id: string; _picks: Json }; Returns: Json }
       submit_live_pin: {
         Args: { _pin: string; _session_id: string; _token: string }
         Returns: boolean

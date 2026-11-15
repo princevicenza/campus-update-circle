@@ -15,6 +15,7 @@ import { readiness, topicBreakdown, weakTopics, type TopicStats, coachMessage, c
 import { pdfToText } from '@/lib/campus/pdf-text';
 import { supabase } from '@/integrations/supabase/client';
 import { departmentIdFor } from '@/components/campus/AcademicAdviser';
+import { deletePack, listPacks, queueAttempt, savePack, syncQueue, type OfflinePack } from '@/lib/campus/offline-practice';
 
 export const Route = createFileRoute('/practice')({
   head: () => ({
@@ -59,6 +60,22 @@ function PracticePage() {
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [session, setSession] = useState<{ code: string; phase: number; stepUp: boolean; units: number; isRetake: boolean } | null>(null);
   const saved = useRef(false);
+  const [packs, setPacks] = useState<OfflinePack[]>([]);
+  const [online, setOnline] = useState(true);
+  const [packing, setPacking] = useState(false);
+  const refreshPacks = () => listPacks().then(setPacks).catch(() => {});
+  const sync = async () => {
+    if (!user || !navigator.onLine) return;
+    const n = await syncQueue(async a => { const { error } = await supabase.from('practice_attempts').insert({ ...a, user_id: user.id, id: undefined } as never); return !error; }).catch(() => 0);
+    if (n) { toast.success(`${n} offline test${n > 1 ? 's' : ''} synced to your mock CGPA.`); void loadAttempts(); }
+  };
+  useEffect(() => {
+    void refreshPacks(); setOnline(navigator.onLine);
+    const on = () => { setOnline(true); void sync(); }; const off = () => setOnline(false);
+    window.addEventListener('online', on); window.addEventListener('offline', off);
+    void sync();
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, [user]);
 
   useEffect(() => {
     if (!profile) return;
@@ -90,8 +107,11 @@ function PracticePage() {
     if (!submitted || !qs || !session || session.isRetake || saved.current) return;
     saved.current = true;
     const r = scorePractice(qs, picks); const g = gradeInfo(r.percent);
-    void supabase.from('practice_attempts').insert({ user_id: user!.id, department, level, course_code: session.code, phase: session.phase, score: r.correct, total: r.total, percent: r.percent, grade: g.letter, grade_point: g.point, credit_units: session.units, topic_stats: topicBreakdown(qs, picks) })
-      .then(({ error }) => { if (error) toast.error('Your score could not be saved.'); else void loadAttempts(); });
+    const row = { department, level, course_code: session.code, phase: session.phase, score: r.correct, total: r.total, percent: r.percent, grade: g.letter, grade_point: g.point, credit_units: session.units, topic_stats: topicBreakdown(qs, picks) };
+    const keep = () => queueAttempt({ ...row, id: crypto.randomUUID(), created_at: new Date().toISOString() }).then(() => toast('Saved on this phone — it will sync to your mock CGPA when you are back online.')).catch(() => toast.error('Your score could not be saved.'));
+    if (!navigator.onLine) { void keep(); return; }
+    void supabase.from('practice_attempts').insert({ ...row, user_id: user!.id })
+      .then(({ error }) => { if (error) void keep(); else void loadAttempts(); });
   }, [submitted]);
 
   const totalSeconds = (n: number) => pace === 'custom' ? Math.max(1, customMin) * 60 : examSeconds(n, pace === 'speed' ? 30 : 60);
@@ -112,6 +132,22 @@ function PracticePage() {
     finally { setLoading(false); }
   };
 
+  const downloadPack = async () => {
+    if (topic.trim().length < 2) { toast.error('Type a course code first, e.g. SOC 201.'); return; }
+    const next = upcoming(topic); setPacking(true);
+    try {
+      const res = await gen({ data: { department, level, topic, count, phase: next.phase, stepUp: next.stepUp, notes } });
+      await savePack({ id: crypto.randomUUID(), code: codeKey(topic), department, level, phase: next.phase, units, questions: res.questions, savedAt: new Date().toISOString() });
+      await refreshPacks(); toast.success('Offline pack saved. You can take it with no data.');
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not download the pack.'); }
+    finally { setPacking(false); }
+  };
+  const startPack = (p: OfflinePack) => {
+    setDepartment(p.department); setLevel((LEVELS.find(l => l === p.level) ?? '100L')); setMode('exam');
+    start(p.questions, false, { code: p.code, phase: p.phase, stepUp: false, units: p.units, isRetake: false });
+    void deletePack(p.id).then(refreshPacks);
+  };
+
   const onPdf = async (file?: File) => {
     if (!file) return;
     if (file.size > 25 * 1024 * 1024) { toast.error('Choose a PDF under 25 MB.'); return; }
@@ -127,6 +163,9 @@ function PracticePage() {
 
   if (!qs) return <Shell><div className="campus-container max-w-2xl py-8">
     <h1 className="text-3xl">Practice & mock exams</h1>
+    {!online && <p className="mt-3 rounded-md border border-primary/40 bg-primary/5 p-3 text-sm font-semibold">You are offline (zero data mode). Take a downloaded pack below — your score syncs when you reconnect.</p>}
+    {packs.length > 0 && <div className="mt-4 rounded-lg border bg-card p-4"><h2 className="text-lg">Offline packs on this phone</h2>
+      <ul className="mt-2 grid gap-2">{packs.map(p => <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-sm"><span>{p.code} · {p.questions.length} questions · Phase {p.phase}</span><span className="flex gap-2"><Button size="sm" onClick={() => startPack(p)}>Start timed test</Button><Button size="sm" variant="ghost" onClick={() => void deletePack(p.id).then(refreshPacks)}>Remove</Button></span></li>)}</ul></div>}
     <p className="my-3 text-sm text-muted-foreground">Questions are AI-generated from your department's course outlines and your notes. Each test gets harder as you improve.</p>
     <div className="grid gap-3 rounded-lg border bg-card p-4">
       <label className="grid gap-1 text-sm">Department
@@ -154,7 +193,8 @@ function PracticePage() {
         {([['cbt', `OAU CBT (${count} min)`], ['speed', `Speed drill (${Math.ceil(count / 2)} min)`], ['custom', 'Set my own time']] as [Pace, string][]).map(([v, l]) => <Button key={v} type="button" size="sm" variant={pace === v ? 'default' : 'outline'} onClick={() => setPace(v)}>{l}</Button>)}
         {pace === 'custom' && <label className="flex items-center gap-2 sm:col-span-3">Minutes <input type="number" min={1} max={300} className="w-24 rounded-md border bg-background p-2" value={customMin} onChange={e => setCustomMin(Math.min(300, Math.max(1, Number(e.target.value) || 1)))} /></label>}
       </div>}
-      <Button onClick={() => void generate()} disabled={loading}>{loading ? (count > 20 ? 'Preparing questions… (large tests take up to a minute)' : 'Preparing questions…') : 'Start'}</Button>
+      <Button type="button" variant="outline" onClick={() => void downloadPack()} disabled={packing || !online}>{packing ? 'Downloading pack…' : 'Download as offline pack'}</Button>
+      <Button onClick={() => void generate()} disabled={loading || !online}>{loading ? (count > 20 ? 'Preparing questions… (large tests take up to a minute)' : 'Preparing questions…') : 'Start'}</Button>
     </div>
     <section className="mt-8 rounded-lg border bg-card p-4">
       <h2 className="text-xl">My mock CGPA</h2>
