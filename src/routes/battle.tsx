@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { academicDepartments } from '@/lib/campus/academic/departments';
 import { departmentIdFor } from '@/components/campus/AcademicAdviser';
 import { generatePractice } from '@/lib/campus/practice.functions';
+import { parseQuestions } from '@/lib/campus/assessments';
 
 export const Route = createFileRoute('/battle')({
   validateSearch: (s: Record<string, unknown>): { code?: string } => (typeof s['code'] === 'string' ? { code: s['code'] } : {}),
@@ -41,6 +42,8 @@ function BattlePage() {
   const [st, setSt] = useState<State | null>(null);
   const [joinCode, setJoinCode] = useState('');
   const [f, setF] = useState({ department: (academicDepartments[0]?.id ?? '') as string, level: '100L' as (typeof LEVELS)[number], course: '', count: 10, seconds: 20 });
+  const [source, setSource] = useState<'ai' | 'own'>('ai');
+  const [pasted, setPasted] = useState('');
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState(0);
   const offset = useRef(0);
@@ -87,8 +90,16 @@ function BattlePage() {
     if (f.course.trim().length < 2) { toast.error('Type a course code or topic, e.g. SOC 201.'); return; }
     setBusy(true);
     try {
+      let qs: { q: string; options: string[]; answer: number; explanation?: string }[];
+      if (source === 'own') {
+        const { questions, errors } = parseQuestions(pasted);
+        if (errors.length) throw new Error(errors[0]);
+        if (questions.length < 1) throw new Error('Paste at least one question.');
+        qs = questions.map(q => ({ q: q.q, options: q.options, answer: q.answer, explanation: '' }));
+      } else {
       const r = await gen({ data: { department: f.department, level: f.level, topic: f.course, count: f.count, phase: 2, stepUp: false, notes: '' } });
-      const qs = r.questions.map(q => ({ q: q.q, options: q.options, answer: q.answer, explanation: q.explanation }));
+      qs = r.questions.map(q => ({ q: q.q, options: q.options, answer: q.answer, explanation: q.explanation }));
+      }
       const { data, error } = await supabase.rpc('create_quiz_room', { _course: f.course, _seconds: f.seconds, _questions: qs });
       if (error) throw new Error(error.message);
       const d = data as { id: string; code: string }; setRoomId(d.id); void navigate({ to: '/battle', search: { code: d.code }, replace: true });
@@ -107,6 +118,14 @@ function BattlePage() {
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   };
 
+  const downloadCsv = () => {
+    if (!st) return;
+    const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+    const rows = [['Rank', 'Name', 'Points', 'Correct', 'Of', 'Streak'], ...st.players.map((p, i) => [i + 1, p.name, p.score, p.correct, st.count, p.streak])];
+    const blob = new Blob([rows.map(r => r.map(esc).join(',')).join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${st.course_code}-battle-${st.code}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  };
+
   if (!ready) return <Shell><p className="campus-container py-12 text-sm">Loading…</p></Shell>;
   if (!user) return <Shell><div className="campus-container max-w-3xl py-12"><h1 className="mb-6 text-3xl">Campus Battle</h1><SignInPrompt text="join live quiz battles with your coursemates" /></div></Shell>;
 
@@ -123,7 +142,9 @@ function BattlePage() {
         <select className="rounded-md border bg-background p-2 text-sm" value={f.level} onChange={e => setF({ ...f, level: e.target.value as (typeof LEVELS)[number] })}>{LEVELS.map(l => <option key={l}>{l}</option>)}</select>
         <input className="rounded-md border bg-background p-2 text-sm" placeholder="Course, e.g. SOC 201" value={f.course} onChange={e => setF({ ...f, course: e.target.value })} />
       </div>
-      <div className="flex flex-wrap gap-2 text-sm">Questions: {[5, 10, 20].map(n => <Button key={n} size="sm" type="button" variant={f.count === n ? 'default' : 'outline'} onClick={() => setF({ ...f, count: n })}>{n}</Button>)}</div>
+      <div className="flex flex-wrap gap-2 text-sm">Questions from: <Button size="sm" type="button" variant={source === 'ai' ? 'default' : 'outline'} onClick={() => setSource('ai')}>AI</Button><Button size="sm" type="button" variant={source === 'own' ? 'default' : 'outline'} onClick={() => setSource('own')}>My own questions</Button></div>
+      {source === 'own' ? <><textarea className="min-h-40 rounded-md border bg-background p-2 font-mono text-xs" placeholder={'What is culture?\nA) Weather\n*B) Shared way of life\nC) Money\n\n(blank line between questions, * marks the right answer)'} value={pasted} onChange={e => setPasted(e.target.value)} /><p className="text-xs text-muted-foreground">{parseQuestions(pasted).questions.length} questions ready</p></> :
+      <div className="flex flex-wrap gap-2 text-sm">Questions: {[5, 10, 20].map(n => <Button key={n} size="sm" type="button" variant={f.count === n ? 'default' : 'outline'} onClick={() => setF({ ...f, count: n })}>{n}</Button>)}</div>}
       <div className="flex flex-wrap gap-2 text-sm">Seconds each: {[15, 20, 30, 45].map(n => <Button key={n} size="sm" type="button" variant={f.seconds === n ? 'default' : 'outline'} onClick={() => setF({ ...f, seconds: n })}>{n}s</Button>)}</div>
       <p className="text-xs text-muted-foreground">As host you run the battle and see the questions, so you don't score.</p>
       <Button onClick={() => void create()} disabled={busy}>{busy ? 'Preparing questions…' : 'Create room'}</Button>
@@ -157,6 +178,7 @@ function BattlePage() {
       <h2 className="text-2xl">🏆 Final podium</h2>
       <div className="grid grid-cols-3 items-end gap-2 text-center text-sm">{[1, 0, 2].map(i => { const p = st.players[i]; return <div key={i} className={`rounded-t-md bg-primary/10 p-2 ${i === 0 ? 'h-32' : i === 1 ? 'h-24' : 'h-20'}`}>{p ? <><p className="text-lg">{['🥇', '🥈', '🥉'][i]}</p><p className="truncate font-semibold">{p.name}</p><p className="font-mono">{p.score}</p></> : null}</div>; })}</div>
       <Board list={st.players} />
+      {st.is_host && <Button variant="outline" onClick={downloadCsv}>Download scores (CSV)</Button>}
       {st.review && <details className="rounded-md border p-3 text-sm"><summary className="cursor-pointer font-semibold">Review all questions</summary>
         <ol className="mt-2 list-decimal space-y-2 pl-5">{st.review.map((q, i) => { const p = st.me?.answers[String(i)]; return <li key={i}><p className="break-words">{q.q}</p><p className={p === q.answer ? 'text-primary' : 'text-muted-foreground'}>Answer: {q.options[q.answer]}{p !== undefined && p !== q.answer ? ` · you chose ${q.options[p]}` : ''}</p></li>; })}</ol></details>}
       <Button variant="outline" onClick={() => { setSt(null); setRoomId(null); void navigate({ to: '/battle', search: {}, replace: true }); }}>New battle</Button>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { BadgeCheck, CalendarClock, ClipboardCheck, Clock, FileText, Mail, Megaphone, Radio, School } from 'lucide-react';
+import { BadgeCheck, CalendarClock, ClipboardCheck, Clock, FileText, Mail, Megaphone, Radio, School, Swords } from 'lucide-react';
 import { Shell } from '@/components/Shell';
 import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
@@ -44,7 +44,7 @@ function LecturerPortal() {
           <>
             <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary"><BadgeCheck className="size-4" />Verified lecturer{name ? ` · ${name}` : ''}</p>
             <nav className="mt-6 flex flex-wrap gap-2 text-sm">
-              {[['#live', 'Live classes'], ['#tests', 'Tests & exams'], ['#announce', 'Announcements'], ['#schedule', 'Teaching schedule'], ['#office', 'Office hours'], ['#materials', 'Materials']].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-border px-3 py-1 hover:border-primary">{l}</a>) }
+              {[['#live', 'Live classes'], ['#tests', 'Tests & exams'], ['#battle', 'Live quiz battle'], ['#announce', 'Announcements'], ['#schedule', 'Teaching schedule'], ['#office', 'Office hours'], ['#materials', 'Materials']].map(([h, l]) => <a key={h} href={h} className="rounded-full border border-border px-3 py-1 hover:border-primary">{l}</a>) }
               <Link to="/lecture-room" search={{ join: undefined, room: undefined, circles: undefined }} className="rounded-full border border-border px-3 py-1 hover:border-primary">Course rooms</Link>
             </nav>
             <Section id="live" icon={Radio} title="Live Class Sessions">
@@ -52,6 +52,10 @@ function LecturerPortal() {
             </Section>
             <Section id="tests" icon={ClipboardCheck} title="Tests, exams & grades">
               <AssessmentDesk userId={user.id} authorName={name || 'Verified lecturer'} />
+            </Section>
+            <Section id="battle" icon={Swords} title="Live quiz battle">
+              <div className="rounded-lg border bg-card p-4 text-sm"><p className="text-muted-foreground">Run a Kahoot-style quiz in class. Paste your own questions or let AI draft them, share the room code, control each question, then download the scores.</p>
+                <Button asChild className="mt-3"><Link to="/battle" search={{}}>Host a live battle</Link></Button></div>
             </Section>
             <Section id="announce" icon={Megaphone} title="Official announcements">
               <NoticeComposer userId={user.id} authorName={name || 'Verified lecturer'} />
