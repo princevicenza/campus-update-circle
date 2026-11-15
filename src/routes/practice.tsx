@@ -30,7 +30,7 @@ type Mode = 'practice' | 'exam';
 function PracticePage() {
   const { user, ready } = useStudent();
   const gen = useServerFn(generatePractice);
-  const [department, setDepartment] = useState(academicDepartments[0]?.id ?? '');
+  const [department, setDepartment] = useState<string>(academicDepartments[0]?.id ?? '');
   const [level, setLevel] = useState<(typeof LEVELS)[number]>('100L');
   const [topic, setTopic] = useState('');
   const [count, setCount] = useState(10);
@@ -56,7 +56,7 @@ function PracticePage() {
   };
 
   const generate = async () => {
-    if (topic.trim().length < 2) return toast.error('Type a course code or topic, e.g. SOC 201 or Research methods.');
+    if (topic.trim().length < 2) { toast.error('Type a course code or topic, e.g. SOC 201 or Research methods.'); return; }
     setLoading(true);
     try { start((await gen({ data: { department, level, topic, count } })).questions); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Could not prepare questions.'); }
