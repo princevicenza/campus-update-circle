@@ -8,7 +8,10 @@ import { useStudent } from '@/components/campus/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { academicDepartments } from '@/lib/campus/academic/departments';
 import { generatePractice } from '@/lib/campus/practice.functions';
-import { coachMessage, computeCgpa, examSeconds, grade, gradeInfo, nextPhase, PHASES, scorePractice, type PracticeQuestion } from '@/lib/campus/practice';
+import { ScoreShare } from '@/components/campus/ScoreShare';
+import { Leaderboard } from '@/components/campus/Leaderboard';
+import { Link } from '@tanstack/react-router';
+import { readiness, topicBreakdown, weakTopics, type TopicStats, coachMessage, computeCgpa, examSeconds, grade, gradeInfo, nextPhase, PHASES, scorePractice, type PracticeQuestion } from '@/lib/campus/practice';
 import { pdfToText } from '@/lib/campus/pdf-text';
 import { supabase } from '@/integrations/supabase/client';
 import { departmentIdFor } from '@/components/campus/AcademicAdviser';
@@ -30,7 +33,7 @@ export const Route = createFileRoute('/practice')({
 const LEVELS = ['100L', '200L', '300L', '400L', '500L', '600L'] as const;
 type Mode = 'practice' | 'exam';
 type Pace = 'cbt' | 'speed' | 'custom';
-type Attempt = { id: string; course_code: string; percent: number; credit_units: number; created_at: string; phase: number; grade: string };
+type Attempt = { id: string; course_code: string; percent: number; credit_units: number; created_at: string; phase: number; grade: string; topic_stats: TopicStats };
 const codeKey = (t: string) => t.trim().toUpperCase().replace(/\s+/g, ' ');
 
 function PracticePage() {
@@ -64,7 +67,7 @@ function PracticePage() {
   }, [profile]);
 
   const loadAttempts = async () => {
-    const { data } = await supabase.from('practice_attempts').select('id,course_code,percent,credit_units,created_at,phase,grade').order('created_at', { ascending: false }).limit(500);
+    const { data } = await supabase.from('practice_attempts').select('id,course_code,percent,credit_units,created_at,phase,grade,topic_stats').order('created_at', { ascending: false }).limit(500);
     setAttempts((data ?? []) as Attempt[]);
   };
   useEffect(() => {
@@ -87,7 +90,7 @@ function PracticePage() {
     if (!submitted || !qs || !session || session.isRetake || saved.current) return;
     saved.current = true;
     const r = scorePractice(qs, picks); const g = gradeInfo(r.percent);
-    void supabase.from('practice_attempts').insert({ user_id: user!.id, department, level, course_code: session.code, phase: session.phase, score: r.correct, total: r.total, percent: r.percent, grade: g.letter, grade_point: g.point, credit_units: session.units })
+    void supabase.from('practice_attempts').insert({ user_id: user!.id, department, level, course_code: session.code, phase: session.phase, score: r.correct, total: r.total, percent: r.percent, grade: g.letter, grade_point: g.point, credit_units: session.units, topic_stats: topicBreakdown(qs, picks) })
       .then(({ error }) => { if (error) toast.error('Your score could not be saved.'); else void loadAttempts(); });
   }, [submitted]);
 
@@ -158,10 +161,16 @@ function PracticePage() {
       {report.courses.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Finish a test to start your projected CGPA. Each course's latest score counts.</p> : <>
         <p className="mt-2 text-4xl font-bold">{report.cgpa.toFixed(2)} <span className="text-base font-normal text-muted-foreground">/ 5.00 · {report.degreeClass}</span></p>
         <p className="text-xs text-muted-foreground">{report.tcu} units · {report.tqp} quality points</p>
-        <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-1">Course</th><th>Score</th><th>Grade</th><th>Units</th><th></th></tr></thead>
-          <tbody>{report.courses.map(c => <tr key={c.code} className="border-t"><td className="py-1">{c.code}</td><td>{c.percent}%</td><td>{c.letter} ({c.point})</td><td>{c.units}</td><td><Button size="sm" variant="ghost" onClick={() => { setTopic(c.code); setUnits(c.units); window.scrollTo({ top: 0 }); }}>Retest</Button></td></tr>)}</tbody></table></div>
+        <div className="mt-3 overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-1">Course</th><th>Score</th><th>Grade</th><th>Units</th><th>Readiness</th><th></th></tr></thead>
+          <tbody>{report.courses.map(c => <tr key={c.code} className="border-t"><td className="py-1">{c.code}</td><td>{c.percent}%</td><td>{c.letter} ({c.point})</td><td>{c.units}</td><td>{(() => { const r = readiness(attempts.filter(a => codeKey(a.course_code) === c.code)); return `${r.score}% · ${r.label}`; })()}</td><td><Button size="sm" variant="ghost" onClick={() => { setTopic(c.code); setUnits(c.units); window.scrollTo({ top: 0 }); }}>Retest</Button></td></tr>)}</tbody></table></div>
       </>}
     </section>
+    {(() => { const weak = weakTopics(attempts.slice(0, 20).map(a => a.topic_stats ?? {})).slice(0, 6); return weak.length > 0 && <section className="mt-6 rounded-lg border bg-card p-4">
+      <h2 className="text-xl">Your weak spots</h2>
+      <p className="text-xs text-muted-foreground">Topics you scored under 50% on in your recent tests. Tap one to drill it.</p>
+      <ul className="mt-2 grid gap-1 text-sm">{weak.map(w => <li key={w.topic}><button type="button" className="underline" onClick={() => { setTopic(w.topic); window.scrollTo({ top: 0 }); }}>{w.topic}</button> — {w.percent}%</li>)}</ul>
+    </section>; })()}
+    <p className="mt-6 text-sm">Short on time? <Link to="/flashcards" className="underline">Revise with 2-minute flashcards</Link>.</p>
   </div></Shell>;
 
   const result = scorePractice(qs, picks);
@@ -178,7 +187,13 @@ function PracticePage() {
         <Button variant="outline" onClick={() => setQs(null)}>Back to setup</Button>
         {session && <Button disabled={loading} onClick={() => void generate(session.code)}>{loading ? 'Preparing…' : 'Next phase test'}</Button>}
       </div>
+      {session && <div className="mt-3 flex justify-center"><ScoreShare course={session.code} percent={result.percent} letter={gradeInfo(result.percent).letter} /></div>}
     </div>
+    {(() => { const tb = Object.entries(topicBreakdown(qs, picks)).sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total); return tb.length > 1 && <section className="mt-6 rounded-lg border bg-card p-4">
+      <h2 className="text-lg">Topic by topic</h2>
+      <ul className="mt-2 grid gap-1 text-sm">{tb.map(([t, v]) => { const pc = Math.round(v.right / v.total * 100); return <li key={t} className="flex justify-between"><span>{t}</span><span className={pc < 50 ? 'text-destructive font-semibold' : ''}>{v.right}/{v.total} · {pc}%{pc < 50 ? ' — revise this' : ''}</span></li>; })}</ul>
+    </section>; })()}
+    {session && !session.isRetake && <Leaderboard course={session.code} />}
     <h2 className="mt-8 mb-3 text-xl">Corrections</h2>
     <ol className="grid gap-4">{qs.map((q, i) => <li key={i} className="rounded-lg border p-4">
       <p className="font-medium">{i + 1}. {q.q}</p>
