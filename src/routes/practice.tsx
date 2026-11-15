@@ -237,7 +237,7 @@ function PracticePage() {
     <h2 className="mt-8 mb-3 text-xl">Corrections</h2>
     <ol className="grid gap-4">{qs.map((q, i) => <li key={i} className="rounded-lg border p-4">
       <p className="font-medium">{i + 1}. {q.q}</p>
-      <ul className="mt-2 grid gap-1 text-sm">{q.options.map((o, j) => <li key={j} className={j === q.answer ? 'font-semibold text-primary' : j === picks[i] ? 'text-destructive line-through' : ''}>{String.fromCharCode(65 + j)}. {o}{j === q.answer ? ' ✓' : j === picks[i] ? ' (your answer)' : ''}</li>)}</ul>
+      <ul className="mt-2 grid gap-1 text-sm">{q.options.map((o, j) => <li key={j} className={j === q.answer ? 'font-semibold text-success' : j === picks[i] ? 'text-destructive line-through' : ''}>{String.fromCharCode(65 + j)}. {o}{j === q.answer ? ' ✓' : j === picks[i] ? ' (your answer)' : ''}</li>)}</ul>
       {picks[i] === null && <p className="mt-1 text-sm text-destructive">Not answered</p>}
       <p className="mt-2 text-sm text-muted-foreground">{q.explanation}</p>
       <p className="mt-1 text-xs text-muted-foreground">{q.source}</p>
@@ -255,10 +255,10 @@ function PracticePage() {
     <div className="rounded-lg border bg-card p-5">
       <p className="text-lg font-medium">{q.q}</p>
       <div className="mt-4 grid gap-2">{q.options.map((o, j) => {
-        const cls = shown ? (j === q.answer ? 'border-primary bg-primary/10' : j === picks[current] ? 'border-destructive bg-destructive/10' : '') : picks[current] === j ? 'border-primary bg-primary/10' : '';
+        const cls = shown ? (j === q.answer ? 'border-success bg-success/15 text-success font-semibold' : j === picks[current] ? 'border-destructive bg-destructive/15 text-destructive' : '') : picks[current] === j ? 'border-primary bg-primary/10' : '';
         return <button key={j} type="button" onClick={() => pick(j)} className={`rounded-md border p-3 text-left text-sm ${cls}`}>{String.fromCharCode(65 + j)}. {o}</button>;
       })}</div>
-      {shown && <p className="mt-3 text-sm"><strong>{picks[current] === q.answer ? 'Correct.' : 'Not quite.'}</strong> {q.explanation}</p>}
+      {shown && <p className="mt-3 text-sm"><strong className={picks[current] === q.answer ? 'text-success' : 'text-destructive'}>{picks[current] === q.answer ? 'Correct.' : 'Not quite.'}</strong> {q.explanation}</p>}
       {mode === 'practice' && !shown && <Button className="mt-3" variant="outline" disabled={picks[current] === null} onClick={() => setRevealed(r => r.map((v, i) => i === current || v))}>Check answer</Button>}
     </div>
     <div className="mt-4 flex flex-wrap gap-1">{qs.map((_, i) => <button key={i} type="button" onClick={() => setCurrent(i)} className={`size-8 rounded border text-xs ${i === current ? 'border-primary font-bold' : ''} ${picks[i] !== null ? 'bg-muted' : ''}`}>{i + 1}</button>)}</div>

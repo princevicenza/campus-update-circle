@@ -167,7 +167,7 @@ function BattlePage() {
       <div className="mt-3 grid gap-2">{st.question.options.map((o, i) => {
         const mine = st.me?.answers[String(st.index)]; const picked = mine === i; const correct = st.reveal && st.question!.answer === i;
         return <button key={i} disabled={st.is_host || mine !== undefined || st.reveal} onClick={() => void answer(i)}
-          className={`rounded-md border p-3 text-left text-sm ${correct ? 'border-primary bg-primary/15 font-semibold' : picked ? (st.reveal ? 'border-destructive bg-destructive/10' : 'border-primary bg-primary/10') : ''}`}>{String.fromCharCode(65 + i)}. {o}</button>;
+          className={`rounded-md border p-3 text-left text-sm ${correct ? 'border-success bg-success/15 text-success font-semibold' : picked ? (st.reveal ? 'border-destructive bg-destructive/15 text-destructive' : 'border-primary bg-primary/10') : ''}`}>{String.fromCharCode(65 + i)}. {o}</button>;
       })}</div>
       {st.reveal && st.question.explanation && <p className="mt-3 text-sm text-muted-foreground">{st.question.explanation}</p>}
       {st.reveal && <div className="mt-5"><h3 className="mb-2 text-sm font-bold">Leaderboard</h3><Board list={st.players.slice(0, 10)} /></div>}
@@ -180,7 +180,7 @@ function BattlePage() {
       <Board list={st.players} />
       {st.is_host && <Button variant="outline" onClick={downloadCsv}>Download scores (CSV)</Button>}
       {st.review && <details className="rounded-md border p-3 text-sm"><summary className="cursor-pointer font-semibold">Review all questions</summary>
-        <ol className="mt-2 list-decimal space-y-2 pl-5">{st.review.map((q, i) => { const p = st.me?.answers[String(i)]; return <li key={i}><p className="break-words">{q.q}</p><p className={p === q.answer ? 'text-primary' : 'text-muted-foreground'}>Answer: {q.options[q.answer]}{p !== undefined && p !== q.answer ? ` · you chose ${q.options[p]}` : ''}</p></li>; })}</ol></details>}
+        <ol className="mt-2 list-decimal space-y-2 pl-5">{st.review.map((q, i) => { const p = st.me?.answers[String(i)]; return <li key={i}><p className="break-words">{q.q}</p><p className={p === q.answer ? 'text-success' : 'text-destructive'}>Answer: {q.options[q.answer]}{p !== undefined && p !== q.answer ? ` · you chose ${q.options[p]}` : ''}</p></li>; })}</ol></details>}
       <Button variant="outline" onClick={() => { setSt(null); setRoomId(null); void navigate({ to: '/battle', search: {}, replace: true }); }}>New battle</Button>
     </div>}
   </div></Shell>;
