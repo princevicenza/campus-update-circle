@@ -770,6 +770,7 @@ export type Database = {
           percent: number
           phase: number
           score: number
+          topic_stats: Json
           total: number
           user_id: string
         }
@@ -785,6 +786,7 @@ export type Database = {
           percent: number
           phase?: number
           score: number
+          topic_stats?: Json
           total: number
           user_id?: string
         }
@@ -800,6 +802,7 @@ export type Database = {
           percent?: number
           phase?: number
           score?: number
+          topic_stats?: Json
           total?: number
           user_id?: string
         }
@@ -1413,6 +1416,14 @@ export type Database = {
         Returns: {
           choice: string
           votes: number
+        }[]
+      }
+      practice_leaderboard: {
+        Args: { _course: string }
+        Returns: {
+          best: number
+          is_me: boolean
+          name: string
         }[]
       }
       reaches_me: {
