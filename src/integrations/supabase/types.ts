@@ -1011,6 +1011,112 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_players: {
+        Row: {
+          answers: Json
+          correct: number
+          display_name: string
+          joined_at: string
+          room_id: string
+          score: number
+          streak: number
+          user_id: string
+        }
+        Insert: {
+          answers?: Json
+          correct?: number
+          display_name?: string
+          joined_at?: string
+          room_id: string
+          score?: number
+          streak?: number
+          user_id: string
+        }
+        Update: {
+          answers?: Json
+          correct?: number
+          display_name?: string
+          joined_at?: string
+          room_id?: string
+          score?: number
+          streak?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_players_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_room_questions: {
+        Row: {
+          questions: Json
+          room_id: string
+        }
+        Insert: {
+          questions: Json
+          room_id: string
+        }
+        Update: {
+          questions?: Json
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_room_questions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: true
+            referencedRelation: "quiz_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_rooms: {
+        Row: {
+          code: string
+          course_code: string
+          created_at: string
+          current_index: number
+          host_id: string
+          host_name: string
+          id: string
+          question_count: number
+          round_started_at: string | null
+          seconds_per_question: number
+          status: string
+        }
+        Insert: {
+          code: string
+          course_code?: string
+          created_at?: string
+          current_index?: number
+          host_id: string
+          host_name?: string
+          id?: string
+          question_count?: number
+          round_started_at?: string | null
+          seconds_per_question?: number
+          status?: string
+        }
+        Update: {
+          code?: string
+          course_code?: string
+          created_at?: string
+          current_index?: number
+          host_id?: string
+          host_name?: string
+          id?: string
+          question_count?: number
+          round_started_at?: string | null
+          seconds_per_question?: number
+          status?: string
+        }
+        Relationships: []
+      }
       requests: {
         Row: {
           body: string
@@ -1459,6 +1565,10 @@ export type Database = {
         }[]
       }
       course_on_my_timetable: { Args: { _code: string }; Returns: boolean }
+      create_quiz_room: {
+        Args: { _course: string; _questions: Json; _seconds: number }
+        Returns: Json
+      }
       current_live_pin: { Args: { _session_id: string }; Returns: Json }
       delete_my_blog: { Args: { post: string }; Returns: undefined }
       delete_my_post: { Args: { post: string }; Returns: undefined }
@@ -1478,10 +1588,12 @@ export type Database = {
             Returns: undefined
           }
       id_for_username: { Args: { handle: string }; Returns: string }
+      in_quiz_room: { Args: { _room: string }; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       is_class_rep: { Args: never; Returns: boolean }
       is_editor: { Args: never; Returns: boolean }
       is_lecturer: { Args: never; Returns: boolean }
+      join_quiz_room: { Args: { _code: string }; Returns: string }
       join_room_with_code: { Args: { invite: string }; Returns: string }
       lecturer_office: {
         Args: { lecturer: string }
@@ -1552,6 +1664,12 @@ export type Database = {
           name: string
         }[]
       }
+      quiz_advance: { Args: { _room: string }; Returns: undefined }
+      quiz_answer: {
+        Args: { _index: number; _pick: number; _room: string }
+        Returns: Json
+      }
+      quiz_state: { Args: { _room: string }; Returns: Json }
       reaches_me: {
         Args: { _dept: string; _extra: string[]; _level: string }
         Returns: boolean
