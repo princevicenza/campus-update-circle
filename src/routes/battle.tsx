@@ -40,7 +40,7 @@ function BattlePage() {
   const [roomId, setRoomId] = useState<string | null>(null);
   const [st, setSt] = useState<State | null>(null);
   const [joinCode, setJoinCode] = useState('');
-  const [f, setF] = useState({ department: academicDepartments[0]?.id ?? '', level: '100L' as (typeof LEVELS)[number], course: '', count: 10, seconds: 20 });
+  const [f, setF] = useState({ department: (academicDepartments[0]?.id ?? '') as string, level: '100L' as (typeof LEVELS)[number], course: '', count: 10, seconds: 20 });
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState(0);
   const offset = useRef(0);
