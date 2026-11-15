@@ -351,6 +351,13 @@
       "when": 1794766077884,
       "tag": "0049_live_quiz_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794766096949,
+      "tag": "0050_quiz_room_code_fix",
+      "breakpoints": true
     }
   ]
 }
