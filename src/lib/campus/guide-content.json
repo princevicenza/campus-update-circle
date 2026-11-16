@@ -1,80 +1,209 @@
 [
-  {"id":"start","title":"Getting started","who":"Everyone","steps":[
-    "Visit mycampulse.app on your phone or computer. You can read the campus feed, stories and events without an account.",
-    "Tap Sign in, then Create account. Choose Student or Lecturer. You can sign up with email or Google.",
-    "Students: add your faculty, department and level. These decide which class timetable and lecturer notices reach you.",
-    "Graduates and alumni: choose Graduate as your level. You get the graduate portal, graduate opportunities and alumni circles instead of class timetables.",
-    "Lecturers: add your title, faculty, home department, office location and office hours. Lecturers do not pick a student level.",
-    "Confirm your email from the link sent to your inbox, then sign in."
-  ]},
-  {"id":"install","title":"Install the app","who":"Everyone","steps":[
-    "Open mycampulse.app/install, or tap Get the app in the menu or footer.",
-    "Android or computer: open in Chrome and tap Install. If no button shows, use the browser menu and choose Install app or Add to Home screen.",
-    "iPhone: open the link in Safari, tap Share, then Add to Home Screen. If you opened the link inside WhatsApp or Instagram, first switch to Safari.",
-    "The installed app opens full screen with a bottom bar: Feed, Timetable, Messages, Portal and More.",
-    "Updates arrive automatically. There is nothing to re-download."
-  ]},
-  {"id":"feed","title":"Campus feed, stories and events","who":"Everyone","steps":[
-    "The home feed shows the latest campus stories, polls, events and opportunities.",
-    "Use the search icon at the top to find stories, people and topics.",
-    "Students can send a story for review with Submit a story. Editors check it before it goes live.",
-    "Vote in polls and react to posts once you are signed in.",
-    "The Opportunities pages list scholarships, internships, jobs and graduate openings."
-  ]},
-  {"id":"timetable","title":"Timetable and class reminders","who":"Students and class reps","steps":[
-    "Open Timetable to see your class timetable, set by your class rep or lecturers for your department and level.",
-    "Add personal entries such as reading time or tutorials. Only you see these.",
-    "Class reps can add and edit class entries for everyone in their department and level.",
-    "A reminder bell rings shortly before each class while the app is open.",
-    "Tap Enable alerts to get lock-screen reminders even when the app is closed. On iPhone this needs the app added to the Home Screen first."
-  ]},
-  {"id":"notices","title":"Lecturer notices on your dashboard","who":"Students","steps":[
-    "Open your Portal. The section From your lecturers shows official notices: test dates, venue changes and cancellations.",
-    "You receive a notice when it targets your department and level, or when its course code is on your timetable, even from another department.",
-    "Notices appear instantly. They do not go through the student editors.",
-    "With alerts enabled, new notices also arrive on your lock screen."
-  ]},
-  {"id":"lecturer","title":"Lecturer teaching desk","who":"Lecturers","steps":[
-    "Open Lecturer portal after signing in with a verified lecturer account.",
-    "Official notices: write the course code, message and audience, then publish. Your home department is pre-selected; add other departments that offer the course.",
-    "Teaching schedule and venues: add lecture times and rooms. They show on the timetables of the students you target.",
-    "Teaching reminders: above your schedule, turn on 'Enable class alerts' for phone notifications and 'Class bell reminders' for a bell in the open app. You are reminded 1 hour and 30 minutes before each lecture you posted, just like students.",
-    "Office hours: keep your office location and consultation hours up to date so students know where to find you.",
-    "Course materials: share a PDF (up to 20 MB), a video link (YouTube, Vimeo, Google Drive) or a web link. Students watch videos inside My Campulse."
-  ]},
-  {"id":"materials","title":"Course materials","who":"Students","steps":[
-    "Materials for courses on your timetable appear in your Portal and on the lecturer's course.",
-    "Tap a PDF to open it securely. Only students with that course can open it.",
-    "Tap a video to watch it on the My Campulse watch page without leaving the app."
-  ]},
-  {"id":"graduates","title":"Graduate and alumni portal","who":"Graduates and alumni","steps":[
-    "Become a graduate: when you finish school, open your Portal, edit your profile and set your level to Graduate. New alumni can choose Graduate on the welcome screen after signing up.",
-    "Your Portal changes to the graduate dashboard. Class bells and undergraduate timetables are replaced by career tools, alumni news and graduate openings.",
-    "Graduate opportunities: open Graduate Opportunities from the menu or your Portal for master's and PhD scholarships, fellowships, graduate trainee programmes and jobs. Undergraduate posts are kept on a separate page so your list stays relevant.",
-    "Check each post's deadline, eligibility and verification note before applying. Editors flag details that the employer or funder has not confirmed.",
-    "Apply via My Campulse: for vacancies that accept email applications, fill in your name, email and phone, add a short note and upload your CV as a PDF without leaving the app.",
-    "For external portals, use the application checklist to prepare your documents, then tap Continue to the official portal. My Campulse stays open so you can come back.",
-    "Share to WhatsApp or copy the link to pass an opening to friends from your graduating set.",
-    "Alumni circles: open Lecture Room to join your department's alumni circle. Share job leads, keep in touch with coursemates and mentor current students.",
-    "Messages: connect one-to-one with other alumni. Your privacy settings and blocks still apply.",
-    "Stay connected: keep reading campus stories, events and polls so you know what is happening at your school."
-  ]},
-  {"id":"rooms","title":"Rooms and messages","who":"Everyone","steps":[
-    "Lecture Room and course rooms are group spaces for classmates. Some are public, others are for members only.",
-    "Messages lets you chat one-to-one with other members. Your privacy settings decide who can message you.",
-    "You can block anyone. Blocked people cannot message you or find you in the member directory."
-  ]},
-  {"id":"account","title":"Your account and privacy","who":"Everyone","steps":[
-    "Edit your profile, department, level and privacy settings from your Portal.",
-    "Graduates get the graduate portal with alumni circles and graduate opportunities.",
-    "Sign out from the header icon or the More menu in the app.",
-    "Read the community guidelines and privacy policy linked in the footer."
-  ]},
-  {"id":"help","title":"Troubleshooting","who":"Everyone","steps":[
-    "App stuck on Installing: check your internet, clear Chrome's cache (not data), and install again from Chrome, not from WhatsApp.",
-    "No alerts: make sure notifications are allowed for My Campulse in your phone settings, then tap Enable alerts again.",
-    "Missing lecturer notices: check that your department, level and timetable courses are filled in.",
-    "Offline: the app shows the last feed and updates you saw. New content loads when you are back online.",
-    "Still stuck? Use the Contact page."
-  ]}
+  {
+    "id": "start",
+    "title": "Getting started",
+    "who": "Everyone",
+    "steps": [
+      "Visit mycampulse.app on your phone or computer. You can read the campus feed, stories and events without an account.",
+      "Tap Sign in, then Create account. Choose Student or Lecturer. You can sign up with email or Google.",
+      "Students: add your faculty, department and level. These decide which class timetable and lecturer notices reach you.",
+      "Graduates and alumni: choose Graduate as your level. You get the graduate portal, graduate opportunities and alumni circles instead of class timetables.",
+      "Lecturers: add your title, faculty, home department, office location and office hours. Lecturers do not pick a student level.",
+      "Confirm your email from the link sent to your inbox, then sign in."
+    ]
+  },
+  {
+    "id": "install",
+    "title": "Install the app",
+    "who": "Everyone",
+    "steps": [
+      "Open mycampulse.app/install, or tap Get the app in the menu or footer.",
+      "Android or computer: open in Chrome and tap Install. If no button shows, use the browser menu and choose Install app or Add to Home screen.",
+      "iPhone: open the link in Safari, tap Share, then Add to Home Screen. If you opened the link inside WhatsApp or Instagram, first switch to Safari.",
+      "The installed app opens full screen with a bottom bar: Feed, Timetable, Messages, Portal and More.",
+      "Updates arrive automatically. There is nothing to re-download."
+    ]
+  },
+  {
+    "id": "feed",
+    "title": "Campus feed, stories and events",
+    "who": "Everyone",
+    "steps": [
+      "The home feed shows the latest campus stories, polls, events and opportunities.",
+      "Use the search icon at the top to find stories, people and topics.",
+      "Students can send a story for review with Submit a story. Editors check it before it goes live.",
+      "Vote in polls and react to posts once you are signed in.",
+      "The Opportunities pages list scholarships, internships, jobs and graduate openings."
+    ]
+  },
+  {
+    "id": "timetable",
+    "title": "Timetable and class reminders",
+    "who": "Students and class reps",
+    "steps": [
+      "Open Timetable to see your class timetable, set by your class rep or lecturers for your department and level.",
+      "Add personal entries such as reading time or tutorials. Only you see these.",
+      "Class reps can add and edit class entries for everyone in their department and level.",
+      "A reminder bell rings shortly before each class while the app is open.",
+      "Tap Enable alerts to get lock-screen reminders even when the app is closed. On iPhone this needs the app added to the Home Screen first."
+    ]
+  },
+  {
+    "id": "notices",
+    "title": "Lecturer notices on your dashboard",
+    "who": "Students",
+    "steps": [
+      "Open your Portal. The section From your lecturers shows official notices: test dates, venue changes and cancellations.",
+      "You receive a notice when it targets your department and level, or when its course code is on your timetable, even from another department.",
+      "Notices appear instantly. They do not go through the student editors.",
+      "With alerts enabled, new notices also arrive on your lock screen."
+    ]
+  },
+  {
+    "id": "lecturer",
+    "title": "Lecturer teaching desk",
+    "who": "Lecturers",
+    "steps": [
+      "Open Lecturer portal after signing in with a verified lecturer account.",
+      "Official notices: write the course code, message and audience, then publish. Your home department is pre-selected; add other departments that offer the course.",
+      "Teaching schedule and venues: add lecture times and rooms. They show on the timetables of the students you target.",
+      "Teaching reminders: above your schedule, turn on 'Enable class alerts' for phone notifications and 'Class bell reminders' for a bell in the open app. You are reminded 1 hour and 30 minutes before each lecture you posted, just like students.",
+      "Office hours: keep your office location and consultation hours up to date so students know where to find you.",
+      "Course materials: share a PDF (up to 20 MB), a video link (YouTube, Vimeo, Google Drive) or a web link. Students watch videos inside My Campulse."
+    ]
+  },
+  {
+    "id": "materials",
+    "title": "Course materials",
+    "who": "Students",
+    "steps": [
+      "Materials for courses on your timetable appear in your Portal and on the lecturer's course.",
+      "Tap a PDF to open it securely. Only students with that course can open it.",
+      "Tap a video to watch it on the My Campulse watch page without leaving the app."
+    ]
+  },
+  {
+    "id": "graduates",
+    "title": "Graduate and alumni portal",
+    "who": "Graduates and alumni",
+    "steps": [
+      "Become a graduate: when you finish school, open your Portal, edit your profile and set your level to Graduate. New alumni can choose Graduate on the welcome screen after signing up.",
+      "Your Portal changes to the graduate dashboard. Class bells and undergraduate timetables are replaced by career tools, alumni news and graduate openings.",
+      "Graduate opportunities: open Graduate Opportunities from the menu or your Portal for master's and PhD scholarships, fellowships, graduate trainee programmes and jobs. Undergraduate posts are kept on a separate page so your list stays relevant.",
+      "Check each post's deadline, eligibility and verification note before applying. Editors flag details that the employer or funder has not confirmed.",
+      "Apply via My Campulse: for vacancies that accept email applications, fill in your name, email and phone, add a short note and upload your CV as a PDF without leaving the app.",
+      "For external portals, use the application checklist to prepare your documents, then tap Continue to the official portal. My Campulse stays open so you can come back.",
+      "Share to WhatsApp or copy the link to pass an opening to friends from your graduating set.",
+      "Alumni circles: open Lecture Room to join your department's alumni circle. Share job leads, keep in touch with coursemates and mentor current students.",
+      "Messages: connect one-to-one with other alumni. Your privacy settings and blocks still apply.",
+      "Stay connected: keep reading campus stories, events and polls so you know what is happening at your school."
+    ]
+  },
+  {
+    "id": "adviser",
+    "title": "Academic adviser",
+    "who": "Students",
+    "steps": [
+      "Open your Student Portal. The Academic adviser question box sits on the main page.",
+      "It opens on your own department. Tap View courses for your level to see the official course list from your handbook.",
+      "Ask anything in plain English, for example: What courses should I take in Sociology 200 level?",
+      "Name another department in your question, such as English, and the adviser answers from that department's handbook automatically.",
+      "Answers come from 51 official department handbooks. If something is not in the handbook, the adviser says so instead of guessing.",
+      "If your department has no handbook yet, choose a department from the list to explore others."
+    ]
+  },
+  {
+    "id": "practice",
+    "title": "Practice, mock exams and mock CGPA",
+    "who": "Students",
+    "steps": [
+      "From your Student Portal tap Practice and mock exams, or visit mycampulse.app/practice.",
+      "Pick a course, the number of questions (5 to 100) and a mode: Practice shows the answer after each question; Exam runs a countdown.",
+      "Set your own time, use OAU CBT timing, or go untimed. Questions are fresh every session.",
+      "Optional: upload your own PDF notes or handouts so questions focus on them.",
+      "After you finish you get your score, OAU grade (A 70+, B 60+, C 50+, D 45+, E 40+, F below 40), full corrections and a coaching message.",
+      "Do well and the next level gets harder; score low and it gets only a little harder. There are 4 levels, from Foundations to Past Questions Blitz.",
+      "My mock CGPA adds up your course grades on the OAU 5.0 scale and shows your class of degree, weak topics and readiness.",
+      "Share your score card on WhatsApp and check the weekly leaderboard.",
+      "No data? Tap Save for offline to download an exam pack. Scores sync automatically when you are back online."
+    ]
+  },
+  {
+    "id": "flashcards",
+    "title": "Flashcards",
+    "who": "Students",
+    "steps": [
+      "Visit mycampulse.app/flashcards or open it from the practice page.",
+      "Pick a course to get 20 quick cards. Tap a card to see the answer.",
+      "Mark each card Got it or Missed it. Cards you missed come back sooner until you know them."
+    ]
+  },
+  {
+    "id": "tests",
+    "title": "Lecturer tests and exams",
+    "who": "Students and lecturers",
+    "steps": [
+      "Students: tap Lecturer tests in your portal, or visit mycampulse.app/tests, to see tests set for your department and level.",
+      "Any time tests can be taken whenever you are free within the deadline. Time window tests open only between set times, for example 7pm to 10pm. Live tests start and end at a fixed time for everyone.",
+      "You get one attempt only. When the timer runs out, your chosen answers are submitted automatically, so nothing is lost.",
+      "After submitting you see your score and corrections, or Awaiting scores if your lecturer has not released results yet.",
+      "Lecturers: open Lecturer Portal, then Tests and exams. Type questions or let AI draft them, set the timing, and tap Publish.",
+      "Tap Scores to see every student's result and download a spreadsheet."
+    ]
+  },
+  {
+    "id": "battle",
+    "title": "Campus Battle live quiz",
+    "who": "Everyone",
+    "steps": [
+      "Tap Campus Battle in your portal, or visit mycampulse.app/battle.",
+      "Host: choose a course and create a room. You get a 6-letter code and a WhatsApp invite link.",
+      "Friends: enter the code to join the lobby. The host starts when everyone is in.",
+      "Everyone sees the same question at the same time. Correct and faster answers earn more points, and streaks are shown.",
+      "At the end the podium shows the top three, and you can review every question."
+    ]
+  },
+  {
+    "id": "market",
+    "title": "Campus Market",
+    "who": "Everyone",
+    "steps": [
+      "Tap Market in the top menu (or the side menu on your phone).",
+      "If you are signed in, you are taken straight into Naija Campus Marketplace already signed in. No password needed.",
+      "If you are not signed in, the Market homepage opens and you can browse."
+    ]
+  },
+  {
+    "id": "rooms",
+    "title": "Rooms and messages",
+    "who": "Everyone",
+    "steps": [
+      "Lecture Room and course rooms are group spaces for classmates. Some are public, others are for members only.",
+      "Messages lets you chat one-to-one with other members. Your privacy settings decide who can message you.",
+      "You can block anyone. Blocked people cannot message you or find you in the member directory."
+    ]
+  },
+  {
+    "id": "account",
+    "title": "Your account and privacy",
+    "who": "Everyone",
+    "steps": [
+      "Edit your profile, department, level and privacy settings from your Portal.",
+      "Graduates get the graduate portal with alumni circles and graduate opportunities.",
+      "Sign out from the header icon or the More menu in the app.",
+      "Read the community guidelines and privacy policy linked in the footer."
+    ]
+  },
+  {
+    "id": "help",
+    "title": "Troubleshooting",
+    "who": "Everyone",
+    "steps": [
+      "App stuck on Installing: check your internet, clear Chrome's cache (not data), and install again from Chrome, not from WhatsApp.",
+      "No alerts: make sure notifications are allowed for My Campulse in your phone settings, then tap Enable alerts again.",
+      "Missing lecturer notices: check that your department, level and timetable courses are filled in.",
+      "Offline: the app shows the last feed and updates you saw. New content loads when you are back online.",
+      "Still stuck? Use the Contact page."
+    ]
+  }
 ]
