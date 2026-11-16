@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "My Campulse", alternateName: ["Campulse", "The Student Signal"], url: "https://mycampulse.app", logo: "https://mycampulse.app/favicon.png", parentOrganization: { "@type": "Organization", name: "Vicenza Enterprise" } }),
       },
       {
-        children: "(function(){try{var h=location.hostname;if((h==='mycampulse.app'||h.endsWith('.mycampulse.app'))&&window.top!==window.self){window.top.location=window.self.location.href;}console.log('%cCampulse is proprietary software of Vicenza Enterprise. All rights reserved. Copying, cloning or rehosting is prohibited.','font-weight:bold;color:#c0392b');}catch(e){}})();",
+        children: "(function(){try{var h=location.hostname;if((h==='mycampulse.app'||h.endsWith('.mycampulse.app'))&&window.top!==window.self){window.top.location=window.self.location.href;}console.log('%cMy Campulse is proprietary software of Vicenza Enterprise. All rights reserved. Copying, cloning or rehosting is prohibited.','font-weight:bold;color:#c0392b');}catch(e){}})();",
       },
     ],
     links: [
