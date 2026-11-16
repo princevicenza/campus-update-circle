@@ -13,9 +13,9 @@ import { leitner } from '@/lib/campus/practice';
 export const Route = createFileRoute('/flashcards')({
   head: () => ({
     meta: [
-      { title: 'Revision flashcards — Campulse' },
+      { title: 'Revision flashcards — My Campulse' },
       { name: 'description', content: 'Quick AI flashcards for OAU courses with spaced repetition, so the cards you miss come back sooner.' },
-      { property: 'og:title', content: 'Revision flashcards — Campulse' },
+      { property: 'og:title', content: 'Revision flashcards — My Campulse' },
       { property: 'og:description', content: 'Two-minute revision cards for your courses.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

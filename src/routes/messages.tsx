@@ -16,7 +16,7 @@ import { notifyDirectMessage } from '@/lib/campus/email.functions';
 
 export const Route = createFileRoute('/messages')({
   validateSearch: (s: Record<string, unknown>): { to?: string | undefined } => ({ to: typeof s['to'] === 'string' && /^[0-9a-f-]{36}$/i.test(s['to']) ? s['to'] : undefined }),
-  head: () => pageHead('Messages', 'Private one-on-one conversations on Campulse.'),
+  head: () => pageHead('Messages', 'Private one-on-one conversations on My Campulse.'),
   component: Messages,
 });
 

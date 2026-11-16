@@ -13,7 +13,7 @@ import { SignInPrompt } from '@/components/campus/Forms';
 import { ViewCount } from '@/components/campus/Social';
 
 export const Route = createFileRoute('/blogs')({
-  head: () => pageHead('Student blogs', 'Read and write student blogs from the OAU community — published instantly on Campulse.'),
+  head: () => pageHead('Student blogs', 'Read and write student blogs from the OAU community — published instantly on My Campulse.'),
   loader: ({ context }) => context.queryClient.ensureQueryData(campusQuery),
   component: Blogs,
 });

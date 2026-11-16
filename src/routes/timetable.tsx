@@ -17,9 +17,9 @@ import { DAYS, sortByTime, statusNow, timetableIcs, type TimetableEntry } from '
 export const Route = createFileRoute('/timetable')({
   head: () => ({
     meta: [
-      { title: 'Class timetable & bell reminders — Campulse' },
+      { title: 'Class timetable & bell reminders — My Campulse' },
       { name: 'description', content: 'Your OAU lecture timetable: class rep schedules, your electives, online lecture rooms and graduate circles, with bell reminders.' },
-      { property: 'og:title', content: 'Class timetable & bell reminders — Campulse' },
+      { property: 'og:title', content: 'Class timetable & bell reminders — My Campulse' },
       { property: 'og:description', content: 'Never miss a lecture: shared class timetables with 1-hour, 30-minute and start-time bell reminders.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

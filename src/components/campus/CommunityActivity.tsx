@@ -38,7 +38,7 @@ export function VisitRecorder() {
 
 export function CommunityActivity() {
   const { data, isError } = useQuery({ queryKey: ['community-totals'], queryFn: () => getCommunityTotals(), staleTime: 30_000, refetchInterval: 60_000 });
-  return <section aria-label="Campulse community totals" className="border-b border-border bg-muted/40">
+  return <section aria-label="My Campulse community totals" className="border-b border-border bg-muted/40">
     <div className="campus-container flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
       <span className="flex items-center gap-2 text-xs font-bold uppercase text-primary"><span className="signal-dot" />Our growing community</span>
       <dl className="flex flex-wrap items-center gap-x-8 gap-y-3">

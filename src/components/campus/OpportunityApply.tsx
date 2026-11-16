@@ -11,7 +11,7 @@ import { useStudent } from '@/components/campus/AuthProvider';
 const SITE = 'https://mycampulse.app';
 export const storyUrl = (id: string) => `${SITE}/stories/${id}`;
 export const whatsappText = (title: string, id: string) =>
-  `📢 ${title}\n\nRead the requirements and apply on Campulse: ${storyUrl(id)}`;
+  `📢 ${title}\n\nRead the requirements and apply on My Campulse: ${storyUrl(id)}`;
 export const findEmail = (body: string) => body.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0] ?? '';
 
 export function ShareOpportunity({ id, title }: { id: string; title: string }) {
@@ -20,8 +20,8 @@ export function ShareOpportunity({ id, title }: { id: string; title: string }) {
       <Button asChild variant="outline" size="sm">
         <a href={`https://wa.me/?text=${encodeURIComponent(whatsappText(title, id))}`} target="_blank" rel="noopener noreferrer"><MessageCircle />Share to WhatsApp</a>
       </Button>
-      <Button variant="outline" size="sm" onClick={async () => { await navigator.clipboard.writeText(storyUrl(id)); toast.success('Campulse link copied.'); }}>
-        <Copy />Copy Campulse link
+      <Button variant="outline" size="sm" onClick={async () => { await navigator.clipboard.writeText(storyUrl(id)); toast.success('My Campulse link copied.'); }}>
+        <Copy />Copy My Campulse link
       </Button>
     </div>
   );
@@ -72,20 +72,20 @@ export function OpportunityApply({ postId, title, href, body }: { postId: string
     }, { onConflict: 'user_id,post_id' });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success('Application submitted on Campulse.'); setOpen(false);
+    toast.success('Application submitted on My Campulse.'); setOpen(false);
     return qc.invalidateQueries({ queryKey: key });
   };
 
   return (
     <div className="mt-6">
       {app?.status === 'applied'
-        ? <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary"><CheckCircle2 className="size-4" />You applied {app.kind === 'direct' ? 'on Campulse' : '(tracked)'}</p>
+        ? <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary"><CheckCircle2 className="size-4" />You applied {app.kind === 'direct' ? 'on My Campulse' : '(tracked)'}</p>
         : null}
-      <Button onClick={() => setOpen(true)}>{email ? <><Send />Quick apply on Campulse</> : <>Apply <ArrowUpRight /></>}</Button>
+      <Button onClick={() => setOpen(true)}>{email ? <><Send />Quick apply on My Campulse</> : <>Apply <ArrowUpRight /></>}</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{email ? 'Apply on Campulse' : 'Before you apply'}</DialogTitle>
+            <DialogTitle>{email ? 'Apply on My Campulse' : 'Before you apply'}</DialogTitle>
             <DialogDescription>{title}</DialogDescription>
           </DialogHeader>
           {email ? (
@@ -96,7 +96,7 @@ export function OpportunityApply({ postId, title, href, body }: { postId: string
               <textarea name="note" maxLength={2000} rows={3} className="field" placeholder="Short cover note (optional)" aria-label="Cover note" />
               <label className="block text-xs font-semibold">CV (PDF, max 10 MB)<input name="cv" type="file" accept="application/pdf" required className="mt-1 block w-full text-xs" /></label>
               <Button disabled={busy} className="w-full"><Send />{busy ? 'Submitting…' : 'Submit application'}</Button>
-              <p className="text-[11px] text-muted-foreground">Recruiter contact listed: {email}. Your application is recorded on Campulse and shared with the employer by the Campulse team.</p>
+              <p className="text-[11px] text-muted-foreground">Recruiter contact listed: {email}. Your application is recorded on My Campulse and shared with the employer by the My Campulse team.</p>
             </form>
           ) : (
             <div className="space-y-4">
@@ -109,7 +109,7 @@ export function OpportunityApply({ postId, title, href, body }: { postId: string
                 <Button asChild onClick={() => void track('applied')}><a href={href} target="_blank" rel="noopener noreferrer">Continue to official application <ArrowUpRight /></a></Button>
                 <Button variant="outline" onClick={() => void track('saved')}>Save for later</Button>
               </div>
-              <p className="text-[11px] text-muted-foreground">The official page opens in a new tab — Campulse stays open here. We'll mark it as applied on your dashboard.</p>
+              <p className="text-[11px] text-muted-foreground">The official page opens in a new tab — My Campulse stays open here. We'll mark it as applied on your dashboard.</p>
             </div>
           )}
         </DialogContent>
@@ -132,7 +132,7 @@ export function MyApplications() {
         {data.map((a: any) => (
           <li key={a.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
             <Link to="/stories/$id" params={{ id: a.post_id }} className="font-semibold hover:text-primary">{a.posts?.title ?? 'Opportunity'}</Link>
-            <span className="text-xs text-muted-foreground">{a.status === 'applied' ? (a.kind === 'direct' ? 'Applied on Campulse' : 'Applied') : 'Saved'}</span>
+            <span className="text-xs text-muted-foreground">{a.status === 'applied' ? (a.kind === 'direct' ? 'Applied on My Campulse' : 'Applied') : 'Saved'}</span>
           </li>
         ))}
       </ul>

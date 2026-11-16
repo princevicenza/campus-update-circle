@@ -165,7 +165,7 @@ function AddStudentAttendance({ sessionId, onSaved }: { sessionId: string; onSav
     <Dialog open={open} onOpenChange={setOpen}><DialogContent>
       <DialogHeader><DialogTitle>Add a student manually</DialogTitle><DialogDescription>For a student who could not sign in, for example because their network dropped or sign-in had closed.</DialogDescription></DialogHeader>
       <form className="grid gap-3" onSubmit={submit}>
-        <input name="username" required className="field" placeholder="Student's Campulse username, e.g. @ada" />
+        <input name="username" required className="field" placeholder="Student's My Campulse username, e.g. @ada" />
         <input name="matric" className="field" maxLength={30} placeholder="Matric number (optional)" />
         <select name="status" className="field" defaultValue="present"><option value="present">Present</option><option value="late">Late</option><option value="excused">Excused</option></select>
         <input name="note" className="field" maxLength={200} placeholder="Reason (optional), e.g. network outage" />
@@ -350,7 +350,7 @@ function StreamSettings({ session, onSaved }: { session: LiveSession; onSaved: (
     <p className="text-xs text-muted-foreground">{info?.note}</p>
     {provider === 'youtube' && <div className="flex flex-col items-start gap-2 border-y border-border py-3">
       <Button asChild size="sm" variant="outline"><a href="https://studio.youtube.com" target="_blank" rel="noopener noreferrer"><Video className="size-4" />Open YouTube Studio<ExternalLink className="size-4" /></a></Button>
-      <p className="text-xs text-muted-foreground">In Studio, choose Go Live and set visibility to Unlisted. Return to this Campulse tab, paste the share link below and save it before starting class.</p>
+      <p className="text-xs text-muted-foreground">In Studio, choose Go Live and set visibility to Unlisted. Return to this My Campulse tab, paste the share link below and save it before starting class.</p>
       <p className="text-xs text-muted-foreground">YouTube may require channel verification and up to 24 hours to enable your first live stream. Unlisted videos can be watched by anyone who has the link.</p>
     </div>}
     {provider !== 'jitsi' && <label className="text-xs font-semibold">{provider === 'youtube' ? 'YouTube live or replay link' : 'Cloudflare Stream video'}<input className="field mt-2" value={link} onChange={(e) => setLink(e.target.value)} maxLength={500} placeholder={provider === 'youtube' ? 'https://youtube.com/live/…' : 'Cloudflare Stream video ID'} /></label>}

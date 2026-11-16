@@ -11,7 +11,7 @@ import { LiveClassDesk } from '@/components/campus/LiveClassDesk';
 import { AssessmentDesk } from '@/components/campus/AssessmentDesk';
 
 export const Route = createFileRoute('/lecturer-portal')({
-  head: () => pageHead('Lecturer portal', 'Verified lecturers host live classes, post instant course notices, manage teaching schedules, office hours and course materials on Campulse.'),
+  head: () => pageHead('Lecturer portal', 'Verified lecturers host live classes, post instant course notices, manage teaching schedules, office hours and course materials on My Campulse.'),
   component: LecturerPortal,
 });
 

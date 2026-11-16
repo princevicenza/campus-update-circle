@@ -11,9 +11,9 @@ import { availability, modeLabel, type AssessmentMode, type AssessmentQuestion }
 export const Route = createFileRoute('/tests')({
   head: () => ({
     meta: [
-      { title: 'Lecturer tests & exams — Campulse' },
+      { title: 'Lecturer tests & exams — My Campulse' },
       { name: 'description', content: 'Take the CBT tests and exams your lecturers set, with one attempt, fair timing and instant grades.' },
-      { property: 'og:title', content: 'Lecturer tests & exams — Campulse' },
+      { property: 'og:title', content: 'Lecturer tests & exams — My Campulse' },
       { property: 'og:description', content: 'Official course tests from your lecturers, graded automatically.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

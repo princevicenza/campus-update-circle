@@ -33,7 +33,7 @@ export function Onboarding({ profile }: { profile: { username?: string | null; f
   return <>
     <Dialog open={!s.welcomed} onOpenChange={o => { if (!o) update({ ...s, welcomed: true }); }}>
       <DialogContent className="max-w-md">
-        <p className="text-xs font-bold uppercase text-primary">Welcome to Campulse · {step + 1} of {slides.length}</p>
+        <p className="text-xs font-bold uppercase text-primary">Welcome to My Campulse · {step + 1} of {slides.length}</p>
         <DialogTitle className="text-2xl">{slides[step]?.t}</DialogTitle>
         <DialogDescription className="text-sm leading-relaxed">{slides[step]?.d}</DialogDescription>
         <div className="mt-2 flex items-center justify-between">
@@ -47,7 +47,7 @@ export function Onboarding({ profile }: { profile: { username?: string | null; f
     </Dialog>
     {!s.dismissed && doneCount < tasks.length && <section className="mb-8 rounded-lg border border-border bg-secondary/50 p-5">
       <div className="flex items-start justify-between gap-3">
-        <div><p className="text-xs font-bold uppercase text-primary">Getting started · {doneCount} of {tasks.length} done</p><h2 className="mt-1 text-xl">Make Campulse yours</h2></div>
+        <div><p className="text-xs font-bold uppercase text-primary">Getting started · {doneCount} of {tasks.length} done</p><h2 className="mt-1 text-xl">Make My Campulse yours</h2></div>
         <Button variant="ghost" size="icon" aria-label="Hide getting started" onClick={() => update({ ...s, dismissed: true })}><X /></Button>
       </div>
       <div className="mt-3 h-1.5 rounded-full bg-background"><div className="h-full rounded-full bg-primary" style={{ width: `${(doneCount / tasks.length) * 100}%` }} /></div>

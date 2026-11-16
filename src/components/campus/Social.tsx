@@ -195,7 +195,7 @@ export function ShareButton({ postId, title }: { postId: string; title: string }
   async function share() {
     const url = `https://mycampulse.app/stories/${postId}`;
     try {
-      if (navigator.share) { await navigator.share({ title, text: `${title} — on Campulse`, url }); return; }
+      if (navigator.share) { await navigator.share({ title, text: `${title} — on My Campulse`, url }); return; }
       await navigator.clipboard.writeText(url);
       toast.success('Link copied — share it anywhere!');
     } catch (e) {
@@ -210,11 +210,11 @@ export function WhatsAppProfileShare({ studentId, name, own }: { studentId: stri
   const { data: card } = useQuery({ queryKey: ['profile-handle', studentId], queryFn: async () => (await supabase.rpc('member_card', { student: studentId })).data?.[0]?.username ?? null });
   const url = card ? `https://mycampulse.app/@${card}` : `https://mycampulse.app/students/${studentId}`;
   const text = own
-    ? `Follow my profile on Campus Pulse to see my articles and campus updates 👉 ${url}`
-    : `Follow ${name} on Campus Pulse 👉 ${url}`;
+    ? `Follow my profile on My Campulse to see my articles and campus updates 👉 ${url}`
+    : `Follow ${name} on My Campulse 👉 ${url}`;
   async function share() {
     try {
-      if (navigator.share) { await navigator.share({ title: 'Campus Pulse profile', text, url }); return; }
+      if (navigator.share) { await navigator.share({ title: 'My Campulse profile', text, url }); return; }
       await navigator.clipboard.writeText(`${text}`);
       toast.success('Profile link copied — paste it anywhere!');
     } catch (e) {

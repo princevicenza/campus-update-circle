@@ -8,10 +8,10 @@ import { videoSource } from '@/lib/campus/video';
 export const Route = createFileRoute('/watch/$id')({
   head: () => ({
     meta: [
-      { title: 'Watch lecture — Campus Pulse' },
-      { name: 'description', content: 'Watch a lecture video shared by your lecturer on Campus Pulse.' },
-      { property: 'og:title', content: 'Watch lecture — Campus Pulse' },
-      { property: 'og:description', content: 'Lecture videos from your lecturers, inside Campus Pulse.' },
+      { title: 'Watch lecture — My Campulse' },
+      { name: 'description', content: 'Watch a lecture video shared by your lecturer on My Campulse.' },
+      { property: 'og:title', content: 'Watch lecture — My Campulse' },
+      { property: 'og:description', content: 'Lecture videos from your lecturers, inside My Campulse.' },
       { property: 'og:type', content: 'video.other' },
       { name: 'twitter:card', content: 'summary' },
     ],

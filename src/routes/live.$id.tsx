@@ -13,7 +13,7 @@ import { DeviceTransferPanel, StudentPinPrompt, liveDeviceLabel, useLiveDevice }
 import { attendanceLocked, attendanceStatus, attendanceStatusLabel, canAttendLiveSession, formatLiveSessionDate, liveReplaySource, liveSessionStatusLabel, type LiveSession } from '@/lib/campus/live-sessions';
 
 export const Route = createFileRoute('/live/$id')({
-  head: () => pageHead('Live class', 'Join your Campulse live class, record attendance and ask your lecturer questions during the session.'),
+  head: () => pageHead('Live class', 'Join your My Campulse live class, record attendance and ask your lecturer questions during the session.'),
   component: LiveClassroom,
 });
 
@@ -63,7 +63,7 @@ function LiveClassroom() {
   useEffect(() => { if (session?.status !== 'live') return; const t = window.setInterval(() => void qc.invalidateQueries({ queryKey: ['live-classroom', id, user?.id] }), 15_000); return () => window.clearInterval(t); }, [session?.status, qc, id, user?.id]);
 
   if (!ready || (user && isLoading)) return <Shell><div className="campus-container py-16"><p>Loading classroom…</p></div></Shell>;
-  if (!user) return <Shell><div className="campus-container max-w-2xl py-16"><h1 className="text-3xl">Sign in to join this live class.</h1><p className="mt-3 text-muted-foreground">Live classes, attendance and questions are available to verified Campulse members.</p><Button asChild className="mt-6"><Link to="/auth">Sign in or create an account</Link></Button></div></Shell>;
+  if (!user) return <Shell><div className="campus-container max-w-2xl py-16"><h1 className="text-3xl">Sign in to join this live class.</h1><p className="mt-3 text-muted-foreground">Live classes, attendance and questions are available to verified My Campulse members.</p><Button asChild className="mt-6"><Link to="/auth">Sign in or create an account</Link></Button></div></Shell>;
 
   return <Shell><div className="campus-container max-w-4xl py-10">
     {!session ? <><h1 className="text-3xl">Classroom not available.</h1><p className="mt-3 text-muted-foreground">This session may not be intended for your department or level, or the link is incorrect.</p></> : <>
@@ -75,7 +75,7 @@ function LiveClassroom() {
         {session.status === 'live' || (session.status === 'scheduled' && session.stream_provider !== 'jitsi')
           ? <LiveStreamPlayer provider={session.stream_provider} link={session.playback_url} sessionId={session.id} displayName={displayName} title={`${session.course_code} live class`} fallback={session.status === 'live' ? 'The class is open. The lecturer has not added the video yet.' : 'This lecture has not started.'} />
           : session.status === 'ended' && replay
-            ? <LiveStreamPlayer provider={replay.provider} link={replay.link} sessionId={session.id} title={`${session.course_code} replay`} fallback="Replay is not available in Campulse." />
+            ? <LiveStreamPlayer provider={replay.provider} link={replay.link} sessionId={session.id} title={`${session.course_code} replay`} fallback="Replay is not available in My Campulse." />
             : <div className="flex aspect-video flex-col items-center justify-center rounded-xl bg-secondary p-6 text-center"><Video className="size-10 text-primary" /><p className="mt-3 text-sm text-muted-foreground">{session.status === 'cancelled' ? 'This lecture was cancelled.' : session.status === 'ended' ? 'This lecture has ended.' : 'This lecture has not started.'}</p></div>}
         {session.status === 'ended' && session.recording_url && <Button asChild variant="outline" className="mt-3"><a href={session.recording_url} target="_blank" rel="noopener noreferrer">Open recording</a></Button>}
       </section>

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Campus Pulse",
-  "short_name": "Campulse",
+  "name": "My Campulse",
+  "short_name": "My Campulse",
   "description": "The Student Signal for the OAU community.",
   "start_url": "/",
   "scope": "/",

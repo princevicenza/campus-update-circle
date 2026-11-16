@@ -7,10 +7,10 @@ import guide from "@/lib/campus/guide-content.json";
 export const Route = createFileRoute("/guide")({
   head: () => ({
     meta: [
-      { title: "User guide · Campulse" },
-      { name: "description", content: "How to use Campulse: sign up, install the app, timetables, lecturer notices, course materials and more." },
-      { property: "og:title", content: "Campulse user guide" },
-      { property: "og:description", content: "Step-by-step help for students, class reps and lecturers using Campulse." },
+      { title: "User guide · My Campulse" },
+      { name: "description", content: "How to use My Campulse: sign up, install the app, timetables, lecturer notices, course materials and more." },
+      { property: "og:title", content: "My Campulse user guide" },
+      { property: "og:description", content: "Step-by-step help for students, class reps and lecturers using My Campulse." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -23,7 +23,7 @@ function GuidePage() {
     <Shell>
       <section className="campus-container max-w-3xl py-12">
         <p className="text-xs font-bold uppercase tracking-wider text-primary">User guide</p>
-        <h1 className="mt-2 text-4xl font-extrabold">How to use Campulse</h1>
+        <h1 className="mt-2 text-4xl font-extrabold">How to use My Campulse</h1>
         <p className="mt-3 text-muted-foreground">One guide for students, class reps and lecturers.</p>
         <Button asChild className="mt-5"><a href="/Campulse_User_Guide.pdf" download><Download /> Download PDF</a></Button>
         <nav className="mt-8 flex flex-wrap gap-2">

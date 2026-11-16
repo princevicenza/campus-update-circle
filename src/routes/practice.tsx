@@ -20,9 +20,9 @@ import { deletePack, listPacks, queueAttempt, savePack, syncQueue, type OfflineP
 export const Route = createFileRoute('/practice')({
   head: () => ({
     meta: [
-      { title: 'Practice questions & mock exams — Campulse' },
+      { title: 'Practice questions & mock exams — My Campulse' },
       { name: 'description', content: 'AI practice questions and timed CBT mock exams for OAU courses, with scores and full corrections.' },
-      { property: 'og:title', content: 'Practice questions & mock exams — Campulse' },
+      { property: 'og:title', content: 'Practice questions & mock exams — My Campulse' },
       { property: 'og:description', content: 'Drill your courses, sit timed mock tests and review every correction.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
