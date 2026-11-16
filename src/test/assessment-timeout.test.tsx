@@ -2,11 +2,11 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Route } from '@/routes/tests';
 
-const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+const { rpc, student } = vi.hoisted(() => ({ rpc: vi.fn(), student: { user: { id: 'student' }, ready: true } }));
 vi.mock('@tanstack/react-router', () => ({ createFileRoute: () => (options: unknown) => ({ options }) }));
 vi.mock('@/components/Shell', () => ({ Shell: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock('@/components/campus/Forms', () => ({ SignInPrompt: () => null }));
-vi.mock('@/components/campus/AuthProvider', () => ({ useStudent: () => ({ user: { id: 'student' }, ready: true }) }));
+vi.mock('@/components/campus/AuthProvider', () => ({ useStudent: () => student }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc } }));
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
 
