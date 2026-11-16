@@ -32,7 +32,7 @@ export function WelcomeCard() {
   return <section className="relative mt-6 rounded-lg border border-primary/30 bg-signal-soft p-5 sm:p-6">
     <button type="button" onClick={dismiss} aria-label="Dismiss welcome" className="absolute right-3 top-3 rounded p-1 text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
     <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-primary"><Sparkles className="size-3.5" />New here?</p>
-    <h2 className="mt-2 pr-8 text-2xl">Welcome to Campulse — your OAU student hub.</h2>
+    <h2 className="mt-2 pr-8 text-2xl">Welcome to My Campulse — your OAU student hub.</h2>
     <p className="mt-2 text-sm text-muted-foreground">Reading is open to everyone. A free account unlocks the rest:</p>
     <ul className="mt-4 grid gap-2 sm:grid-cols-3">{perks.map(({ Icon, text }) => <li key={text} className="flex items-start gap-2 text-sm"><Icon className="mt-0.5 size-4 shrink-0 text-primary" />{text}</li>)}</ul>
     <div className="mt-5 flex flex-wrap gap-2"><Button asChild><Link to="/auth">Create free account <ArrowUpRight /></Link></Button><Button variant="ghost" onClick={dismiss}>Continue browsing</Button></div>
@@ -48,7 +48,7 @@ export function JoinNudgeBar() {
   const members = useMemberCount();
   useEffect(() => { const on = () => { if (window.scrollY > 600) setScrolled(true); }; window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
   if (!ready || user || dismissed || !scrolled || path.startsWith('/auth')) return null;
-  return <div role="region" aria-label="Join Campulse" className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-xl items-center gap-3 rounded-lg border border-border bg-background p-3 shadow-lg">
+  return <div role="region" aria-label="Join My Campulse" className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-xl items-center gap-3 rounded-lg border border-border bg-background p-3 shadow-lg">
     <p className="min-w-0 flex-1 text-xs sm:text-sm">{members ? <>Join <strong>{members.toLocaleString('en-GB')}</strong> OAU members</> : 'Join OAU students'} for live classes, reminders and opportunities.</p>
     <Button asChild size="sm"><Link to="/auth">Register</Link></Button>
     <button type="button" onClick={dismiss} aria-label="Dismiss" className="rounded p-1 text-muted-foreground hover:text-foreground"><X className="size-4" /></button>

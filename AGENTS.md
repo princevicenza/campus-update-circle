@@ -28,3 +28,5 @@
 - Academic curriculum text stays in server-only modules; authenticated adviser functions return sourced answers, with exact level course lists rendered deterministically to avoid invented course codes.
 - Lecturer tests keep answer keys in lecturer_assessments (author-only RLS); students only use start/submit/review RPCs that hide answers, enforce one attempt and grade server-side. Offline practice packs and unsent scores live in browser IndexedDB and sync on reconnect.
 - Live quiz battles keep answer keys in quiz_room_questions (no client access); join/answer/advance/state go through security-definer RPCs that score server-side by elapsed time, and clients refetch state on realtime row changes.
+
+- Use the shared BrandWordmark for header and footer identity so the two-tone logo stays consistent across layouts.

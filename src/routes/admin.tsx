@@ -13,7 +13,7 @@ import { pageHead } from '@/lib/campus/queries';
 import { canApproveRoles, dateLabel, roleLabel } from '@/lib/campus/data';
 
 export const Route = createFileRoute('/admin')({
-  head: () => pageHead('Admin dashboard', 'Approve verified roles and manage publishing permissions on Campulse.'),
+  head: () => pageHead('Admin dashboard', 'Approve verified roles and manage publishing permissions on My Campulse.'),
   component: Admin,
 });
 
@@ -49,7 +49,7 @@ function Admin() {
         <PageIntro eyebrow="ADMINISTRATION" title="Admin dashboard." description="Confirm student authorities, manage verified members, and decide who can publish." />
         {!ready || (user && isLoading) ? <p className="text-sm">Loading…</p>
           : !user ? <SignInPrompt text="open the admin dashboard" />
-          : !access ? <p className="text-sm text-muted-foreground">Only Campulse administrators can open this page.</p>
+          : !access ? <p className="text-sm text-muted-foreground">Only My Campulse administrators can open this page.</p>
           : <>
             <div className="mb-8 grid gap-3 sm:grid-cols-3">
               <Stat icon={<ClipboardList className="size-4" />} label="Pending applications" value={stats?.pending} />

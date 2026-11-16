@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/install")({
   head: () => ({
     meta: [
-      { title: "Get the Campus Pulse app · Campulse" },
-      { name: "description", content: "Install Campus Pulse on your phone or computer in one tap. Free, safe, and always up to date." },
-      { property: "og:title", content: "Get the Campus Pulse app" },
-      { property: "og:description", content: "Install Campus Pulse on your phone or computer in one tap. Free, safe, and always up to date." },
+      { title: "Get the My Campulse app" },
+      { name: "description", content: "Install My Campulse on your phone or computer in one tap. Free, safe, and always up to date." },
+      { property: "og:title", content: "Get the My Campulse app" },
+      { property: "og:description", content: "Install My Campulse on your phone or computer in one tap. Free, safe, and always up to date." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -49,18 +49,18 @@ function InstallPage() {
   return (
     <Shell>
       <section className="campus-container max-w-xl py-12 text-center">
-        <img src="/icon-192.png" alt="Campus Pulse app icon" width={96} height={96} className="mx-auto rounded-2xl shadow" />
-        <h1 className="mt-6 text-3xl font-extrabold">Get the Campus Pulse app</h1>
+        <img src="/icon-192.png" alt="My Campulse app icon" width={96} height={96} className="mx-auto rounded-2xl shadow" />
+        <h1 className="mt-6 text-3xl font-extrabold">Get the My Campulse app</h1>
         <p className="mt-2 text-sm text-muted-foreground">Free, safe, no app store needed. Updates arrive automatically.</p>
 
         {installed ? (
           <div className="mt-8 rounded-lg border border-border p-6">
             <CheckCircle2 className="mx-auto size-8 text-success" />
-            <p className="mt-2 font-semibold">Campus Pulse is installed. Open it from your home screen.</p>
+            <p className="mt-2 font-semibold">My Campulse is installed. Open it from your home screen.</p>
             <Button asChild className="mt-4"><Link to="/">Go to the feed</Link></Button>
           </div>
         ) : deferred ? (
-          <Button size="lg" className="mt-8 h-14 w-full text-base" onClick={install}><Download /> Install Campus Pulse</Button>
+          <Button size="lg" className="mt-8 h-14 w-full text-base" onClick={install}><Download /> Install My Campulse</Button>
         ) : ios ? (
           <>
           {inApp && (

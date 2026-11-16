@@ -16,9 +16,9 @@ export const Route = createFileRoute('/battle')({
   validateSearch: (s: Record<string, unknown>): { code?: string } => (typeof s['code'] === 'string' ? { code: s['code'] } : {}),
   head: () => ({
     meta: [
-      { title: 'Campus Battle — live group quiz rooms | Campulse' },
+      { title: 'Campus Battle — live group quiz rooms | My Campulse' },
       { name: 'description', content: 'Challenge your coursemates to a live quiz battle. Fastest correct answers win the podium.' },
-      { property: 'og:title', content: 'Campus Battle — live group quiz on Campulse' },
+      { property: 'og:title', content: 'Campus Battle — live group quiz on My Campulse' },
       { property: 'og:description', content: 'Join with a room code and battle your coursemates question by question.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
@@ -114,7 +114,7 @@ function BattlePage() {
   };
   const invite = () => {
     if (!st) return; const url = `${window.location.origin}/battle?code=${st.code}`;
-    const text = `⚔️ ${st.course_code} quiz battle on Campulse! Join with code ${st.code}: ${url}`;
+    const text = `⚔️ ${st.course_code} quiz battle on My Campulse! Join with code ${st.code}: ${url}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   };
 

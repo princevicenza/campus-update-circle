@@ -81,23 +81,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Campulse" },
-      { name: "description", content: "The Student Signal for the OAU community." },
       { name: "author", content: "Vicenza Enterprise" },
       { name: "copyright", content: "© 2026 Vicenza Enterprise. All rights reserved." },
-      { property: "og:site_name", content: "Campulse" },
+      { property: "og:site_name", content: "My Campulse" },
       { name: "theme-color", content: "#16213f" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Campulse" },
+      { name: "apple-mobile-web-app-title", content: "My Campulse" },
       { name: "mobile-web-app-capable", content: "yes" },
             { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
     ],
     scripts: [
+      { type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "My Campulse", alternateName: "Campulse", url: "https://mycampulse.app" }) },
       {
         type: "application/ld+json",
-        children: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "Campulse", alternateName: "The Student Signal", url: "https://mycampulse.app", logo: "https://mycampulse.app/favicon.png", parentOrganization: { "@type": "Organization", name: "Vicenza Enterprise" } }),
+        children: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: "My Campulse", alternateName: ["Campulse", "The Student Signal"], url: "https://mycampulse.app", logo: "https://mycampulse.app/favicon.png", parentOrganization: { "@type": "Organization", name: "Vicenza Enterprise" } }),
       },
       {
         children: "(function(){try{var h=location.hostname;if((h==='mycampulse.app'||h.endsWith('.mycampulse.app'))&&window.top!==window.self){window.top.location=window.self.location.href;}console.log('%cCampulse is proprietary software of Vicenza Enterprise. All rights reserved. Copying, cloning or rehosting is prohibited.','font-weight:bold;color:#c0392b');}catch(e){}})();",

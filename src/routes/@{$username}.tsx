@@ -6,7 +6,7 @@ import { pageHead } from '@/lib/campus/queries';
 import { StudentProfile } from '@/components/campus/StudentProfile';
 
 export const Route = createFileRoute('/@{$username}')({
-  head: ({ params }) => pageHead(`@${params.username}`, `Stories, followers and activity from @${params.username} on Campulse.`),
+  head: ({ params }) => pageHead(`@${params.username}`, `Stories, followers and activity from @${params.username} on My Campulse.`),
   component: StudentByHandle,
 });
 

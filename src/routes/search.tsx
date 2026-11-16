@@ -10,7 +10,7 @@ import {dateLabel,blogLabel} from '@/lib/campus/data';
 
 export const Route=createFileRoute('/search')({
   validateSearch:(s:Record<string,unknown>):{q:string}=>({q:typeof s['q']==='string'?s['q']:''}),
-  head:()=>pageHead('Search Campulse','Search stories, events, and opportunities across Campulse.'),
+  head:()=>pageHead('Search My Campulse','Search stories, events, and opportunities across My Campulse.'),
   component:SearchPage});
 
 function SearchPage(){
@@ -31,12 +31,12 @@ function SearchPage(){
     }});
   return <Shell><div className="campus-container max-w-3xl py-10">
     <p className="text-xs font-bold uppercase tracking-wider text-primary">FIND YOUR SIGNAL</p>
-    <h1 className="mt-2 text-3xl sm:text-4xl">Search Campulse.</h1>
+    <h1 className="mt-2 text-3xl sm:text-4xl">Search My Campulse.</h1>
     <p className="mt-3 text-sm text-muted-foreground">Stories, events, opportunities, and blogs — everything published on campus.</p>
     <form className="mt-6 flex gap-2" onSubmit={e=>{e.preventDefault();void navigate({search:{q:draft}});}}>
       <div className="relative flex-1">
         <SearchIcon className="absolute left-3 top-3 size-4 text-muted-foreground"/>
-        <input className="field pl-10" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Try “scholarship”, “part 2”, “sports”…" aria-label="Search Campulse"/>
+        <input className="field pl-10" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Try “scholarship”, “part 2”, “sports”…" aria-label="Search My Campulse"/>
       </div>
       <Button type="submit">Search</Button>
     </form>

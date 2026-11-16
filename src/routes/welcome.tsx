@@ -13,7 +13,7 @@ import { portalPath } from '@/lib/campus/portal';
 import { pageHead } from '@/lib/campus/queries';
 
 export const Route = createFileRoute('/welcome')({
-  head: () => pageHead('Welcome to Campulse', 'Set up your faculty, department and level so your timetable and class alerts work.'),
+  head: () => pageHead('Welcome to My Campulse', 'Set up your faculty, department and level so your timetable and class alerts work.'),
   component: Welcome,
 });
 
@@ -61,7 +61,7 @@ function Welcome() {
   return <Shell><div className="campus-container max-w-lg py-12">
     {!ready ? <p className="text-sm">Loading…</p> : !user ? <SignInPrompt text="finish setting up your account" /> : <>
       <p className="text-xs font-bold uppercase text-primary">Step 2 of 2</p>
-      <h1 className="mt-3 text-3xl">Welcome to Campulse! Let's set up your campus hub.</h1>
+      <h1 className="mt-3 text-3xl">Welcome to My Campulse! Let's set up your campus hub.</h1>
       <p className="mb-7 mt-3 text-sm text-muted-foreground">We use this to send you the right lectures, lecturer announcements and venue reminders. All fields are required.</p>
       <form className="space-y-4" onSubmit={save}>
         <fieldset className="rounded-md border border-border p-3"><legend className="px-1 text-xs font-bold">I am a</legend><div className="flex gap-4 text-sm">

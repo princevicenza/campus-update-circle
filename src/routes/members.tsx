@@ -11,7 +11,7 @@ import { pageHead } from '@/lib/campus/queries';
 import { levels } from '@/lib/campus/data';
 
 export const Route = createFileRoute('/members')({
-  head: () => pageHead('Members', 'Find OAU students and graduates on Campulse by name, @username, faculty, department or level.'),
+  head: () => pageHead('Members', 'Find OAU students and graduates on My Campulse by name, @username, faculty, department or level.'),
   component: Members,
 });
 

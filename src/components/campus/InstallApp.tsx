@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 
 type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
-/** Header button that installs Campus Pulse as an app (native prompt on Android/desktop, guide on iPhone). */
+/** Header button that installs My Campulse as an app (native prompt on Android/desktop, guide on iPhone). */
 export function InstallAppButton() {
   const [deferred, setDeferred] = useState<PromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -32,13 +32,13 @@ export function InstallAppButton() {
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={install} title="Install the Campus Pulse app">
+      <Button variant="outline" size="sm" onClick={install} title="Install the My Campulse app">
         <Download /> <span className="hidden sm:inline">Install app</span>
       </Button>
       <Dialog open={guide} onOpenChange={setGuide}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add Campus Pulse to your iPhone</DialogTitle>
+            <DialogTitle>Add My Campulse to your iPhone</DialogTitle>
             <DialogDescription>Two quick taps in Safari:</DialogDescription>
           </DialogHeader>
           <ol className="space-y-3 text-sm">
