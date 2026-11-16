@@ -33,6 +33,7 @@ function TestsPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [live, setLive] = useState<Live | null>(null);
   const [picks, setPicks] = useState<(number | null)[]>([]);
+  const picksRef = useRef<(number | null)[]>([]);
   const [cur, setCur] = useState(0);
   const [left, setLeft] = useState(0);
   const [review, setReview] = useState<Review | null>(null);
@@ -43,7 +44,7 @@ function TestsPage() {
 
   const submit = async () => {
     if (!live || sent.current) return; sent.current = true;
-    const { data, error } = await supabase.rpc('submit_assessment', { _id: live.id, _picks: picks });
+    const { data, error } = await supabase.rpc('submit_assessment', { _id: live.id, _picks: picksRef.current });
     if (error) { toast.error(error.message); sent.current = false; return; }
     const r = data as unknown as Review & { hidden?: boolean };
     setLive(null); void load();
@@ -61,7 +62,8 @@ function TestsPage() {
     const { data, error } = await supabase.rpc('start_assessment', { _id: it.id });
     if (error) { toast.error(error.message); return; }
     const d = data as unknown as Omit<Live, 'id'>;
-    sent.current = false; setReview(null); setLive({ ...d, id: it.id }); setPicks(d.questions.map(() => null)); setCur(0);
+    picksRef.current = d.questions.map(() => null);
+    sent.current = false; setReview(null); setLive({ ...d, id: it.id }); setPicks(picksRef.current); setCur(0);
   };
   const openReview = async (id: string) => {
     const { data } = await supabase.rpc('my_assessment_review', { _id: id });
@@ -77,7 +79,7 @@ function TestsPage() {
       <div className="sticky top-14 z-10 flex items-center justify-between gap-2 rounded-md border bg-card p-3"><span className="min-w-0 truncate font-semibold">{live.course_code} · {live.title}</span><span className={`font-mono text-lg font-bold ${left < 60 ? 'text-destructive' : ''}`}>{clock(left)}</span></div>
       <p className="mt-4 text-sm text-muted-foreground">Question {cur + 1} of {live.questions.length}</p>
       <h2 className="mt-1 text-xl break-words">{q.q}</h2>
-      <div className="mt-3 grid gap-2">{q.options.map((o, i) => <button key={i} onClick={() => setPicks(p => p.map((v, j) => (j === cur ? i : v)))} className={`rounded-md border p-3 text-left text-sm ${picks[cur] === i ? 'border-primary bg-primary/10' : ''}`}>{String.fromCharCode(65 + i)}. {o}</button>)}</div>
+      <div className="mt-3 grid gap-2">{q.options.map((o, i) => <button key={i} onClick={() => { picksRef.current = picksRef.current.map((v, j) => (j === cur ? i : v)); setPicks(picksRef.current); }} className={`rounded-md border p-3 text-left text-sm ${picks[cur] === i ? 'border-primary bg-primary/10' : ''}`}>{String.fromCharCode(65 + i)}. {o}</button>)}</div>
       <div className="mt-4 flex justify-between gap-2">
         <Button variant="outline" disabled={cur === 0} onClick={() => setCur(c => c - 1)}>Previous</Button>
         {cur < live.questions.length - 1 ? <Button onClick={() => setCur(c => c + 1)}>Next</Button> : <Button onClick={() => { if (confirm('Submit now? You cannot retake this test.')) void submit(); }}>Submit</Button>}
