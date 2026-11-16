@@ -17,7 +17,7 @@ const questions = [
 const Page = Route.options.component as React.ComponentType;
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
   vi.setSystemTime(new Date('2026-11-16T12:00:00Z'));
   vi.spyOn(window, 'confirm').mockReturnValue(true);
   rpc.mockReset();
