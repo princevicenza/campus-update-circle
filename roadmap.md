@@ -1,4 +1,6 @@
 # Campus Pulse
+## My Campulse name update
+- [ ] Update the logo, page metadata, visible brand references, ownership notices and installed-app name; verify desktop and phone display.
 ## Agricultural Extension adviser
 - [x] Connect the private uploaded curriculum to 100L–500L student-portal answers; nine course-rule tests and signed-in course list/explanation checks passed on desktop and phone. Publish the app to release the adviser.
 - [x] Publish the supplied returning-student hostel balloting notice as campus news; all three Lagos-time slots and both academic sessions verified on its published article.
