@@ -50,12 +50,12 @@ function IsePage() {
   async function register() {
     if (!userId) return;
     const clean = name.trim();
-    if (clean.length < 2) return toast.error('Please type your full name.');
+    if (clean.length < 2) { toast.error('Please type your full name.'); return; }
     const win = window.open('', '_blank');
     setBusy(true);
     const { error } = await supabase.from('event_registrations').upsert({ event_key: EVENT, user_id: userId, full_name: clean }, { onConflict: 'event_key,user_id' });
     setBusy(false);
-    if (error) { win?.close(); return toast.error('Could not save your name. Please try again.'); }
+    if (error) { win?.close(); toast.error('Could not save your name. Please try again.'); return; }
     setDone(true);
     if (admin) setList(l => l.some(r => r.full_name === clean) ? l : [...l, { full_name: clean, created_at: new Date().toISOString() }]);
     if (win) win.location.href = FORM; else window.location.href = FORM;
