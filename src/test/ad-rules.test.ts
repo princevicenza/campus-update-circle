@@ -33,3 +33,13 @@ describe('self-serve advertising rules', () => {
     expect(adsAllowed('Campus feed')).toBe(true);
   });
 });
+
+import { getEventAds } from '@/lib/campus/launch-placement';
+describe('ISE 4.0 homecoming promotion', () => {
+  it('shows in top and bottom spots during the programme', () => {
+    expect(getEventAds(new Date('2026-11-27T22:00:00+01:00')).map(a => a.placement)).toEqual(['top', 'bottom']);
+  });
+  it('disappears once 27 November 2026 is over (Lagos time)', () => {
+    expect(getEventAds(new Date('2026-11-28T00:00:00+01:00'))).toEqual([]);
+  });
+});
