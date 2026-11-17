@@ -69,9 +69,9 @@ export function SponsoredAd({ ad }: { ad: Ad }) {
   );
   const className = 'block rounded-lg border border-border bg-secondary/40 p-5';
   // Video controls must not sit inside a link: play/unmute should not navigate.
-  if (video) return <div className={className}>{inner}{ad.link_url && <a href={ad.link_url} target="_blank" rel="sponsored noopener" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">Visit {ad.business}<ArrowUpRight className="size-3" /></a>}</div>;
+  if (video) return <div className={className}>{inner}{ad.link_url && <a href={ad.link_url} target={ad.link_url.startsWith('/')?undefined:'_blank'} rel="sponsored noopener" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">Visit {ad.business}<ArrowUpRight className="size-3" /></a>}</div>;
   return ad.link_url ? (
-    <a href={ad.link_url} target="_blank" rel="sponsored noopener" className={className}>
+    <a href={ad.link_url} target={ad.link_url.startsWith('/')?undefined:'_blank'} rel="sponsored noopener" className={className}>
       {inner}
     </a>
   ) : (

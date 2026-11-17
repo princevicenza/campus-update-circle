@@ -46,3 +46,4 @@
 - [x] Display the launch video in both existing feed ad spaces without expiry until the owner requests removal; desktop and phone playback, mute/pause controls and reload persistence verified. Publish to show it on the live website.
 - [x] Create the approved Campulse launch video using the prepared generated presenter and campus scenes; 27.76-second 1080p MP4 with speech, captions and logo exported, sampled frames and audio levels checked. User sound/lip-sync review remains recommended.
 - [x] Market button with signed one-tap handoff to market.mycampulse.app
+- [x] SCSN chemistry notices (students + class reps), adviser CHM materials, ISE 4.0 event page with name sign-up list, feed advert until 27 Nov 2026
