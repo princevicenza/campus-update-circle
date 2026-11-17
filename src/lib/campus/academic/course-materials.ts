@@ -8,7 +8,7 @@ export const chemistryPackages = [
 ];
 
 export function courseMaterialsNote(question: string): string {
-  const asked = new Set((question.toUpperCase().match(/CHM\s*\d{3}/g) ?? []).map(c => c.replace(/\s*/, ' ')));
+  const asked = new Set((question.toUpperCase().match(/CHM\s*\d{3}/g) ?? []).map(c => c.replace(/CHM\s*/, 'CHM ')));
   if (!asked.size) return '';
   const hits = chemistryPackages.filter(p => p.codes.some(c => asked.has(c)));
   if (!hits.length) return '';
