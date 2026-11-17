@@ -15,10 +15,12 @@ export const askAcademicAdviser = createServerFn({ method: 'POST' })
     const detected = detectDepartment(data.question);
     const dept = academicDepartments.find(d => d.id === (detected ?? data.department));
     if (!dept) throw new Error('Choose a department from the list.');
+    const { courseMaterialsNote } = await import('./academic/course-materials');
+    const materials = courseMaterialsNote(data.question);
     const { courseListAnswer } = await import('./academic/curriculum.server');
     const listQuestion = /\b(courses?|list|register|registration|pick|choose)\b/i.test(data.question) && !/\b(prerequisite|failed|fail|explain|what is|what does|describe|about|why)\b/i.test(data.question);
     // Agricultural Extension has a verified structured table, so exact lists never come from the model.
-    if (dept.id === 'agricultural-extension' && listQuestion && data.level !== '600L') return { answer: courseListAnswer(data.level), department: dept.id };
+    if (dept.id === 'agricultural-extension' && listQuestion && data.level !== '600L') return { answer: courseListAnswer(data.level) + materials, department: dept.id };
     const { handbookContext } = await import('./academic/handbooks.server');
     const { unsupportedCodes } = await import('./academic/handbook-search');
     const book = await handbookContext(dept.id, data.level, data.question);
@@ -34,7 +36,7 @@ export const askAcademicAdviser = createServerFn({ method: 'POST' })
       if (!answer) throw new Error('No answer was returned. Please try a more specific question.');
       const bad = unsupportedCodes(answer, book.text);
       if (bad.length) answer += `\n\nNote: ${bad.join(', ')} could not be matched to the handbook pages used. Confirm with your departmental adviser.`;
-      return { answer: `From the ${dept.name} handbook (${dept.faculty}):\n\n${answer}`, department: dept.id };
+      return { answer: `From the ${dept.name} handbook (${dept.faculty}):\n\n${answer}${materials}`, department: dept.id };
     } catch (error) {
       if (error instanceof GatewayError) {
         console.error('Academic adviser service error', error.code);
