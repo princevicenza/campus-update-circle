@@ -31,9 +31,8 @@ export const Route = createFileRoute('/api/public/jobs/digest')({
         const kind = body.kind === 'weekly' ? 'weekly' : 'daily';
         const since = new Date(Date.now() - (kind === 'weekly' ? 7 : 1) * 24 * 60 * 60 * 1000).toISOString();
 
-        const LOVABLE_API_KEY = process.env['LOVABLE_API_KEY'];
         const BREVO_API_KEY = process.env['BREVO_API_KEY'];
-        if (!LOVABLE_API_KEY || !BREVO_API_KEY) {
+        if (!BREVO_API_KEY) {
           return Response.json({ error: 'mail not configured' }, { status: 500 });
         }
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server');

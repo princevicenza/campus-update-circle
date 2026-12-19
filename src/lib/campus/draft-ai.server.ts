@@ -14,30 +14,19 @@ Rules: keep every fact from the draft and never invent names, dates, places, num
 export type DraftResult = { title: string; body: string } | { error: string };
 
 export async function draftToSubmission(draft: string): Promise<DraftResult> {
-  const apiKey = process.env['LOVABLE_API_KEY'];
+  const apiKey = process.env['GEMINI_API_KEY'];
   if (!apiKey) return { error: 'The writing helper is not set up yet.' };
   const provider = createOpenAI({
-    baseURL: 'https://ai.gateway.lovable.dev/v1',
+    baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
     apiKey,
-    headers: { 'Lovable-API-Key': apiKey, 'X-Lovable-AIG-SDK': 'vercel-ai-sdk' },
   });
   try {
     const result = streamText({
-      // Packages pin slightly different provider type versions; runtime contract is identical.
-      model: provider.responses('openai/gpt-6-astra') as unknown as Parameters<typeof streamText>[0]['model'],
-      instructions: INSTRUCTIONS,
+      model: provider.chat('gemini-2.5-flash') as unknown as Parameters<typeof streamText>[0]['model'],
+      system: INSTRUCTIONS,
       messages: [{ role: 'user', content: draft }],
       output: Output.object({ schema: ResultSchema }),
       maxRetries: 0,
-      providerOptions: {
-        openai: {
-          forceReasoning: true,
-          reasoningEffort: 'low',
-          reasoningSummary: 'auto',
-          store: false,
-          include: ['reasoning.encrypted_content'],
-        },
-      },
     });
     const output = await result.output;
     return { title: output.title.slice(0, 200), body: output.body.slice(0, 15000) };
@@ -45,7 +34,7 @@ export async function draftToSubmission(draft: string): Promise<DraftResult> {
     const status = (err as { statusCode?: number })?.statusCode;
     console.error('polishDraft failed', status, err);
     if (status === 429) return { error: 'The writing helper is busy. Please try again in a minute.' };
-    if (status === 402 || status === 403) return { error: 'The writing helper is unavailable right now.' };
+    if (status === 401 || status === 402 || status === 403) return { error: 'The writing helper is unavailable right now.' };
     return { error: 'Could not tidy your draft. Please try again.' };
   }
 }

@@ -10,7 +10,7 @@ export function VisitRecorder() {
   const path = useRouterState({ select: state => state.location.pathname });
   const qc = useQueryClient();
   useEffect(() => {
-    if (!['mycampulse.app', 'www.mycampulse.app', 'campus-update-circle.lovable.app'].includes(window.location.hostname)) return;
+    if (!['mycampulse.app', 'www.mycampulse.app'].includes(window.location.hostname)) return;
     let disposed = false;
     let recordedId = '';
     async function record() {

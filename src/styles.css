@@ -173,3 +173,103 @@
 .news-item:hover .news-photo {transform:scale(1.025);}
 @media(max-width:640px) {.campus-container {padding-inline:18px;}}
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;transition:none!important;animation:none!important;}}
+
+/* Campulse Market scoped theme (matches market.mycampulse.app) */
+.market-theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --radius: 0.875rem;
+  --background: oklch(98.5% 0.006 95);
+  --foreground: oklch(22% 0.06 265);
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(22% 0.06 265);
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(22% 0.06 265);
+  --primary: oklch(25% 0.08 265);
+  --primary-foreground: oklch(98% 0.01 95);
+  --secondary: oklch(62% 0.15 158);
+  --secondary-foreground: oklch(99% 0 0);
+  --muted: oklch(95% 0.01 95);
+  --muted-foreground: oklch(48% 0.03 265);
+  --accent: oklch(83% 0.15 85);
+  --accent-foreground: oklch(25% 0.06 265);
+  --destructive: oklch(58% 0.22 27);
+  --destructive-foreground: oklch(99% 0 0);
+  --border: oklch(90% 0.015 95);
+  --input: oklch(88% 0.015 95);
+  --ring: oklch(62% 0.15 158);
+  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.market-theme h1,
+.market-theme h2,
+.market-theme h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.market-hero-gradient {
+  background: linear-gradient(
+    135deg,
+    oklch(22% 0.08 265),
+    oklch(30% 0.1 250) 60%,
+    oklch(42% 0.12 170)
+  );
+}
+
+/* Campulse Life scoped theme (matches great-ife-campus-quest) */
+.life-theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --radius: 0.875rem;
+  --background: #0b1221;
+  --foreground: #f8fafc;
+  --card: #111a2e;
+  --card-foreground: #f8fafc;
+  --popover: #111a2e;
+  --popover-foreground: #f8fafc;
+  --primary: #eab308;
+  --primary-foreground: #0b1221;
+  --secondary: #10b981;
+  --secondary-foreground: #052e16;
+  --muted: #17223b;
+  --muted-foreground: #94a3b8;
+  --accent: #facc15;
+  --accent-foreground: #0b1221;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(148, 163, 184, 0.18);
+  --input: rgba(148, 163, 184, 0.25);
+  --ring: #eab308;
+  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.life-theme h1,
+.life-theme h2,
+.life-theme h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+@keyframes life-marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.life-marquee-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: life-marquee-scroll 28s linear infinite;
+}
+
+.life-marquee-track:hover {
+  animation-play-state: paused;
+}

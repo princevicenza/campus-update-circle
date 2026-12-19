@@ -20,7 +20,7 @@ export type Ad = {
 };
 
 export function adImageSrc(imagePath: string) {
-  if (imagePath.startsWith('/__l5e/assets-v1/')) return imagePath;
+  if (imagePath.startsWith('https://') || imagePath.startsWith('/videos/') || imagePath.startsWith('/assets/')) return imagePath;
   return imagePath ? `/api/public/ad-creative/${imagePath}` : '';
 }
 

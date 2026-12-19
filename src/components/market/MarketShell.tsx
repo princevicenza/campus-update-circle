@@ -1,0 +1,208 @@
+import type { ReactNode } from 'react';
+import { Link, useRouterState } from '@tanstack/react-router';
+import {
+  Bike,
+  Home,
+  MapPin,
+  Megaphone,
+  PackageCheck,
+  ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
+  Store,
+  Tag,
+  UtensilsCrossed,
+  Wallet,
+  X,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { useStudent } from '@/components/campus/AuthProvider';
+import { formatNaira } from '@/lib/market/data';
+import { useMarket } from '@/lib/market/store';
+
+const DESKTOP_NAV = [
+  { to: '/market', label: 'Home', exact: true },
+  { to: '/market/map', label: 'Map', exact: false },
+  { to: '/market/cart', label: 'Cart', exact: false },
+  { to: '/market/orders', label: 'Orders', exact: false },
+  { to: '/market/vendor', label: 'Shop Desk', exact: false },
+  { to: '/market/runner', label: 'Runner', exact: false },
+  { to: '/market/buka', label: 'New Buka', exact: false },
+  { to: '/market/flea', label: 'Flea Market', exact: false },
+  { to: '/market/safe-zones', label: 'Safe Zones', exact: false },
+] as const;
+
+const MOBILE_TABS = [
+  { to: '/market', label: 'Home', icon: Home, exact: true },
+  { to: '/market/map', label: 'Map', icon: MapPin, exact: false },
+  { to: '/market/buka', label: 'Buka', icon: UtensilsCrossed, exact: false },
+  { to: '/market/cart', label: 'Cart', icon: ShoppingCart, exact: false },
+  { to: '/market/orders', label: 'Orders', icon: PackageCheck, exact: false },
+  { to: '/market/vendor', label: 'Shop Desk', icon: Store, exact: false },
+] as const;
+
+export function MarketShell({ children }: { children: ReactNode }) {
+  const { user } = useStudent();
+  const { walletBalance, topUpDemoWallet, cart, announcementDismissed, dismissAnnouncement } =
+    useMarket();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const cartCount = cart.reduce((sum, line) => sum + line.quantity, 0);
+
+  function isActive(to: string, exact: boolean) {
+    if (exact) return pathname === to || pathname === `${to}/`;
+    return pathname.startsWith(to);
+  }
+
+  return (
+    <div className="market-theme min-h-screen bg-background text-foreground pb-20 md:pb-12">
+      {/* Announcement Banner */}
+      {!announcementDismissed && (
+        <div className="bg-accent text-accent-foreground">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-xs font-semibold sm:text-sm">
+            <div className="flex items-center gap-2">
+              <Megaphone className="size-4 shrink-0" />
+              <span>
+                New Buka environmental sanitation: Saturday 7–10 AM. Shops open from 10 AM.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={dismissAnnouncement}
+              aria-label="Dismiss announcement"
+              className="rounded-md p-1 transition-colors hover:bg-black/10"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Dark-Navy Header */}
+      <header className="sticky top-0 z-30 bg-primary text-primary-foreground shadow-sm">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="flex h-16 items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Link to="/market" className="flex items-center gap-2.5">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-secondary text-secondary-foreground shadow-xs">
+                  <ShoppingBag className="size-5" />
+                </span>
+                <span className="font-display text-lg font-extrabold tracking-tight sm:text-xl">
+                  Campulse <span className="text-accent">Market</span>
+                </span>
+              </Link>
+              <Link
+                to="/"
+                className="hidden rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-white/80 transition hover:bg-white/15 sm:inline-flex"
+              >
+                ← My Campulse
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  topUpDemoWallet(25000);
+                  toast.success('Added ₦25,000 to your Demo wallet.');
+                }}
+                title="Click to top up Demo wallet (+₦25,000)"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+              >
+                <Wallet className="size-3.5 text-accent" />
+                <span>Demo wallet {formatNaira(walletBalance)}</span>
+              </button>
+
+              <Link
+                to="/market/runner"
+                aria-label="Runner Desk"
+                title="Runner Desk"
+                className="inline-flex size-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 md:hidden"
+              >
+                <Bike className="size-4" />
+              </Link>
+
+              {user ? (
+                <Link
+                  to="/portal"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground transition hover:opacity-90"
+                >
+                  <ShieldCheck className="size-3.5" />
+                  <span className="hidden sm:inline">Account</span>
+                </Link>
+              ) : (
+                <Link
+                  to="/auth"
+                  className="inline-flex items-center rounded-full bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground transition hover:opacity-90"
+                >
+                  Sign in
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* Desktop 9-link navigation row */}
+          <nav
+            aria-label="Campulse Market navigation"
+            className="hidden items-center gap-1 overflow-x-auto pb-3 md:flex"
+          >
+            {DESKTOP_NAV.map((item) => {
+              const active = isActive(item.to, item.exact);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-white/15 text-white shadow-xs'
+                      : 'text-white/75 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                  {item.to === '/market/cart' && cartCount > 0 && (
+                    <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-bold text-secondary-foreground">
+                      {cartCount}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+
+      {/* Mobile 6-tab Bottom Bar */}
+      <nav
+        aria-label="Mobile market navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur md:hidden"
+      >
+        <div className="grid grid-cols-6">
+          {MOBILE_TABS.map((tab) => {
+            const active = isActive(tab.to, tab.exact);
+            return (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                className={`relative flex flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold ${
+                  active ? 'text-secondary' : 'text-muted-foreground'
+                }`}
+              >
+                <tab.icon className="size-4" />
+                <span>{tab.label}</span>
+                {tab.to === '/market/cart' && cartCount > 0 && (
+                  <span className="absolute right-2.5 top-1.5 inline-flex min-w-4 items-center justify-center rounded-full bg-secondary px-1 text-[9px] font-bold text-secondary-foreground">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+export { Tag };

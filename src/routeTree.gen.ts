@@ -18,6 +18,7 @@ import { Route as AdvertiseRouteImport } from './routes/advertise'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BattleRouteImport } from './routes/battle'
 import { Route as BlogsRouteImport } from './routes/blogs'
+import { Route as CampusLifeRouteImport } from './routes/campus-life'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CorrectionsRouteImport } from './routes/corrections'
 import { Route as DirectoryRouteImport } from './routes/directory'
@@ -30,8 +31,10 @@ import { Route as GuideRouteImport } from './routes/guide'
 import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as IseHomecomingRouteImport } from './routes/ise-homecoming'
+import { Route as JambRouteImport } from './routes/jamb'
 import { Route as LectureRoomRouteImport } from './routes/lecture-room'
 import { Route as LecturerPortalRouteImport } from './routes/lecturer-portal'
+import { Route as MarketRouteImport } from './routes/market'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
@@ -48,7 +51,24 @@ import { Route as TestsRouteImport } from './routes/tests'
 import { Route as TimetableRouteImport } from './routes/timetable'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AdvertiseCallbackRouteImport } from './routes/advertise.callback'
+import { Route as CampusLifeIndexRouteImport } from './routes/campus-life/index'
+import { Route as CampusLifeCampusRouteImport } from './routes/campus-life/campus'
+import { Route as CampusLifeEventsRouteImport } from './routes/campus-life/events'
+import { Route as CampusLifeGamesRouteImport } from './routes/campus-life/games'
+import { Route as CampusLifeGovernanceRouteImport } from './routes/campus-life/governance'
+import { Route as CampusLifePlayRouteImport } from './routes/campus-life/play'
+import { Route as CampusLifeSpotsRouteImport } from './routes/campus-life/spots'
+import { Route as CampusLifeTdbRouteImport } from './routes/campus-life/tdb'
 import { Route as LiveIdRouteImport } from './routes/live.$id'
+import { Route as MarketIndexRouteImport } from './routes/market/index'
+import { Route as MarketBukaRouteImport } from './routes/market/buka'
+import { Route as MarketCartRouteImport } from './routes/market/cart'
+import { Route as MarketFleaRouteImport } from './routes/market/flea'
+import { Route as MarketMapRouteImport } from './routes/market/map'
+import { Route as MarketOrdersRouteImport } from './routes/market/orders'
+import { Route as MarketRunnerRouteImport } from './routes/market/runner'
+import { Route as MarketSafeZonesRouteImport } from './routes/market/safe-zones'
+import { Route as MarketVendorRouteImport } from './routes/market/vendor'
 import { Route as StoriesIdRouteImport } from './routes/stories.$id'
 import { Route as StudentsIdRouteImport } from './routes/students.$id'
 import { Route as WatchIdRouteImport } from './routes/watch.$id'
@@ -57,7 +77,6 @@ import { Route as ApiPublicAvatarSplatRouteImport } from './routes/api/public/av
 import { Route as ApiPublicJobsDigestRouteImport } from './routes/api/public/jobs/digest'
 import { Route as ApiPublicJobsPushRemindersRouteImport } from './routes/api/public/jobs/push-reminders'
 import { Route as ApiPublicPostImageSplatRouteImport } from './routes/api/public/post-image/$'
-import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -103,6 +122,11 @@ const BattleRoute = BattleRouteImport.update({
 const BlogsRoute = BlogsRouteImport.update({
   id: '/blogs',
   path: '/blogs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampusLifeRoute = CampusLifeRouteImport.update({
+  id: '/campus-life',
+  path: '/campus-life',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -165,6 +189,11 @@ const IseHomecomingRoute = IseHomecomingRouteImport.update({
   path: '/ise-homecoming',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JambRoute = JambRouteImport.update({
+  id: '/jamb',
+  path: '/jamb',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LectureRoomRoute = LectureRoomRouteImport.update({
   id: '/lecture-room',
   path: '/lecture-room',
@@ -173,6 +202,11 @@ const LectureRoomRoute = LectureRoomRouteImport.update({
 const LecturerPortalRoute = LecturerPortalRouteImport.update({
   id: '/lecturer-portal',
   path: '/lecturer-portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketRoute = MarketRouteImport.update({
+  id: '/market',
+  path: '/market',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembersRoute = MembersRouteImport.update({
@@ -255,10 +289,95 @@ const AdvertiseCallbackRoute = AdvertiseCallbackRouteImport.update({
   path: '/callback',
   getParentRoute: () => AdvertiseRoute,
 } as any)
+const CampusLifeIndexRoute = CampusLifeIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CampusLifeRoute,
+} as any)
+const CampusLifeCampusRoute = CampusLifeCampusRouteImport.update({
+  id: '/campus',
+  path: '/campus',
+  getParentRoute: () => CampusLifeRoute,
+} as any)
+const CampusLifeEventsRoute = CampusLifeEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => CampusLifeRoute,
+} as any)
+const CampusLifeGamesRoute = CampusLifeGamesRouteImport.update({
+  id: '/games',
+  path: '/games',
+  getParentRoute: () => CampusLifeRoute,
+} as any)
+const CampusLifeGovernanceRoute = CampusLifeGovernanceRouteImport.update({
+  id: '/governance',
+  path: '/governance',
+  getParentRoute: () => CampusLifeRoute,
+} as any)
+const CampusLifePlayRoute = CampusLifePlayRouteImport.update({
+  id: '/play',
+  path: '/play',
+  getParentRoute: () => CampusLifeRoute,
+} as any)
+const CampusLifeSpotsRoute = CampusLifeSpotsRouteImport.update({
+  id: '/spots',
+  path: '/spots',
+  getParentRoute: () => CampusLifeRoute,
+} as any)
+const CampusLifeTdbRoute = CampusLifeTdbRouteImport.update({
+  id: '/tdb',
+  path: '/tdb',
+  getParentRoute: () => CampusLifeRoute,
+} as any)
 const LiveIdRoute = LiveIdRouteImport.update({
   id: '/live/$id',
   path: '/live/$id',
   getParentRoute: () => rootRouteImport,
+} as any)
+const MarketIndexRoute = MarketIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketBukaRoute = MarketBukaRouteImport.update({
+  id: '/buka',
+  path: '/buka',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketCartRoute = MarketCartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketFleaRoute = MarketFleaRouteImport.update({
+  id: '/flea',
+  path: '/flea',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketMapRoute = MarketMapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketOrdersRoute = MarketOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketRunnerRoute = MarketRunnerRouteImport.update({
+  id: '/runner',
+  path: '/runner',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketSafeZonesRoute = MarketSafeZonesRouteImport.update({
+  id: '/safe-zones',
+  path: '/safe-zones',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketVendorRoute = MarketVendorRouteImport.update({
+  id: '/vendor',
+  path: '/vendor',
+  getParentRoute: () => MarketRoute,
 } as any)
 const StoriesIdRoute = StoriesIdRouteImport.update({
   id: '/stories/$id',
@@ -302,12 +421,6 @@ const ApiPublicPostImageSplatRoute = ApiPublicPostImageSplatRouteImport.update({
   path: '/api/public/post-image/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailTransactionalPreviewRoute =
-  LovableEmailTransactionalPreviewRouteImport.update({
-    id: '/lovable/email/transactional/preview',
-    path: '/lovable/email/transactional/preview',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -319,6 +432,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/battle': typeof BattleRoute
   '/blogs': typeof BlogsRoute
+  '/campus-life': typeof CampusLifeRouteWithChildren
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
   '/directory': typeof DirectoryRoute
@@ -331,8 +445,10 @@ export interface FileRoutesByFullPath {
   '/guidelines': typeof GuidelinesRoute
   '/install': typeof InstallRoute
   '/ise-homecoming': typeof IseHomecomingRoute
+  '/jamb': typeof JambRoute
   '/lecture-room': typeof LectureRoomRoute
   '/lecturer-portal': typeof LecturerPortalRoute
+  '/market': typeof MarketRouteWithChildren
   '/members': typeof MembersRoute
   '/messages': typeof MessagesRoute
   '/opportunities': typeof OpportunitiesRoute
@@ -349,16 +465,32 @@ export interface FileRoutesByFullPath {
   '/timetable': typeof TimetableRoute
   '/welcome': typeof WelcomeRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
+  '/campus-life/campus': typeof CampusLifeCampusRoute
+  '/campus-life/events': typeof CampusLifeEventsRoute
+  '/campus-life/games': typeof CampusLifeGamesRoute
+  '/campus-life/governance': typeof CampusLifeGovernanceRoute
+  '/campus-life/play': typeof CampusLifePlayRoute
+  '/campus-life/spots': typeof CampusLifeSpotsRoute
+  '/campus-life/tdb': typeof CampusLifeTdbRoute
   '/live/$id': typeof LiveIdRoute
+  '/market/buka': typeof MarketBukaRoute
+  '/market/cart': typeof MarketCartRoute
+  '/market/flea': typeof MarketFleaRoute
+  '/market/map': typeof MarketMapRoute
+  '/market/orders': typeof MarketOrdersRoute
+  '/market/runner': typeof MarketRunnerRoute
+  '/market/safe-zones': typeof MarketSafeZonesRoute
+  '/market/vendor': typeof MarketVendorRoute
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/watch/$id': typeof WatchIdRoute
+  '/campus-life/': typeof CampusLifeIndexRoute
+  '/market/': typeof MarketIndexRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/api/public/avatar/$': typeof ApiPublicAvatarSplatRoute
   '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
   '/api/public/jobs/push-reminders': typeof ApiPublicJobsPushRemindersRoute
   '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -382,6 +514,7 @@ export interface FileRoutesByTo {
   '/guidelines': typeof GuidelinesRoute
   '/install': typeof InstallRoute
   '/ise-homecoming': typeof IseHomecomingRoute
+  '/jamb': typeof JambRoute
   '/lecture-room': typeof LectureRoomRoute
   '/lecturer-portal': typeof LecturerPortalRoute
   '/members': typeof MembersRoute
@@ -400,16 +533,32 @@ export interface FileRoutesByTo {
   '/timetable': typeof TimetableRoute
   '/welcome': typeof WelcomeRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
+  '/campus-life/campus': typeof CampusLifeCampusRoute
+  '/campus-life/events': typeof CampusLifeEventsRoute
+  '/campus-life/games': typeof CampusLifeGamesRoute
+  '/campus-life/governance': typeof CampusLifeGovernanceRoute
+  '/campus-life/play': typeof CampusLifePlayRoute
+  '/campus-life/spots': typeof CampusLifeSpotsRoute
+  '/campus-life/tdb': typeof CampusLifeTdbRoute
   '/live/$id': typeof LiveIdRoute
+  '/market/buka': typeof MarketBukaRoute
+  '/market/cart': typeof MarketCartRoute
+  '/market/flea': typeof MarketFleaRoute
+  '/market/map': typeof MarketMapRoute
+  '/market/orders': typeof MarketOrdersRoute
+  '/market/runner': typeof MarketRunnerRoute
+  '/market/safe-zones': typeof MarketSafeZonesRoute
+  '/market/vendor': typeof MarketVendorRoute
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/watch/$id': typeof WatchIdRoute
+  '/campus-life': typeof CampusLifeIndexRoute
+  '/market': typeof MarketIndexRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/api/public/avatar/$': typeof ApiPublicAvatarSplatRoute
   '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
   '/api/public/jobs/push-reminders': typeof ApiPublicJobsPushRemindersRoute
   '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -422,6 +571,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/battle': typeof BattleRoute
   '/blogs': typeof BlogsRoute
+  '/campus-life': typeof CampusLifeRouteWithChildren
   '/contact': typeof ContactRoute
   '/corrections': typeof CorrectionsRoute
   '/directory': typeof DirectoryRoute
@@ -434,8 +584,10 @@ export interface FileRoutesById {
   '/guidelines': typeof GuidelinesRoute
   '/install': typeof InstallRoute
   '/ise-homecoming': typeof IseHomecomingRoute
+  '/jamb': typeof JambRoute
   '/lecture-room': typeof LectureRoomRoute
   '/lecturer-portal': typeof LecturerPortalRoute
+  '/market': typeof MarketRouteWithChildren
   '/members': typeof MembersRoute
   '/messages': typeof MessagesRoute
   '/opportunities': typeof OpportunitiesRoute
@@ -452,16 +604,32 @@ export interface FileRoutesById {
   '/timetable': typeof TimetableRoute
   '/welcome': typeof WelcomeRoute
   '/advertise/callback': typeof AdvertiseCallbackRoute
+  '/campus-life/campus': typeof CampusLifeCampusRoute
+  '/campus-life/events': typeof CampusLifeEventsRoute
+  '/campus-life/games': typeof CampusLifeGamesRoute
+  '/campus-life/governance': typeof CampusLifeGovernanceRoute
+  '/campus-life/play': typeof CampusLifePlayRoute
+  '/campus-life/spots': typeof CampusLifeSpotsRoute
+  '/campus-life/tdb': typeof CampusLifeTdbRoute
   '/live/$id': typeof LiveIdRoute
+  '/market/buka': typeof MarketBukaRoute
+  '/market/cart': typeof MarketCartRoute
+  '/market/flea': typeof MarketFleaRoute
+  '/market/map': typeof MarketMapRoute
+  '/market/orders': typeof MarketOrdersRoute
+  '/market/runner': typeof MarketRunnerRoute
+  '/market/safe-zones': typeof MarketSafeZonesRoute
+  '/market/vendor': typeof MarketVendorRoute
   '/stories/$id': typeof StoriesIdRoute
   '/students/$id': typeof StudentsIdRoute
   '/watch/$id': typeof WatchIdRoute
+  '/campus-life/': typeof CampusLifeIndexRoute
+  '/market/': typeof MarketIndexRoute
   '/api/public/ad-creative/$': typeof ApiPublicAdCreativeSplatRoute
   '/api/public/avatar/$': typeof ApiPublicAvatarSplatRoute
   '/api/public/jobs/digest': typeof ApiPublicJobsDigestRoute
   '/api/public/jobs/push-reminders': typeof ApiPublicJobsPushRemindersRoute
   '/api/public/post-image/$': typeof ApiPublicPostImageSplatRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -475,6 +643,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/battle'
     | '/blogs'
+    | '/campus-life'
     | '/contact'
     | '/corrections'
     | '/directory'
@@ -487,8 +656,10 @@ export interface FileRouteTypes {
     | '/guidelines'
     | '/install'
     | '/ise-homecoming'
+    | '/jamb'
     | '/lecture-room'
     | '/lecturer-portal'
+    | '/market'
     | '/members'
     | '/messages'
     | '/opportunities'
@@ -505,16 +676,32 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/welcome'
     | '/advertise/callback'
+    | '/campus-life/campus'
+    | '/campus-life/events'
+    | '/campus-life/games'
+    | '/campus-life/governance'
+    | '/campus-life/play'
+    | '/campus-life/spots'
+    | '/campus-life/tdb'
     | '/live/$id'
+    | '/market/buka'
+    | '/market/cart'
+    | '/market/flea'
+    | '/market/map'
+    | '/market/orders'
+    | '/market/runner'
+    | '/market/safe-zones'
+    | '/market/vendor'
     | '/stories/$id'
     | '/students/$id'
     | '/watch/$id'
+    | '/campus-life/'
+    | '/market/'
     | '/api/public/ad-creative/$'
     | '/api/public/avatar/$'
     | '/api/public/jobs/digest'
     | '/api/public/jobs/push-reminders'
     | '/api/public/post-image/$'
-    | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -538,6 +725,7 @@ export interface FileRouteTypes {
     | '/guidelines'
     | '/install'
     | '/ise-homecoming'
+    | '/jamb'
     | '/lecture-room'
     | '/lecturer-portal'
     | '/members'
@@ -556,16 +744,32 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/welcome'
     | '/advertise/callback'
+    | '/campus-life/campus'
+    | '/campus-life/events'
+    | '/campus-life/games'
+    | '/campus-life/governance'
+    | '/campus-life/play'
+    | '/campus-life/spots'
+    | '/campus-life/tdb'
     | '/live/$id'
+    | '/market/buka'
+    | '/market/cart'
+    | '/market/flea'
+    | '/market/map'
+    | '/market/orders'
+    | '/market/runner'
+    | '/market/safe-zones'
+    | '/market/vendor'
     | '/stories/$id'
     | '/students/$id'
     | '/watch/$id'
+    | '/campus-life'
+    | '/market'
     | '/api/public/ad-creative/$'
     | '/api/public/avatar/$'
     | '/api/public/jobs/digest'
     | '/api/public/jobs/push-reminders'
     | '/api/public/post-image/$'
-    | '/lovable/email/transactional/preview'
   id:
     | '__root__'
     | '/'
@@ -577,6 +781,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/battle'
     | '/blogs'
+    | '/campus-life'
     | '/contact'
     | '/corrections'
     | '/directory'
@@ -589,8 +794,10 @@ export interface FileRouteTypes {
     | '/guidelines'
     | '/install'
     | '/ise-homecoming'
+    | '/jamb'
     | '/lecture-room'
     | '/lecturer-portal'
+    | '/market'
     | '/members'
     | '/messages'
     | '/opportunities'
@@ -607,16 +814,32 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/welcome'
     | '/advertise/callback'
+    | '/campus-life/campus'
+    | '/campus-life/events'
+    | '/campus-life/games'
+    | '/campus-life/governance'
+    | '/campus-life/play'
+    | '/campus-life/spots'
+    | '/campus-life/tdb'
     | '/live/$id'
+    | '/market/buka'
+    | '/market/cart'
+    | '/market/flea'
+    | '/market/map'
+    | '/market/orders'
+    | '/market/runner'
+    | '/market/safe-zones'
+    | '/market/vendor'
     | '/stories/$id'
     | '/students/$id'
     | '/watch/$id'
+    | '/campus-life/'
+    | '/market/'
     | '/api/public/ad-creative/$'
     | '/api/public/avatar/$'
     | '/api/public/jobs/digest'
     | '/api/public/jobs/push-reminders'
     | '/api/public/post-image/$'
-    | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -629,6 +852,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BattleRoute: typeof BattleRoute
   BlogsRoute: typeof BlogsRoute
+  CampusLifeRoute: typeof CampusLifeRouteWithChildren
   ContactRoute: typeof ContactRoute
   CorrectionsRoute: typeof CorrectionsRoute
   DirectoryRoute: typeof DirectoryRoute
@@ -641,8 +865,10 @@ export interface RootRouteChildren {
   GuidelinesRoute: typeof GuidelinesRoute
   InstallRoute: typeof InstallRoute
   IseHomecomingRoute: typeof IseHomecomingRoute
+  JambRoute: typeof JambRoute
   LectureRoomRoute: typeof LectureRoomRoute
   LecturerPortalRoute: typeof LecturerPortalRoute
+  MarketRoute: typeof MarketRouteWithChildren
   MembersRoute: typeof MembersRoute
   MessagesRoute: typeof MessagesRoute
   OpportunitiesRoute: typeof OpportunitiesRoute
@@ -667,7 +893,6 @@ export interface RootRouteChildren {
   ApiPublicJobsDigestRoute: typeof ApiPublicJobsDigestRoute
   ApiPublicJobsPushRemindersRoute: typeof ApiPublicJobsPushRemindersRoute
   ApiPublicPostImageSplatRoute: typeof ApiPublicPostImageSplatRoute
-  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -733,6 +958,13 @@ declare module '@tanstack/react-router' {
       path: '/blogs'
       fullPath: '/blogs'
       preLoaderRoute: typeof BlogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campus-life': {
+      id: '/campus-life'
+      path: '/campus-life'
+      fullPath: '/campus-life'
+      preLoaderRoute: typeof CampusLifeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -819,6 +1051,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IseHomecomingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jamb': {
+      id: '/jamb'
+      path: '/jamb'
+      fullPath: '/jamb'
+      preLoaderRoute: typeof JambRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lecture-room': {
       id: '/lecture-room'
       path: '/lecture-room'
@@ -831,6 +1070,13 @@ declare module '@tanstack/react-router' {
       path: '/lecturer-portal'
       fullPath: '/lecturer-portal'
       preLoaderRoute: typeof LecturerPortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/market': {
+      id: '/market'
+      path: '/market'
+      fullPath: '/market'
+      preLoaderRoute: typeof MarketRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/members': {
@@ -945,12 +1191,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdvertiseCallbackRouteImport
       parentRoute: typeof AdvertiseRoute
     }
+    '/campus-life/': {
+      id: '/campus-life/'
+      path: '/'
+      fullPath: '/campus-life/'
+      preLoaderRoute: typeof CampusLifeIndexRouteImport
+      parentRoute: typeof CampusLifeRoute
+    }
+    '/campus-life/campus': {
+      id: '/campus-life/campus'
+      path: '/campus'
+      fullPath: '/campus-life/campus'
+      preLoaderRoute: typeof CampusLifeCampusRouteImport
+      parentRoute: typeof CampusLifeRoute
+    }
+    '/campus-life/events': {
+      id: '/campus-life/events'
+      path: '/events'
+      fullPath: '/campus-life/events'
+      preLoaderRoute: typeof CampusLifeEventsRouteImport
+      parentRoute: typeof CampusLifeRoute
+    }
+    '/campus-life/games': {
+      id: '/campus-life/games'
+      path: '/games'
+      fullPath: '/campus-life/games'
+      preLoaderRoute: typeof CampusLifeGamesRouteImport
+      parentRoute: typeof CampusLifeRoute
+    }
+    '/campus-life/governance': {
+      id: '/campus-life/governance'
+      path: '/governance'
+      fullPath: '/campus-life/governance'
+      preLoaderRoute: typeof CampusLifeGovernanceRouteImport
+      parentRoute: typeof CampusLifeRoute
+    }
+    '/campus-life/play': {
+      id: '/campus-life/play'
+      path: '/play'
+      fullPath: '/campus-life/play'
+      preLoaderRoute: typeof CampusLifePlayRouteImport
+      parentRoute: typeof CampusLifeRoute
+    }
+    '/campus-life/spots': {
+      id: '/campus-life/spots'
+      path: '/spots'
+      fullPath: '/campus-life/spots'
+      preLoaderRoute: typeof CampusLifeSpotsRouteImport
+      parentRoute: typeof CampusLifeRoute
+    }
+    '/campus-life/tdb': {
+      id: '/campus-life/tdb'
+      path: '/tdb'
+      fullPath: '/campus-life/tdb'
+      preLoaderRoute: typeof CampusLifeTdbRouteImport
+      parentRoute: typeof CampusLifeRoute
+    }
     '/live/$id': {
       id: '/live/$id'
       path: '/live/$id'
       fullPath: '/live/$id'
       preLoaderRoute: typeof LiveIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/market/': {
+      id: '/market/'
+      path: '/'
+      fullPath: '/market/'
+      preLoaderRoute: typeof MarketIndexRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/buka': {
+      id: '/market/buka'
+      path: '/buka'
+      fullPath: '/market/buka'
+      preLoaderRoute: typeof MarketBukaRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/cart': {
+      id: '/market/cart'
+      path: '/cart'
+      fullPath: '/market/cart'
+      preLoaderRoute: typeof MarketCartRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/flea': {
+      id: '/market/flea'
+      path: '/flea'
+      fullPath: '/market/flea'
+      preLoaderRoute: typeof MarketFleaRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/map': {
+      id: '/market/map'
+      path: '/map'
+      fullPath: '/market/map'
+      preLoaderRoute: typeof MarketMapRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/orders': {
+      id: '/market/orders'
+      path: '/orders'
+      fullPath: '/market/orders'
+      preLoaderRoute: typeof MarketOrdersRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/runner': {
+      id: '/market/runner'
+      path: '/runner'
+      fullPath: '/market/runner'
+      preLoaderRoute: typeof MarketRunnerRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/safe-zones': {
+      id: '/market/safe-zones'
+      path: '/safe-zones'
+      fullPath: '/market/safe-zones'
+      preLoaderRoute: typeof MarketSafeZonesRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/vendor': {
+      id: '/market/vendor'
+      path: '/vendor'
+      fullPath: '/market/vendor'
+      preLoaderRoute: typeof MarketVendorRouteImport
+      parentRoute: typeof MarketRoute
     }
     '/stories/$id': {
       id: '/stories/$id'
@@ -1008,13 +1373,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPostImageSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/transactional/preview': {
-      id: '/lovable/email/transactional/preview'
-      path: '/lovable/email/transactional/preview'
-      fullPath: '/lovable/email/transactional/preview'
-      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -1030,6 +1388,59 @@ const AdvertiseRouteWithChildren = AdvertiseRoute._addFileChildren(
   AdvertiseRouteChildren,
 )
 
+interface CampusLifeRouteChildren {
+  CampusLifeCampusRoute: typeof CampusLifeCampusRoute
+  CampusLifeEventsRoute: typeof CampusLifeEventsRoute
+  CampusLifeGamesRoute: typeof CampusLifeGamesRoute
+  CampusLifeGovernanceRoute: typeof CampusLifeGovernanceRoute
+  CampusLifePlayRoute: typeof CampusLifePlayRoute
+  CampusLifeSpotsRoute: typeof CampusLifeSpotsRoute
+  CampusLifeTdbRoute: typeof CampusLifeTdbRoute
+  CampusLifeIndexRoute: typeof CampusLifeIndexRoute
+}
+
+const CampusLifeRouteChildren: CampusLifeRouteChildren = {
+  CampusLifeCampusRoute: CampusLifeCampusRoute,
+  CampusLifeEventsRoute: CampusLifeEventsRoute,
+  CampusLifeGamesRoute: CampusLifeGamesRoute,
+  CampusLifeGovernanceRoute: CampusLifeGovernanceRoute,
+  CampusLifePlayRoute: CampusLifePlayRoute,
+  CampusLifeSpotsRoute: CampusLifeSpotsRoute,
+  CampusLifeTdbRoute: CampusLifeTdbRoute,
+  CampusLifeIndexRoute: CampusLifeIndexRoute,
+}
+
+const CampusLifeRouteWithChildren = CampusLifeRoute._addFileChildren(
+  CampusLifeRouteChildren,
+)
+
+interface MarketRouteChildren {
+  MarketBukaRoute: typeof MarketBukaRoute
+  MarketCartRoute: typeof MarketCartRoute
+  MarketFleaRoute: typeof MarketFleaRoute
+  MarketMapRoute: typeof MarketMapRoute
+  MarketOrdersRoute: typeof MarketOrdersRoute
+  MarketRunnerRoute: typeof MarketRunnerRoute
+  MarketSafeZonesRoute: typeof MarketSafeZonesRoute
+  MarketVendorRoute: typeof MarketVendorRoute
+  MarketIndexRoute: typeof MarketIndexRoute
+}
+
+const MarketRouteChildren: MarketRouteChildren = {
+  MarketBukaRoute: MarketBukaRoute,
+  MarketCartRoute: MarketCartRoute,
+  MarketFleaRoute: MarketFleaRoute,
+  MarketMapRoute: MarketMapRoute,
+  MarketOrdersRoute: MarketOrdersRoute,
+  MarketRunnerRoute: MarketRunnerRoute,
+  MarketSafeZonesRoute: MarketSafeZonesRoute,
+  MarketVendorRoute: MarketVendorRoute,
+  MarketIndexRoute: MarketIndexRoute,
+}
+
+const MarketRouteWithChildren =
+  MarketRoute._addFileChildren(MarketRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AtChar123usernameChar125Route: AtChar123usernameChar125Route,
@@ -1040,6 +1451,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BattleRoute: BattleRoute,
   BlogsRoute: BlogsRoute,
+  CampusLifeRoute: CampusLifeRouteWithChildren,
   ContactRoute: ContactRoute,
   CorrectionsRoute: CorrectionsRoute,
   DirectoryRoute: DirectoryRoute,
@@ -1052,8 +1464,10 @@ const rootRouteChildren: RootRouteChildren = {
   GuidelinesRoute: GuidelinesRoute,
   InstallRoute: InstallRoute,
   IseHomecomingRoute: IseHomecomingRoute,
+  JambRoute: JambRoute,
   LectureRoomRoute: LectureRoomRoute,
   LecturerPortalRoute: LecturerPortalRoute,
+  MarketRoute: MarketRouteWithChildren,
   MembersRoute: MembersRoute,
   MessagesRoute: MessagesRoute,
   OpportunitiesRoute: OpportunitiesRoute,
@@ -1078,7 +1492,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicJobsDigestRoute: ApiPublicJobsDigestRoute,
   ApiPublicJobsPushRemindersRoute: ApiPublicJobsPushRemindersRoute,
   ApiPublicPostImageSplatRoute: ApiPublicPostImageSplatRoute,
-  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
