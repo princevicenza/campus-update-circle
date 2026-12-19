@@ -15,6 +15,7 @@ import {
   PenaltyShootoutGame,
   TableTennisGame,
 } from '@/components/campus-life/games/SportsGames';
+import { DeansCupMatchGame } from '@/components/campus-life/games/DeansCupFootball';
 import { useCampusLife } from '@/lib/campus-life/store';
 
 export const Route = createFileRoute('/campus-life/games')({
@@ -90,6 +91,12 @@ function CampusLifeGamesPage() {
 
       {tab === 'Sports' && (
         <div className="grid gap-6 lg:grid-cols-2">
+          <DeansCupMatchGame
+            onWin={() => {
+              recordGameWin('penalty');
+              toast.success('Won Dean’s Cup 4v4 Match! +₦PC 200 & +6 Clout');
+            }}
+          />
           <PenaltyShootoutGame
             onWin={() => {
               recordGameWin('penalty');
