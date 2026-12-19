@@ -179,12 +179,9 @@ function CampusLifeHomePage() {
               ref={audioRef}
               src="/audio/great-ife-anthem.mp4"
               preload="metadata"
+              loop
               onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
               onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-              onEnded={() => {
-                setPlayingAnthem(false);
-                setCurrentTime(0);
-              }}
             />
             <a
               href="https://oauife.edu.ng"
