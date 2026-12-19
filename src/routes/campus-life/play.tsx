@@ -6,23 +6,32 @@ import {
   Backpack,
   BookOpenCheck,
   Briefcase,
+  GraduationCap,
+  HeartPulse,
+  Home,
+  Laptop,
   Lock,
   Play,
   RotateCcw,
   ShoppingBag,
   Sparkles,
   Trophy,
+  Users,
   Zap,
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import {
   BACKPACK_CATALOG,
+  CAMPUS_CONTACTS,
+  CAMPUS_GEAR,
   CAMPUS_HUSTLES,
   FLASH_QUIZZES,
   HONOR_HALLS,
+  HOUSING_TIERS,
   SEMESTER_WEEKS,
   SIMULATOR_ACTIONS,
+  getDegreeClass,
 } from '@/lib/campus-life/data';
 import { useCampusLife } from '@/lib/campus-life/store';
 
@@ -32,11 +41,17 @@ export const Route = createFileRoute('/campus-life/play')({
 
 function CampusLifePlayPage() {
   const {
+    level,
+    graduated,
     week,
     cgpa,
     energy,
+    health,
     coins,
     clout,
+    housingId,
+    ownedGear,
+    relationships,
     feed,
     quizCorrect,
     backpack,
@@ -51,6 +66,10 @@ function CampusLifePlayPage() {
     runHustle,
     useBackpackItem,
     buyBackpackItem,
+    upgradeHousing,
+    buyGear,
+    hangoutWithContact,
+    visitHealthCentre,
     recordQuizResult,
     resetSemester,
   } = useCampusLife();
@@ -61,6 +80,8 @@ function CampusLifePlayPage() {
 
   const weekInfo = SEMESTER_WEEKS[week - 1] ?? SEMESTER_WEEKS[0];
   const currentQuiz = FLASH_QUIZZES[quizIdx % FLASH_QUIZZES.length];
+  const currentHousing =
+    HOUSING_TIERS.find((h) => h.id === housingId) ?? HOUSING_TIERS[0];
 
   function handleAction(actionId: string) {
     const res = runSimulatorAction(actionId);
@@ -83,7 +104,7 @@ function CampusLifePlayPage() {
     else toast.error('Not quite—check the explanation below.');
   }
 
-  const playerPoints = Math.round(cgpa * 250 + clout * 1.2 + week * 20);
+  const playerPoints = Math.round(cgpa * 250 + clout * 1.2 + week * 20 + level);
   const honourStandings = [...HONOR_HALLS]
     .map((h) =>
       h.hall === avatar.hall
@@ -99,18 +120,20 @@ function CampusLifePlayPage() {
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
             <Play className="size-3.5" />
-            Great Ife Simulator
+            Great Ife Simulator · {level} Level
           </span>
           <h1 className="mt-1 font-display text-2xl font-extrabold text-white">
-            Week {week} of 12 · {weekInfo.phase}
+            {graduated
+              ? `Convocation Complete · ${getDegreeClass(cgpa)}`
+              : `Week ${week} of 12 · ${weekInfo.phase}`}
           </h1>
           <p className="mt-0.5 text-xs text-slate-400">
-            {weekInfo.summary} ·{' '}
+            {weekInfo.summary} · {currentHousing.name} ·{' '}
             {isSignedIn
               ? syncStatus === 'syncing'
-                ? 'Syncing to account…'
+                ? 'Syncing…'
                 : 'Synced to My Campulse'
-              : 'Sign in to sync across devices'}
+              : 'Local save'}
           </p>
         </div>
 
@@ -136,21 +159,52 @@ function CampusLifePlayPage() {
             onClick={handleNextWeek}
             className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:brightness-105"
           >
-            Next week <ArrowRight className="size-3.5" />
+            {week >= 12 && level === 400 ? 'Graduate!' : week >= 12 ? `Promote to ${level + 100}L` : 'Next week'}{' '}
+            <ArrowRight className="size-3.5" />
           </button>
           <button
             type="button"
             onClick={() => {
               resetSemester();
-              toast.success('Semester reset to Week 1.');
+              toast.success('Started a fresh 100L run.');
             }}
-            title="Reset semester"
+            title="Reset to 100L Week 1"
             className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-2 text-xs text-slate-300 hover:bg-white/10"
           >
             <RotateCcw className="size-3.5" />
           </button>
         </div>
       </div>
+
+      {graduated && (
+        <section className="rounded-2xl border-2 border-secondary bg-gradient-to-r from-[#0f2f24] to-[#111a2e] p-5 shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <GraduationCap className="size-8 text-primary" />
+              <div>
+                <h2 className="font-display text-xl font-extrabold text-white">
+                  Happy Convocation at Oduduwa Hall!
+                </h2>
+                <p className="text-xs text-slate-200">
+                  {avatar.name} graduated from {avatar.department} with{' '}
+                  <strong className="text-primary">{getDegreeClass(cgpa)}</strong> ({cgpa.toFixed(2)} CGPA) and{' '}
+                  <strong className="text-secondary">{clout} Clout</strong>.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                resetSemester();
+                toast.success('New 100L session started!');
+              }}
+              className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
+            >
+              Play New Degree Run
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Active Campus Dilemma Banner */}
       {activeDilemma && (
@@ -202,17 +256,41 @@ function CampusLifePlayPage() {
         </section>
       )}
 
-      {/* Live Gauges */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* Live Gauges (5 metrics including Health) */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <div className="rounded-xl border border-border bg-card p-3.5">
           <span className="text-[11px] text-slate-400">CGPA</span>
           <p className="font-display text-xl font-extrabold text-white">
-            {cgpa.toFixed(2)} / 5.00
+            {cgpa.toFixed(2)}
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-3.5">
           <span className="text-[11px] text-slate-400">Energy</span>
           <p className="font-display text-xl font-extrabold text-emerald-400">{energy}%</p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[11px] text-slate-400">Health</span>
+            <p
+              className={`font-display text-xl font-extrabold ${
+                health < 35 ? 'text-red-400' : 'text-sky-400'
+              }`}
+            >
+              {health}%
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const res = visitHealthCentre();
+              if (res.ok) toast.success(res.message);
+              else toast.error(res.message);
+            }}
+            title="Visit OAU Health Centre (₦PC 350)"
+            className="rounded-lg border border-sky-400/40 bg-sky-400/10 p-1.5 text-sky-300 hover:bg-sky-400/20"
+          >
+            <HeartPulse className="size-4" />
+          </button>
         </div>
         <div className="rounded-xl border border-border bg-card p-3.5">
           <span className="text-[11px] text-slate-400">Campus Coins</span>
@@ -307,6 +385,156 @@ function CampusLifePlayPage() {
           ))}
         </div>
       </section>
+
+      {/* Housing & Gear + Campus Squad */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Home className="size-4 text-primary" />
+              <h2 className="font-display text-base font-bold text-white">
+                Hostel &amp; Lifestyle
+              </h2>
+            </div>
+            <span className="text-[11px] font-semibold text-secondary">
+              Rent: ₦PC {currentHousing.weeklyRent}/wk
+            </span>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            {HOUSING_TIERS.map((tier) => {
+              const active = tier.id === housingId;
+              return (
+                <div
+                  key={tier.id}
+                  className={`rounded-xl border p-3 text-xs ${
+                    active
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border bg-background/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-bold text-white">{tier.name}</span>
+                    <span className="text-[10px] text-slate-400">
+                      ₦PC {tier.weeklyRent}/wk
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">{tier.perk}</p>
+                  <button
+                    type="button"
+                    disabled={active}
+                    onClick={() => {
+                      const res = upgradeHousing(tier.id);
+                      if (res.ok) toast.success(res.message);
+                      else toast.error(res.message);
+                    }}
+                    className={
+                      active
+                        ? 'mt-2 w-full rounded-lg bg-primary/20 py-1 text-[11px] font-bold text-primary'
+                        : 'mt-2 w-full rounded-lg bg-primary py-1 text-[11px] font-bold text-primary-foreground'
+                    }
+                  >
+                    {active ? 'Current Home' : `Move in (₦PC ${tier.unlockCost})`}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="pt-2 border-t border-border space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+              <Laptop className="size-3.5 text-secondary" />
+              <span>Campus Gear</span>
+            </div>
+            <div className="grid gap-2">
+              {CAMPUS_GEAR.map((g) => {
+                const owned = ownedGear.includes(g.id);
+                return (
+                  <div
+                    key={g.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background/50 px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-white">{g.name}</p>
+                      <p className="text-[10px] text-slate-400">{g.perk}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={owned}
+                      onClick={() => {
+                        const res = buyGear(g.id);
+                        if (res.ok) toast.success(res.message);
+                        else toast.error(res.message);
+                      }}
+                      className={
+                        owned
+                          ? 'rounded-lg bg-secondary/20 px-2.5 py-1 text-[11px] font-bold text-secondary'
+                          : 'rounded-lg bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground'
+                      }
+                    >
+                      {owned ? 'Owned' : `₦PC ${g.price}`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-border bg-card p-5 space-y-3">
+          <div className="flex items-center gap-2">
+            <Users className="size-4 text-secondary" />
+            <h2 className="font-display text-base font-bold text-white">
+              Campus Squad &amp; Connections
+            </h2>
+          </div>
+          <p className="text-xs text-slate-400">
+            Hang out with campus allies to reach Level 3+ and unlock passive weekly perks.
+          </p>
+          <div className="space-y-2.5">
+            {CAMPUS_CONTACTS.map((c) => {
+              const lvl = relationships[c.id] ?? 1;
+              return (
+                <div
+                  key={c.id}
+                  className="rounded-xl border border-border bg-background/50 p-3 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-bold text-white">{c.name}</p>
+                      <p className="text-[10px] text-secondary">
+                        {c.role} · {c.location}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={lvl >= 5}
+                      onClick={() => {
+                        const res = hangoutWithContact(c.id);
+                        if (res.ok) toast.success(res.message);
+                        else toast.error(res.message);
+                      }}
+                      className={
+                        lvl >= 5
+                          ? 'rounded-lg bg-secondary/20 px-2.5 py-1 text-[11px] font-bold text-secondary'
+                          : 'rounded-lg bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground'
+                      }
+                    >
+                      {lvl >= 5 ? 'Max (5/5)' : `Link up (₦PC ${c.hangoutCost})`}
+                    </button>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="text-[10px] text-slate-400">{c.perk}</span>
+                    <span className="shrink-0 text-[10px] font-bold text-primary">
+                      Lvl {lvl}/5
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
 
       {/* Campus Hustles & Backpack Supplies */}
       <div className="grid gap-6 lg:grid-cols-2">

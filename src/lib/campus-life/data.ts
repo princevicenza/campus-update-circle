@@ -993,3 +993,194 @@ export const BACKPACK_CATALOG: BackpackItemSpec[] = [
     effectLabel: '+14% Energy',
   },
 ];
+
+export interface HousingTier {
+  id: string;
+  name: string;
+  zone: string;
+  weeklyRent: number;
+  unlockCost: number;
+  energyBonus: number;
+  healthBonus: number;
+  perk: string;
+}
+
+export const HOUSING_TIERS: HousingTier[] = [
+  {
+    id: 'hall-8-man',
+    name: '8-Man Hall Room',
+    zone: 'Awo / Moremi / Fajuyi',
+    weeklyRent: 150,
+    unlockCost: 0,
+    energyBonus: 0,
+    healthBonus: 0,
+    perk: 'Cheap & lively, but noisy before 8 AM lectures.',
+  },
+  {
+    id: 'hall-4-man',
+    name: '4-Man Quiet Block',
+    zone: 'Angola / Mozambique',
+    weeklyRent: 350,
+    unlockCost: 1200,
+    energyBonus: 6,
+    healthBonus: 4,
+    perk: '+6% weekly Energy & +4% Health recovery.',
+  },
+  {
+    id: 'mayfair-selfcon',
+    name: 'Mayfair Self-Con',
+    zone: 'Mayfair, Ile-Ife',
+    weeklyRent: 700,
+    unlockCost: 2800,
+    energyBonus: 12,
+    healthBonus: 8,
+    perk: 'Private kitchen & quiet nights (+12% Energy, +8% Health).',
+  },
+  {
+    id: 'damico-lodge',
+    name: 'Damico Executive Lodge',
+    zone: 'Damico Estate',
+    weeklyRent: 1100,
+    unlockCost: 5000,
+    energyBonus: 18,
+    healthBonus: 12,
+    perk: '24/7 solar & study desk (+18% Energy, +12% Health).',
+  },
+];
+
+export interface CampusGearItem {
+  id: string;
+  name: string;
+  price: number;
+  perk: string;
+  cgpaBonus: number;
+  cloutBonus: number;
+}
+
+export const CAMPUS_GEAR: CampusGearItem[] = [
+  {
+    id: 'power-bank',
+    name: '30,000mAh Inverter Bank',
+    price: 1500,
+    perk: 'Survive ETF TDB power outages (+0.03 CGPA/wk)',
+    cgpaBonus: 0.03,
+    cloutBonus: 1,
+  },
+  {
+    id: 'campus-bicycle',
+    name: 'Campus Bicycle',
+    price: 2200,
+    perk: 'Beat Main Gate korope queues (+4 Clout/wk)',
+    cgpaBonus: 0,
+    cloutBonus: 4,
+  },
+  {
+    id: 'study-laptop',
+    name: 'Refurbished ThinkPad',
+    price: 4200,
+    perk: 'Code, type lab reports & tutor faster (+0.05 CGPA/wk)',
+    cgpaBonus: 0.05,
+    cloutBonus: 3,
+  },
+];
+
+export interface CampusContact {
+  id: string;
+  name: string;
+  role: string;
+  location: string;
+  perk: string;
+  hangoutCost: number;
+}
+
+export const CAMPUS_CONTACTS: CampusContact[] = [
+  {
+    id: 'segun-roomie',
+    name: 'Segun (Roommate)',
+    role: 'Hall Mate · Mechanical Eng.',
+    location: 'Awolowo Hall',
+    perk: 'At Level 3+, wakes you up for 8 AMs (+5% Energy)',
+    hangoutCost: 200,
+  },
+  {
+    id: 'amaka-tdb',
+    name: 'Amaka (TDB Partner)',
+    role: 'Scholar · Computer Science',
+    location: 'Hezekiah Library',
+    perk: 'At Level 3+, saves front-row TDB seats (+0.04 CGPA)',
+    hangoutCost: 250,
+  },
+  {
+    id: 'bola-acj',
+    name: 'Bola (ACJ Editor)',
+    role: 'Campus Press · Law',
+    location: 'SUB Freedom Square',
+    perk: 'At Level 3+, boosts your SUG & Desk Clout (+6 Clout)',
+    hangoutCost: 300,
+  },
+  {
+    id: 'mama-buka',
+    name: 'Mama Buka',
+    role: 'Chief Chef · Old Buka',
+    location: 'Old Buka',
+    perk: 'At Level 3+, adds extra meat & plantain (+8% Health)',
+    hangoutCost: 350,
+  },
+];
+
+export interface WalkErrand {
+  id: string;
+  npcName: string;
+  prompt: string;
+  targetLandmarkId: string;
+  targetLabel: string;
+  rewardCoins: number;
+  rewardClout: number;
+}
+
+export const WALK_ERRANDS: WalkErrand[] = [
+  {
+    id: 'handout-etf',
+    npcName: 'Tunde',
+    prompt: '“Abeg help me drop this CSC 201 handout at ETF / LT!”',
+    targetLandmarkId: 'lecture-theatres',
+    targetLabel: 'ETF / LT',
+    rewardCoins: 450,
+    rewardClout: 6,
+  },
+  {
+    id: 'flash-sub',
+    npcName: 'Seyi',
+    prompt: '“Can you deliver this campaign flash drive to SUB?”',
+    targetLandmarkId: 'sub',
+    targetLabel: 'SUB',
+    rewardCoins: 500,
+    rewardClout: 8,
+  },
+  {
+    id: 'notes-library',
+    npcName: 'Kemi',
+    prompt: '“Please drop my past-question folder at Hezekiah Library!”',
+    targetLandmarkId: 'library',
+    targetLabel: 'Library',
+    rewardCoins: 400,
+    rewardClout: 5,
+  },
+  {
+    id: 'jersey-sports',
+    npcName: 'Chidi',
+    prompt: '“Take these Dean’s Cup jerseys over to Sports Complex!”',
+    targetLandmarkId: 'sports-complex',
+    targetLabel: 'Sports Complex',
+    rewardCoins: 550,
+    rewardClout: 9,
+  },
+];
+
+export function getDegreeClass(cgpa: number): string {
+  if (cgpa >= 4.5) return 'First Class Honours';
+  if (cgpa >= 3.5) return 'Second Class Upper (2:1)';
+  if (cgpa >= 2.4) return 'Second Class Lower (2:2)';
+  if (cgpa >= 1.5) return 'Third Class';
+  return 'Pass';
+}

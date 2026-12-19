@@ -3,13 +3,19 @@ import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import {
   BACKPACK_CATALOG,
+  CAMPUS_CONTACTS,
   CAMPUS_DILEMMAS,
+  CAMPUS_GEAR,
   CAMPUS_HUSTLES,
   CAMPUS_LANDMARKS,
   GOVERNANCE_DESKS,
+  HOUSING_TIERS,
   SIMULATOR_ACTIONS,
+  WALK_ERRANDS,
+  getDegreeClass,
   type CampusChoice,
   type CampusDilemma,
+  type WalkErrand,
 } from './data';
 
 const STORAGE_KEY = 'campulse_life_state_v1';
@@ -31,11 +37,17 @@ export interface FeedEntry {
 
 interface PersistedLifeState {
   campus: CampusChoice;
+  level: 100 | 200 | 300 | 400;
+  graduated: boolean;
   week: number;
   cgpa: number;
   energy: number;
+  health: number;
   coins: number;
   clout: number;
+  housingId: string;
+  ownedGear: string[];
+  relationships: Record<string, number>;
   savedEventIds: string[];
   tdbUserRatings: Record<string, number>;
   backpack: string[];
@@ -48,15 +60,27 @@ interface PersistedLifeState {
   penaltyWins: number;
   quizCorrect: number;
   activeDilemma: CampusDilemma | null;
+  activeErrand: WalkErrand | null;
 }
 
 const DEFAULT_STATE: PersistedLifeState = {
   campus: 'OAU · Ile-Ife',
+  level: 100,
+  graduated: false,
   week: 1,
   cgpa: 3.5,
   energy: 80,
+  health: 88,
   coins: 500,
   clout: 50,
+  housingId: 'hall-8-man',
+  ownedGear: [],
+  relationships: {
+    'segun-roomie': 1,
+    'amaka-tdb': 1,
+    'bola-acj': 1,
+    'mama-buka': 1,
+  },
   savedEventIds: [],
   tdbUserRatings: {},
   backpack: ['Past Questions Pack', 'SUB Meat Pie'],
@@ -73,7 +97,7 @@ const DEFAULT_STATE: PersistedLifeState = {
     {
       id: 'init-1',
       week: 1,
-      text: 'Arrived on campus for Week 1. Course registration & hall clearance underway!',
+      text: 'Arrived on campus for 100L Week 1. Course registration & hall clearance underway!',
     },
   ],
   sugVote: null,
@@ -82,6 +106,7 @@ const DEFAULT_STATE: PersistedLifeState = {
   penaltyWins: 0,
   quizCorrect: 0,
   activeDilemma: null,
+  activeErrand: null,
 };
 
 function clamp(val: number, min: number, max: number) {
@@ -108,6 +133,12 @@ interface CampusLifeContextValue extends PersistedLifeState {
   runHustle: (hustleId: string) => { ok: boolean; message: string };
   useBackpackItem: (index: number) => { ok: boolean; message: string };
   buyBackpackItem: (itemName: string) => { ok: boolean; message: string };
+  upgradeHousing: (housingId: string) => { ok: boolean; message: string };
+  buyGear: (gearId: string) => { ok: boolean; message: string };
+  hangoutWithContact: (contactId: string) => { ok: boolean; message: string };
+  visitHealthCentre: () => { ok: boolean; message: string };
+  acceptRandomErrand: () => { ok: boolean; message: string };
+  takeKoropeTo: (landmarkId: string) => { ok: boolean; message: string };
   movePlayer: (dx: number, dy: number) => void;
   visitLandmark: (landmarkId: string) => { ok: boolean; message: string };
   updateAvatar: (patch: Partial<StudentAvatar>) => void;
@@ -127,7 +158,6 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
   const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>('local');
   const cloudLoadedForUser = useRef<string | null>(null);
 
-  // 1. Hydrate from localStorage on mount
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -138,6 +168,7 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
           ...parsed,
           avatar: { ...prev.avatar, ...(parsed.avatar ?? {}) },
           playerPos: { ...prev.playerPos, ...(parsed.playerPos ?? {}) },
+          relationships: { ...prev.relationships, ...(parsed.relationships ?? {}) },
         }));
       }
     } catch {
@@ -146,7 +177,6 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
   }, []);
 
-  // 2. Hydrate from Supabase user_metadata when signed in
   useEffect(() => {
     if (!hydrated) return;
     if (!user) {
@@ -164,12 +194,12 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
         ...remote,
         avatar: { ...prev.avatar, ...(remote.avatar ?? {}) },
         playerPos: { ...prev.playerPos, ...(remote.playerPos ?? {}) },
+        relationships: { ...prev.relationships, ...(remote.relationships ?? {}) },
       }));
     }
     setSyncStatus('synced');
   }, [user, hydrated]);
 
-  // 3. Persist to localStorage & debounced Supabase user_metadata sync
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -230,16 +260,22 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
     const action = SIMULATOR_ACTIONS.find((a) => a.id === actionId);
     if (!action) return { ok: false, message: 'Unknown action.' };
     if (action.coinsDelta < 0 && state.coins + action.coinsDelta < 0) {
-      return { ok: false, message: 'Not enough Campus Coins (₦PC).' };
+      return { ok: false, message: 'Sapa alert! Not enough Campus Coins (₦PC).' };
     }
     if (action.energyDelta < 0 && state.energy < Math.abs(action.energyDelta)) {
       return { ok: false, message: 'Energy too low — eat at Buka or use a backpack snack!' };
     }
+    if (state.health < 20 && action.energyDelta < 0) {
+      return { ok: false, message: 'Health critical! Visit the Campus Health Centre first.' };
+    }
+
+    const healthDelta = actionId === 'tdb-night' ? -6 : actionId === 'daily-reset' ? 6 : 0;
 
     setState((prev) => ({
       ...prev,
       cgpa: Number(clamp(prev.cgpa + action.cgpaDelta, 0.5, 5.0).toFixed(2)),
       energy: clamp(prev.energy + action.energyDelta, 0, 100),
+      health: clamp(prev.health + healthDelta, 0, 100),
       coins: Math.max(0, prev.coins + action.coinsDelta),
       clout: Math.max(0, prev.clout + action.cloutDelta),
       feed: pushLog(prev, action.logText),
@@ -249,20 +285,85 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
   }
 
   function advanceWeek(): { ok: boolean; message: string } {
-    if (state.week >= 12) {
-      return { ok: false, message: 'Week 12 reached! Reset semester to start a fresh run.' };
+    if (state.graduated) {
+      return { ok: false, message: 'You have already graduated! Reset to start a new 100L run.' };
     }
-    const nextWeek = state.week + 1;
+
+    const housing =
+      HOUSING_TIERS.find((h) => h.id === state.housingId) ?? HOUSING_TIERS[0];
+    const gearCgpa = state.ownedGear.reduce((sum, gid) => {
+      const g = CAMPUS_GEAR.find((item) => item.id === gid);
+      return sum + (g?.cgpaBonus ?? 0);
+    }, 0);
+    const gearClout = state.ownedGear.reduce((sum, gid) => {
+      const g = CAMPUS_GEAR.find((item) => item.id === gid);
+      return sum + (g?.cloutBonus ?? 0);
+    }, 0);
+
+    const amakaLvl = state.relationships['amaka-tdb'] ?? 1;
+    const bolaLvl = state.relationships['bola-acj'] ?? 1;
+    const segunLvl = state.relationships['segun-roomie'] ?? 1;
+    const mamaLvl = state.relationships['mama-buka'] ?? 1;
+
+    const squadCgpa = amakaLvl >= 3 ? 0.04 : 0;
+    const squadClout = bolaLvl >= 3 ? 6 : 0;
+    const squadEnergy = segunLvl >= 3 ? 5 : 0;
+    const squadHealth = mamaLvl >= 3 ? 8 : 0;
+
+    // Weekly allowance minus housing rent
+    const netAllowance = 450 - housing.weeklyRent;
     const dilemma = pickRandomDilemma(state.activeDilemma?.id);
+
+    if (state.week >= 12) {
+      if (state.level < 400) {
+        const nextLevel = (state.level + 100) as 200 | 300 | 400;
+        setState((prev) => ({
+          ...prev,
+          level: nextLevel,
+          week: 1,
+          energy: clamp(prev.energy + 25 + housing.energyBonus + squadEnergy, 0, 100),
+          health: clamp(prev.health + 15 + housing.healthBonus + squadHealth, 0, 100),
+          coins: Math.max(0, prev.coins + 600 + netAllowance),
+          cgpa: Number(clamp(prev.cgpa + gearCgpa + squadCgpa, 0.5, 5.0).toFixed(2)),
+          clout: prev.clout + gearClout + squadClout + 15,
+          activeDilemma: dilemma,
+          feed: pushLog(
+            prev,
+            `Promoted to ${nextLevel} Level! (+₦PC 600 session bonus, +15 Clout)`,
+          ),
+        }));
+        return { ok: true, message: `Promoted to ${nextLevel} Level! Week 1 begins.` };
+      }
+
+      const degree = getDegreeClass(state.cgpa);
+      setState((prev) => ({
+        ...prev,
+        graduated: true,
+        clout: prev.clout + 100,
+        feed: pushLog(
+          prev,
+          `Convocation at Oduduwa Hall! Graduated with ${degree} (${prev.cgpa.toFixed(2)} CGPA)!`,
+        ),
+      }));
+      return { ok: true, message: `Convocation! Graduated with ${degree}!` };
+    }
+
+    const nextWeek = state.week + 1;
     setState((prev) => ({
       ...prev,
       week: nextWeek,
-      energy: clamp(prev.energy + 15, 0, 100),
-      coins: prev.coins + 400,
+      energy: clamp(prev.energy + 12 + housing.energyBonus + squadEnergy, 0, 100),
+      health: clamp(prev.health + housing.healthBonus + squadHealth - 3, 0, 100),
+      coins: Math.max(0, prev.coins + netAllowance),
+      cgpa: Number(clamp(prev.cgpa + gearCgpa + squadCgpa, 0.5, 5.0).toFixed(2)),
+      clout: prev.clout + gearClout + squadClout,
       activeDilemma: dilemma,
-      feed: pushLog(prev, `Advanced to Week ${nextWeek}. Received ₦PC 400 weekly allowance.`),
+      feed: pushLog(
+        prev,
+        `Week ${nextWeek} (${prev.level}L): Net allowance ${netAllowance >= 0 ? `+₦PC ${netAllowance}` : `-₦PC ${Math.abs(netAllowance)}`} after ${housing.name} rent.`,
+      ),
     }));
-    return { ok: true, message: `Welcome to Week ${nextWeek}! (+₦PC 400 & new campus moment)` };
+    return { ok: true, message: `${state.level}L Week ${nextWeek} · New campus moment!` };
   }
 
   function triggerDilemma() {
@@ -359,6 +460,116 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
     return { ok: true, message: `Added ${spec.name} to your backpack!` };
   }
 
+  function upgradeHousing(housingId: string): { ok: boolean; message: string } {
+    const target = HOUSING_TIERS.find((h) => h.id === housingId);
+    if (!target) return { ok: false, message: 'Housing option not found.' };
+    if (state.housingId === target.id) {
+      return { ok: false, message: `Already living in ${target.name}.` };
+    }
+    if (state.coins < target.unlockCost) {
+      return { ok: false, message: `Need ₦PC ${target.unlockCost} move-in fee.` };
+    }
+
+    setState((prev) => ({
+      ...prev,
+      housingId: target.id,
+      coins: prev.coins - target.unlockCost,
+      clout: prev.clout + 10,
+      feed: pushLog(prev, `Moved into ${target.name} (${target.zone})!`),
+    }));
+    return { ok: true, message: `Moved into ${target.name}!` };
+  }
+
+  function buyGear(gearId: string): { ok: boolean; message: string } {
+    const gear = CAMPUS_GEAR.find((g) => g.id === gearId);
+    if (!gear) return { ok: false, message: 'Gear not found.' };
+    if (state.ownedGear.includes(gear.id)) {
+      return { ok: false, message: `Already own ${gear.name}.` };
+    }
+    if (state.coins < gear.price) {
+      return { ok: false, message: `Need ₦PC ${gear.price} for ${gear.name}.` };
+    }
+
+    setState((prev) => ({
+      ...prev,
+      coins: prev.coins - gear.price,
+      ownedGear: [...prev.ownedGear, gear.id],
+      feed: pushLog(prev, `Bought ${gear.name} — ${gear.perk}.`),
+    }));
+    return { ok: true, message: `Purchased ${gear.name}!` };
+  }
+
+  function hangoutWithContact(contactId: string): { ok: boolean; message: string } {
+    const contact = CAMPUS_CONTACTS.find((c) => c.id === contactId);
+    if (!contact) return { ok: false, message: 'Contact not found.' };
+    const current = state.relationships[contact.id] ?? 1;
+    if (current >= 5) {
+      return { ok: false, message: `${contact.name} is already at max friendship (5/5)!` };
+    }
+    if (state.coins < contact.hangoutCost) {
+      return { ok: false, message: `Need ₦PC ${contact.hangoutCost} to link up.` };
+    }
+
+    const nextLvl = current + 1;
+    setState((prev) => ({
+      ...prev,
+      coins: prev.coins - contact.hangoutCost,
+      clout: prev.clout + 4,
+      relationships: { ...prev.relationships, [contact.id]: nextLvl },
+      feed: pushLog(prev, `Linked up with ${contact.name} (Level ${nextLvl}/5).`),
+    }));
+    return { ok: true, message: `${contact.name} friendship reached Level ${nextLvl}/5!` };
+  }
+
+  function visitHealthCentre(): { ok: boolean; message: string } {
+    const cost = 350;
+    if (state.coins < cost) {
+      return { ok: false, message: `Need ₦PC ${cost} for Campus Health Centre checkup.` };
+    }
+    setState((prev) => ({
+      ...prev,
+      coins: prev.coins - cost,
+      health: clamp(prev.health + 35, 0, 100),
+      energy: clamp(prev.energy + 20, 0, 100),
+      feed: pushLog(prev, 'Visited OAU Health Centre (+35% Health, +20% Energy).'),
+    }));
+    return { ok: true, message: 'Recovered at OAU Health Centre! (+35% Health, +20% Energy)' };
+  }
+
+  function acceptRandomErrand(): { ok: boolean; message: string } {
+    if (state.activeErrand) {
+      return {
+        ok: false,
+        message: `Already delivering for ${state.activeErrand.npcName} → ${state.activeErrand.targetLabel}!`,
+      };
+    }
+    const errand = WALK_ERRANDS[Math.floor(Math.random() * WALK_ERRANDS.length)];
+    setState((prev) => ({
+      ...prev,
+      activeErrand: errand,
+      feed: pushLog(prev, `Accepted errand from ${errand.npcName} → ${errand.targetLabel}.`),
+    }));
+    return {
+      ok: true,
+      message: `${errand.npcName}: ${errand.prompt} (Go to ${errand.targetLabel})`,
+    };
+  }
+
+  function takeKoropeTo(landmarkId: string): { ok: boolean; message: string } {
+    const lm = CAMPUS_LANDMARKS.find((l) => l.id === landmarkId);
+    if (!lm) return { ok: false, message: 'Stop not found.' };
+    if (state.coins < 100) {
+      return { ok: false, message: 'Need ₦PC 100 for korope shuttle fare!' };
+    }
+    setState((prev) => ({
+      ...prev,
+      coins: prev.coins - 100,
+      playerPos: { x: lm.x, y: lm.y },
+      feed: pushLog(prev, `Took a yellow korope to ${lm.shortName} (₦PC 100).`),
+    }));
+    return { ok: true, message: `Korope dropped you at ${lm.shortName} (-₦PC 100).` };
+  }
+
   function movePlayer(dx: number, dy: number) {
     setState((prev) => ({
       ...prev,
@@ -372,6 +583,26 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
   function visitLandmark(landmarkId: string): { ok: boolean; message: string } {
     const landmark = CAMPUS_LANDMARKS.find((l) => l.id === landmarkId);
     if (!landmark) return { ok: false, message: 'Landmark not found.' };
+
+    // Check if an active walk errand finishes here
+    if (state.activeErrand && state.activeErrand.targetLandmarkId === landmark.id) {
+      const errand = state.activeErrand;
+      setState((prev) => ({
+        ...prev,
+        playerPos: { x: landmark.x, y: landmark.y },
+        coins: prev.coins + errand.rewardCoins,
+        clout: prev.clout + errand.rewardClout,
+        activeErrand: null,
+        feed: pushLog(
+          prev,
+          `Delivered ${errand.npcName}'s errand to ${landmark.shortName}! (+₦PC ${errand.rewardCoins}, +${errand.rewardClout} Clout)`,
+        ),
+      }));
+      return {
+        ok: true,
+        message: `Errand complete at ${landmark.shortName}! +₦PC ${errand.rewardCoins} & +${errand.rewardClout} Clout`,
+      };
+    }
 
     const cost = landmark.coinCost ?? 0;
     if (cost > 0 && state.coins < cost) {
@@ -485,6 +716,12 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
         runHustle,
         useBackpackItem,
         buyBackpackItem,
+        upgradeHousing,
+        buyGear,
+        hangoutWithContact,
+        visitHealthCentre,
+        acceptRandomErrand,
+        takeKoropeTo,
         movePlayer,
         visitLandmark,
         updateAvatar,

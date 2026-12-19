@@ -41,7 +41,7 @@ const MOBILE_TABS = [
 const CAMPUSES: CampusChoice[] = ['OAU · Ile-Ife', 'UI · Ibadan', 'UNILAG · Akoka'];
 
 export function CampusLifeShell({ children }: { children: ReactNode }) {
-  const { campus, setCampus, week, coins, clout, syncStatus, isSignedIn } = useCampusLife();
+  const { campus, setCampus, level, week, coins, clout, syncStatus, isSignedIn } = useCampusLife();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   function isActive(to: string, exact: boolean) {
@@ -82,7 +82,7 @@ export function CampusLifeShell({ children }: { children: ReactNode }) {
               </select>
             </label>
             <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-secondary/15 px-2.5 py-0.5 text-[11px] font-semibold text-secondary">
-              Wk {week}/12 · ₦PC {coins} · {clout} Clout
+              {level}L · Wk {week}/12 · ₦PC {coins} · {clout} Clout
             </span>
             <span
               title={

@@ -6,8 +6,11 @@ interface CampusWalkCanvasProps {
   playerPos: { x: number; y: number };
   avatar: StudentAvatar;
   activeLandmark: CampusLandmark | null;
+  errandTargetId?: string | null;
   onMoveTo: (x: number, y: number) => void;
   onVisitLandmark: (landmarkId: string) => void;
+  onTalkNpc?: () => void;
+  onHailKorope?: () => void;
 }
 
 interface NpcWalker {
@@ -256,14 +259,20 @@ export function CampusWalkCanvas({
   playerPos,
   avatar,
   activeLandmark,
+  errandTargetId,
   onMoveTo,
   onVisitLandmark,
+  onTalkNpc,
+  onHailKorope,
 }: CampusWalkCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const targetRef = useRef(playerPos);
   const smoothPosRef = useRef(playerPos);
   const avatarRef = useRef(avatar);
   const activeLandmarkRef = useRef(activeLandmark);
+  const errandTargetRef = useRef(errandTargetId ?? null);
+  const npcPositionsRef = useRef<Array<{ x: number; y: number }>>([]);
+  const shuttlePositionsRef = useRef<Array<{ x: number; y: number }>>([]);
 
   useEffect(() => {
     targetRef.current = playerPos;
@@ -276,6 +285,10 @@ export function CampusWalkCanvas({
   useEffect(() => {
     activeLandmarkRef.current = activeLandmark;
   }, [activeLandmark]);
+
+  useEffect(() => {
+    errandTargetRef.current = errandTargetId ?? null;
+  }, [errandTargetId]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -466,10 +479,13 @@ export function CampusWalkCanvas({
           }
         }
 
-        if (isActive) {
+        if (isActive || lm.id === errandTargetRef.current) {
           const pulse = 18 + Math.sin(t * 5) * 3;
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
-          ctx.lineWidth = 2;
+          ctx.strokeStyle =
+            lm.id === errandTargetRef.current
+              ? 'rgba(16, 185, 129, 0.95)'
+              : 'rgba(250, 204, 21, 0.85)';
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
           ctx.arc(bx, by, pulse, 0, Math.PI * 2);
           ctx.stroke();
@@ -506,8 +522,10 @@ export function CampusWalkCanvas({
         };
       };
 
+      const liveShuttles: Array<{ x: number; y: number }> = [];
       for (const sp of [shuttleProgress1, shuttleProgress2]) {
         const pos = sampleRoad(sp);
+        liveShuttles.push(pos);
         const sx = toX(pos.x);
         const sy = toY(pos.y);
         ctx.save();
@@ -523,8 +541,10 @@ export function CampusWalkCanvas({
         ctx.fillRect(1, -4, 5, 4);
         ctx.restore();
       }
+      shuttlePositionsRef.current = liveShuttles;
 
       // 7. Animated NPC Students walking around campus
+      const liveNpcs: Array<{ x: number; y: number }> = [];
       for (const npc of npcs) {
         npc.progress += npc.speed;
         if (npc.progress >= 1) {
@@ -535,6 +555,7 @@ export function CampusWalkCanvas({
         const b = npc.waypoints[(npc.segment + 1) % npc.waypoints.length];
         const nx = a.x + (b.x - a.x) * npc.progress;
         const ny = a.y + (b.y - a.y) * npc.progress;
+        liveNpcs.push({ x: nx, y: ny });
         drawPerson(ctx, toX(nx), toY(ny), {
           skin: npc.skin,
           shirt: npc.shirt,
@@ -544,6 +565,7 @@ export function CampusWalkCanvas({
           bubble: Math.sin(t * 0.7 + npc.id * 2) > 0.45 ? npc.bubble : undefined,
         });
       }
+      npcPositionsRef.current = liveNpcs;
 
       // 8. Player Avatar
       const av = avatarRef.current;
@@ -580,7 +602,25 @@ export function CampusWalkCanvas({
     const clickX = ((e.clientX - rect.left) / rect.width) * 100;
     const clickY = ((e.clientY - rect.top) / rect.height) * 100;
 
-    // If clicked directly on a landmark, visit it; otherwise walk there smoothly
+    // 1. Check if clicked a Korope shuttle
+    const hitShuttle = shuttlePositionsRef.current.some(
+      (s) => Math.hypot(s.x - clickX, s.y - clickY) <= 4.5,
+    );
+    if (hitShuttle && onHailKorope) {
+      onHailKorope();
+      return;
+    }
+
+    // 2. Check if clicked a walking NPC student
+    const hitNpc = npcPositionsRef.current.some(
+      (n) => Math.hypot(n.x - clickX, n.y - clickY) <= 4.5,
+    );
+    if (hitNpc && onTalkNpc) {
+      onTalkNpc();
+      return;
+    }
+
+    // 3. If clicked directly on a landmark, visit it; otherwise walk there smoothly
     const hit = CAMPUS_LANDMARKS.find(
       (lm) => Math.hypot(lm.x - clickX, lm.y - clickY) <= 5.5,
     );

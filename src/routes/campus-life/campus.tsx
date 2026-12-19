@@ -47,10 +47,14 @@ function CampusLifeWalkPage() {
     visitLandmark,
     backpack,
     useBackpackItem,
+    activeErrand,
+    acceptRandomErrand,
+    takeKoropeTo,
     avatar,
     updateAvatar,
   } = useCampusLife();
   const [mapMode, setMapMode] = useState<'campus' | 'osm'>('campus');
+  const [koropeOpen, setKoropeOpen] = useState(false);
 
   // Find nearest landmark within 12 units
   const nearby = CAMPUS_LANDMARKS.reduce<{
@@ -145,13 +149,71 @@ function CampusLifeWalkPage() {
                 playerPos={playerPos}
                 avatar={avatar}
                 activeLandmark={activeLandmark}
+                errandTargetId={activeErrand?.targetLandmarkId}
                 onMoveTo={(nx, ny) => movePlayer(nx - playerPos.x, ny - playerPos.y)}
                 onVisitLandmark={handleVisit}
+                onTalkNpc={() => {
+                  const res = acceptRandomErrand();
+                  if (res.ok) toast.success(res.message);
+                  else toast.info(res.message);
+                }}
+                onHailKorope={() => setKoropeOpen((v) => !v)}
               />
 
               <div className="pointer-events-none absolute left-3 top-3 rounded-lg border border-white/10 bg-[#0b1221]/80 px-2.5 py-1 text-[10px] font-semibold text-slate-200 backdrop-blur">
-                Click anywhere to walk · WASD / Arrows
+                Click map to walk · Click students for errands · Click yellow korope to ride
               </div>
+
+              {activeErrand && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-secondary/50 bg-secondary/15 px-3.5 py-2 text-xs">
+                  <span className="font-semibold text-white">
+                    Active Errand ({activeErrand.npcName}): Deliver to{' '}
+                    <strong className="text-secondary">{activeErrand.targetLabel}</strong> for +₦PC{' '}
+                    {activeErrand.rewardCoins}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleVisit(activeErrand.targetLandmarkId)}
+                    className="rounded-lg bg-secondary px-2.5 py-1 font-bold text-secondary-foreground"
+                  >
+                    Walk to {activeErrand.targetLabel}
+                  </button>
+                </div>
+              )}
+
+              {koropeOpen && (
+                <div className="mt-3 rounded-xl border border-primary/50 bg-card p-3 text-xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-primary">
+                      Korope Express (₦PC 100 flat fare) — Where to?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setKoropeOpen(false)}
+                      className="text-slate-400 hover:text-white"
+                    >
+                      Close
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {CAMPUS_LANDMARKS.map((lm) => (
+                      <button
+                        key={lm.id}
+                        type="button"
+                        onClick={() => {
+                          const res = takeKoropeTo(lm.id);
+                          setKoropeOpen(false);
+                          if (res.ok) toast.success(res.message);
+                          else toast.error(res.message);
+                        }}
+                        className="rounded-lg border border-border bg-background/60 px-2.5 py-1 font-semibold text-slate-200 hover:border-primary hover:text-primary"
+                      >
+                        {lm.shortName}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Directional Controls */}
               <div className="absolute bottom-3 right-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-[#0b1221]/90 p-1.5 backdrop-blur">
