@@ -11,11 +11,9 @@ import {
   AyoOloponGame,
   WhotVisualGame,
 } from '@/components/campus-life/games/HostelGames';
-import {
-  PenaltyShootoutGame,
-  TableTennisGame,
-} from '@/components/campus-life/games/SportsGames';
-import { DeansCupMatchGame } from '@/components/campus-life/games/DeansCupFootball';
+import { PenaltyShootoutGame } from '@/components/campus-life/games/SportsGames';
+import { ThreeFootballMatch } from '@/components/campus-life/games/ThreeFootball';
+import { ThreeTableTennis } from '@/components/campus-life/games/ThreeTableTennis';
 import { useCampusLife } from '@/lib/campus-life/store';
 
 export const Route = createFileRoute('/campus-life/games')({
@@ -91,22 +89,22 @@ function CampusLifeGamesPage() {
 
       {tab === 'Sports' && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <DeansCupMatchGame
+          <ThreeFootballMatch
             onWin={() => {
               recordGameWin('penalty');
-              toast.success('Won Dean’s Cup 4v4 Match! +₦PC 200 & +6 Clout');
+              toast.success('Won Dean’s Cup 3D Match! +₦PC 200 & +6 Clout');
+            }}
+          />
+          <ThreeTableTennis
+            onWin={() => {
+              recordGameWin('tennis');
+              toast.success('Won 3D Table Tennis! +₦PC 200 & +6 Clout');
             }}
           />
           <PenaltyShootoutGame
             onWin={() => {
               recordGameWin('penalty');
               toast.success('Penalty Shootout won! +₦PC 200 & +6 Clout');
-            }}
-          />
-          <TableTennisGame
-            onWin={() => {
-              recordGameWin('tennis');
-              toast.success('Won Inter-Hall Table Tennis! +₦PC 200 & +6 Clout');
             }}
           />
         </div>
