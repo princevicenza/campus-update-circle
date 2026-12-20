@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useStudent } from '@/components/campus/AuthProvider';
+import { supabase } from '@/integrations/supabase/client';
 import {
   INITIAL_ITEMS,
   INITIAL_RUNNER_JOBS,
@@ -8,10 +10,16 @@ import {
   type EscrowOrder,
   type MarketItem,
   type MarketShop,
+  type MarketZoneId,
+  type OrderStatus,
   type RunnerJob,
 } from './data';
 
 const STORAGE_KEY = 'campulse_market_state_v1';
+
+// Helper for querying newly-migrated Market tables before Supabase types.ts is regenerated
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabase as any;
 
 interface PersistedState {
   walletBalance: number;
@@ -34,6 +42,7 @@ const DEFAULT_STATE: PersistedState = {
 };
 
 interface MarketContextValue extends PersistedState {
+  supabaseSynced: boolean;
   topUpDemoWallet: (amount?: number) => void;
   dismissAnnouncement: () => void;
   addToCart: (itemId: string, quantity?: number) => void;
@@ -51,21 +60,115 @@ interface MarketContextValue extends PersistedState {
     items: EscrowOrder['items'];
     total: number;
     runnerFee: number;
+    shopId?: string;
+    buyerEmail?: string;
   }) => EscrowOrder;
+  markOrderReady: (orderId: string) => void;
   verifyOrderPin: (orderId: string, enteredPin: string) => boolean;
   registerShop: (shop: Omit<MarketShop, 'id' | 'rating' | 'verified' | 'isOpen'>) => MarketShop;
+  updateShopPayout: (
+    shopId: string,
+    payout: { bankName: string; accountNumber: string; accountName: string },
+  ) => void;
   addMarketItem: (item: Omit<MarketItem, 'id'>) => MarketItem;
   claimRunnerJob: (jobId: string) => void;
   completeRunnerJob: (jobId: string) => void;
+  uploadMarketImage: (file: File) => Promise<string>;
   resetDemoMarket: () => void;
 }
 
 const MarketContext = createContext<MarketContextValue | null>(null);
 
+function mapShopRow(r: Record<string, unknown>): MarketShop {
+  return {
+    id: String(r.id),
+    ownerId: r.owner_id ? String(r.owner_id) : undefined,
+    name: String(r.name ?? ''),
+    zone: (r.zone as MarketZoneId) ?? 'new-market',
+    landmark: String(r.landmark ?? 'New Market'),
+    locationNote: String(r.location_note ?? ''),
+    bukaSpotId: r.buka_spot_id ? String(r.buka_spot_id) : undefined,
+    category: String(r.category ?? 'General'),
+    rating: Number(r.rating ?? 5),
+    verified: Boolean(r.verified ?? true),
+    isOpen: Boolean(r.is_open ?? true),
+    ownerName: String(r.owner_name ?? ''),
+    imageUrl: r.image_url ? String(r.image_url) : undefined,
+    bankName: r.bank_name ? String(r.bank_name) : undefined,
+    accountNumber: r.account_number ? String(r.account_number) : undefined,
+    accountName: r.account_name ? String(r.account_name) : undefined,
+  };
+}
+
+function mapItemRow(r: Record<string, unknown>): MarketItem {
+  return {
+    id: String(r.id),
+    shopId: String(r.shop_id),
+    sellerId: r.seller_id ? String(r.seller_id) : undefined,
+    title: String(r.title ?? ''),
+    description: String(r.description ?? ''),
+    price: Number(r.price ?? 0),
+    category: String(r.category ?? 'General'),
+    zone: (r.zone as MarketZoneId) ?? 'new-market',
+    landmark: String(r.landmark ?? 'New Market'),
+    condition: (r.condition as MarketItem['condition']) ?? 'New',
+    inStock: Boolean(r.in_stock ?? true),
+    emoji: String(r.emoji ?? '🛍️'),
+    imageUrl: r.image_url ? String(r.image_url) : undefined,
+    tags: Array.isArray(r.tags) ? r.tags.map(String) : [],
+  };
+}
+
+function mapOrderRow(r: Record<string, unknown>): EscrowOrder {
+  return {
+    id: String(r.id),
+    buyerId: r.buyer_id ? String(r.buyer_id) : undefined,
+    shopId: r.shop_id ? String(r.shop_id) : undefined,
+    createdAt: String(r.created_at ?? new Date().toISOString()),
+    items: Array.isArray(r.items) ? (r.items as EscrowOrder['items']) : [],
+    total: Number(r.total ?? 0),
+    meetupZone: String(r.meetup_zone ?? ''),
+    deliveryMode: (r.delivery_mode as 'pickup' | 'runner') ?? 'pickup',
+    runnerFee: Number(r.runner_fee ?? 0),
+    pin: String(r.pin ?? '0000'),
+    status: (r.status as OrderStatus) ?? 'escrow_held',
+  };
+}
+
+function mapJobRow(r: Record<string, unknown>): RunnerJob {
+  return {
+    id: String(r.id),
+    orderId: String(r.order_id ?? ''),
+    pickupFrom: String(r.pickup_from ?? ''),
+    dropoffTo: String(r.dropoff_to ?? ''),
+    fee: Number(r.fee ?? 500),
+    itemSummary: String(r.item_summary ?? ''),
+    status: (r.status as RunnerJob['status']) ?? 'open',
+  };
+}
+
+function mergeById<T extends { id: string }>(remote: T[], fallback: T[]): T[] {
+  if (!remote.length) return fallback;
+  const seen = new Set(remote.map((x) => x.id));
+  return [...remote, ...fallback.filter((x) => !seen.has(x.id))];
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ''));
+    reader.onerror = () => reject(new Error('Could not read image file'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export function MarketProvider({ children }: { children: ReactNode }) {
+  const { user } = useStudent();
   const [state, setState] = useState<PersistedState>(DEFAULT_STATE);
   const [hydrated, setHydrated] = useState(false);
+  const [supabaseSynced, setSupabaseSynced] = useState(false);
 
+  // 1. Hydrate localStorage cache immediately
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -90,6 +193,55 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       setHydrated(true);
     }
   }, []);
+
+  // 2. Sync live data from Supabase tables
+  useEffect(() => {
+    let active = true;
+    async function syncFromSupabase() {
+      try {
+        const [shopsRes, itemsRes] = await Promise.all([
+          db.from('market_shops').select('*').order('created_at', { ascending: false }),
+          db.from('market_items').select('*').order('created_at', { ascending: false }),
+        ]);
+
+        if (!active) return;
+        if (shopsRes.error || itemsRes.error) return;
+
+        const remoteShops = (shopsRes.data ?? []).map(mapShopRow);
+        const remoteItems = (itemsRes.data ?? []).map(mapItemRow);
+
+        let remoteOrders: EscrowOrder[] = [];
+        let remoteJobs: RunnerJob[] = [];
+
+        if (user) {
+          const [ordersRes, jobsRes] = await Promise.all([
+            db.from('market_orders').select('*').order('created_at', { ascending: false }),
+            db.from('market_runner_jobs').select('*').order('created_at', { ascending: false }),
+          ]);
+          if (!ordersRes.error) remoteOrders = (ordersRes.data ?? []).map(mapOrderRow);
+          if (!jobsRes.error) remoteJobs = (jobsRes.data ?? []).map(mapJobRow);
+        }
+
+        if (!active) return;
+        setSupabaseSynced(true);
+        setState((prev) => ({
+          ...prev,
+          shops: mergeById(remoteShops, prev.shops),
+          items: mergeById(remoteItems, prev.items),
+          orders: remoteOrders.length ? mergeById(remoteOrders, prev.orders) : prev.orders,
+          runnerJobs: remoteJobs.length
+            ? mergeById(remoteJobs, prev.runnerJobs)
+            : prev.runnerJobs,
+        }));
+      } catch {
+        // Keep local fallback when offline or unmigrated
+      }
+    }
+    void syncFromSupabase();
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -136,6 +288,34 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({ ...prev, cart: [] }));
   }
 
+  function persistOrderToSupabase(order: EscrowOrder, job?: RunnerJob, buyerEmail?: string) {
+    void db.from('market_orders').insert({
+      id: order.id,
+      buyer_id: user?.id ?? null,
+      buyer_email: buyerEmail ?? user?.email ?? null,
+      shop_id: order.shopId ?? null,
+      items: order.items,
+      total: order.total,
+      runner_fee: order.runnerFee,
+      meetup_zone: order.meetupZone,
+      delivery_mode: order.deliveryMode,
+      pin: order.pin,
+      status: order.status,
+      paystack_reference: order.id.startsWith('mkt_') ? order.id : null,
+    });
+    if (job) {
+      void db.from('market_runner_jobs').insert({
+        id: job.id,
+        order_id: job.orderId,
+        pickup_from: job.pickupFrom,
+        dropoff_to: job.dropoffTo,
+        fee: job.fee,
+        item_summary: job.itemSummary,
+        status: job.status,
+      });
+    }
+  }
+
   function checkoutEscrow(opts: {
     meetupZone: string;
     deliveryMode: 'pickup' | 'runner';
@@ -143,6 +323,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     if (!state.cart.length) {
       return { ok: false, error: 'Your cart is empty.' };
     }
+    const firstItem = state.items.find((i) => i.id === state.cart[0]?.itemId);
     const lines = state.cart
       .map((line) => {
         const item = state.items.find((i) => i.id === line.itemId);
@@ -171,6 +352,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
 
     const order: EscrowOrder = {
       id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+      buyerId: user?.id,
+      shopId: firstItem?.shopId,
       createdAt: new Date().toISOString(),
       items: lines,
       total,
@@ -181,28 +364,27 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       status: opts.deliveryMode === 'runner' ? 'runner_assigned' : 'escrow_held',
     };
 
-    const nextJobs =
+    const newJob: RunnerJob | undefined =
       opts.deliveryMode === 'runner'
-        ? [
-            {
-              id: `job-${Date.now()}`,
-              orderId: order.id,
-              pickupFrom: lines[0]?.shopName ?? 'Campus Shop',
-              dropoffTo: opts.meetupZone,
-              fee: runnerFee,
-              itemSummary: `${lines.reduce((s, l) => s + l.quantity, 0)}× ${lines[0]?.title ?? 'Order'}`,
-              status: 'open' as const,
-            },
-            ...state.runnerJobs,
-          ]
-        : state.runnerJobs;
+        ? {
+            id: `job-${Date.now()}`,
+            orderId: order.id,
+            pickupFrom: lines[0]?.shopName ?? 'Campus Shop',
+            dropoffTo: opts.meetupZone,
+            fee: runnerFee,
+            itemSummary: `${lines.reduce((s, l) => s + l.quantity, 0)}× ${lines[0]?.title ?? 'Order'}`,
+            status: 'open',
+          }
+        : undefined;
+
+    persistOrderToSupabase(order, newJob);
 
     setState((prev) => ({
       ...prev,
       walletBalance: prev.walletBalance - total,
       cart: [],
       orders: [order, ...prev.orders],
-      runnerJobs: nextJobs,
+      runnerJobs: newJob ? [newJob, ...prev.runnerJobs] : prev.runnerJobs,
     }));
 
     return { ok: true, order };
@@ -215,12 +397,16 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     items: EscrowOrder['items'];
     total: number;
     runnerFee: number;
+    shopId?: string;
+    buyerEmail?: string;
   }): EscrowOrder {
     const existing = state.orders.find((o) => o.id === opts.reference);
     if (existing) return existing;
 
     const order: EscrowOrder = {
       id: opts.reference,
+      buyerId: user?.id,
+      shopId: opts.shopId,
       createdAt: new Date().toISOString(),
       items: opts.items,
       total: opts.total,
@@ -231,30 +417,39 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       status: opts.deliveryMode === 'runner' ? 'runner_assigned' : 'escrow_held',
     };
 
-    const nextJobs =
+    const newJob: RunnerJob | undefined =
       opts.deliveryMode === 'runner'
-        ? [
-            {
-              id: `job-${Date.now()}`,
-              orderId: order.id,
-              pickupFrom: opts.items[0]?.shopName ?? 'Campus Shop',
-              dropoffTo: opts.meetupZone,
-              fee: opts.runnerFee,
-              itemSummary: `${opts.items.reduce((s, l) => s + l.quantity, 0)}× ${opts.items[0]?.title ?? 'Order'}`,
-              status: 'open' as const,
-            },
-            ...state.runnerJobs,
-          ]
-        : state.runnerJobs;
+        ? {
+            id: `job-${Date.now()}`,
+            orderId: order.id,
+            pickupFrom: opts.items[0]?.shopName ?? 'Campus Shop',
+            dropoffTo: opts.meetupZone,
+            fee: opts.runnerFee,
+            itemSummary: `${opts.items.reduce((s, l) => s + l.quantity, 0)}× ${opts.items[0]?.title ?? 'Order'}`,
+            status: 'open',
+          }
+        : undefined;
+
+    persistOrderToSupabase(order, newJob, opts.buyerEmail);
 
     setState((prev) => ({
       ...prev,
       cart: [],
       orders: [order, ...prev.orders],
-      runnerJobs: nextJobs,
+      runnerJobs: newJob ? [newJob, ...prev.runnerJobs] : prev.runnerJobs,
     }));
 
     return order;
+  }
+
+  function markOrderReady(orderId: string) {
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === orderId ? { ...o, status: 'ready_for_pickup' } : o,
+      ),
+    }));
+    void db.from('market_orders').update({ status: 'ready_for_pickup' }).eq('id', orderId);
   }
 
   function verifyOrderPin(orderId: string, enteredPin: string): boolean {
@@ -264,6 +459,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       ...prev,
       orders: prev.orders.map((o) => (o.id === orderId ? { ...o, status: 'completed' } : o)),
     }));
+    void db.from('market_orders').update({ status: 'completed' }).eq('id', orderId);
     return true;
   }
 
@@ -272,6 +468,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   ): MarketShop {
     const created: MarketShop = {
       ...shop,
+      ownerId: user?.id ?? shop.ownerId,
       id: `shop-${Date.now()}`,
       rating: 5.0,
       verified: true,
@@ -281,18 +478,71 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       ...prev,
       shops: [created, ...prev.shops],
     }));
+    void db.from('market_shops').insert({
+      id: created.id,
+      owner_id: user?.id ?? null,
+      name: created.name,
+      zone: created.zone,
+      landmark: created.landmark,
+      location_note: created.locationNote,
+      buka_spot_id: created.bukaSpotId ?? null,
+      category: created.category,
+      owner_name: created.ownerName,
+      bank_name: created.bankName ?? '',
+      account_number: created.accountNumber ?? '',
+      account_name: created.accountName ?? '',
+      image_url: created.imageUrl ?? null,
+      rating: created.rating,
+      verified: created.verified,
+      is_open: created.isOpen,
+    });
     return created;
+  }
+
+  function updateShopPayout(
+    shopId: string,
+    payout: { bankName: string; accountNumber: string; accountName: string },
+  ) {
+    setState((prev) => ({
+      ...prev,
+      shops: prev.shops.map((s) => (s.id === shopId ? { ...s, ...payout } : s)),
+    }));
+    void db
+      .from('market_shops')
+      .update({
+        bank_name: payout.bankName,
+        account_number: payout.accountNumber,
+        account_name: payout.accountName,
+      })
+      .eq('id', shopId);
   }
 
   function addMarketItem(item: Omit<MarketItem, 'id'>): MarketItem {
     const created: MarketItem = {
       ...item,
+      sellerId: user?.id ?? item.sellerId,
       id: `item-${Date.now()}`,
     };
     setState((prev) => ({
       ...prev,
       items: [created, ...prev.items],
     }));
+    void db.from('market_items').insert({
+      id: created.id,
+      shop_id: created.shopId,
+      seller_id: user?.id ?? null,
+      title: created.title,
+      description: created.description,
+      price: created.price,
+      category: created.category,
+      zone: created.zone,
+      landmark: created.landmark,
+      condition: created.condition ?? 'New',
+      in_stock: created.inStock,
+      emoji: created.emoji,
+      image_url: created.imageUrl ?? null,
+      tags: created.tags,
+    });
     return created;
   }
 
@@ -301,6 +551,10 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       ...prev,
       runnerJobs: prev.runnerJobs.map((j) => (j.id === jobId ? { ...j, status: 'claimed' } : j)),
     }));
+    void db
+      .from('market_runner_jobs')
+      .update({ status: 'claimed', runner_id: user?.id ?? null })
+      .eq('id', jobId);
   }
 
   function completeRunnerJob(jobId: string) {
@@ -314,6 +568,25 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         ),
       };
     });
+    void db.from('market_runner_jobs').update({ status: 'delivered' }).eq('id', jobId);
+  }
+
+  async function uploadMarketImage(file: File): Promise<string> {
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const path = `${user?.id ?? 'anon'}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    try {
+      const { error } = await supabase.storage.from('market-media').upload(path, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+      if (!error) {
+        const { data } = supabase.storage.from('market-media').getPublicUrl(path);
+        if (data?.publicUrl) return data.publicUrl;
+      }
+    } catch {
+      // Fall back to data URL if storage bucket isn't migrated yet
+    }
+    return fileToDataUrl(file);
   }
 
   function resetDemoMarket() {
@@ -324,6 +597,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     <MarketContext.Provider
       value={{
         ...state,
+        supabaseSynced,
         topUpDemoWallet,
         dismissAnnouncement,
         addToCart,
@@ -332,11 +606,14 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         clearCart,
         checkoutEscrow,
         recordVerifiedPaystackOrder,
+        markOrderReady,
         verifyOrderPin,
         registerShop,
+        updateShopPayout,
         addMarketItem,
         claimRunnerJob,
         completeRunnerJob,
+        uploadMarketImage,
         resetDemoMarket,
       }}
     >

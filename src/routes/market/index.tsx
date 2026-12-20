@@ -359,9 +359,17 @@ function MarketHomePage() {
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                          <Store className="size-4" />
-                        </span>
+                        {shop.imageUrl ? (
+                          <img
+                            src={shop.imageUrl}
+                            alt={shop.name}
+                            className="size-9 shrink-0 rounded-xl object-cover"
+                          />
+                        ) : (
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <Store className="size-4" />
+                          </span>
+                        )}
                         <div>
                           <h3 className="text-sm font-bold leading-snug">{shop.name}</h3>
                           <p className="text-[11px] font-medium text-muted-foreground">
@@ -421,8 +429,16 @@ function MarketHomePage() {
                   className="flex flex-col justify-between rounded-2xl border border-border bg-card p-3.5 transition hover:shadow-sm"
                 >
                   <div>
-                    <div className="flex aspect-4/3 items-center justify-center rounded-xl bg-muted/60 text-4xl">
-                      <span aria-hidden>{item.emoji}</span>
+                    <div className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-xl bg-muted/60 text-4xl">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span aria-hidden>{item.emoji}</span>
+                      )}
                     </div>
                     <div className="mt-2.5 flex items-center justify-between gap-1">
                       <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">

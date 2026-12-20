@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Plus, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
+import { MarketImagePicker } from '@/components/market/MarketImagePicker';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { CAMPUS_LANDMARKS, formatNaira } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
@@ -26,6 +27,7 @@ function FleaMarketPage() {
   const [landmark, setLandmark] = useState('Hezekiah Oluwasanmi Library');
   const [category, setCategory] = useState('Textbooks');
   const [description, setDescription] = useState('');
+  const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [showForm, setShowForm] = useState(false);
 
   const fleaItems = items.filter((item) => item.zone === 'flea');
@@ -50,12 +52,14 @@ function FleaMarketPage() {
       condition: category === 'Services' ? 'Service' : 'Pre-loved',
       inStock: true,
       emoji: category === 'Textbooks' ? '📘' : category === 'Gadgets' ? '📱' : '🎒',
+      imageUrl,
       tags: [category.toLowerCase(), landmark.toLowerCase(), 'flea'],
     });
 
     setTitle('');
     setPrice('');
     setDescription('');
+    setImageUrl(undefined);
     setShowForm(false);
     toast.success('Listed in Student Flea Market!');
   }
@@ -173,6 +177,14 @@ function FleaMarketPage() {
           </div>
 
           <div className="sm:col-span-2">
+            <MarketImagePicker
+              label="Item photo (take photo, upload from gallery, or pick preset)"
+              value={imageUrl}
+              onChange={setImageUrl}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
             <button
               type="submit"
               className="rounded-xl bg-secondary px-5 py-2.5 text-xs font-bold text-secondary-foreground hover:opacity-90"
@@ -193,9 +205,17 @@ function FleaMarketPage() {
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="flex size-12 items-center justify-center rounded-xl bg-muted text-2xl">
-                    {item.emoji}
-                  </span>
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="size-14 rounded-xl object-cover"
+                    />
+                  ) : (
+                    <span className="flex size-12 items-center justify-center rounded-xl bg-muted text-2xl">
+                      {item.emoji}
+                    </span>
+                  )}
                   <span className="rounded-full bg-secondary/15 px-2.5 py-0.5 text-[11px] font-bold text-secondary">
                     {item.condition ?? 'Pre-loved'}
                   </span>

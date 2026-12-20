@@ -44,11 +44,45 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+const MARKET_PASSTHROUGH_PREFIXES = [
+  '/market',
+  '/api/',
+  '/_serverFn',
+  '/assets/',
+  '/audio/',
+  '/sw.js',
+  '/workbox-',
+  '/push-sw.js',
+  '/manifest',
+  '/favicon',
+  '/apple-touch-icon',
+  '/icon-',
+  '/robots.txt',
+];
+
+function maybeRewriteMarketSubdomain(request: Request): Request {
+  const url = new URL(request.url);
+  if (url.hostname !== 'market.mycampulse.app' && url.hostname !== 'www.market.mycampulse.app') {
+    return request;
+  }
+  if (MARKET_PASSTHROUGH_PREFIXES.some((p) => url.pathname.startsWith(p))) {
+    return request;
+  }
+  url.pathname =
+    url.pathname === '/' || url.pathname === ''
+      ? '/market'
+      : url.pathname === '/auth'
+        ? '/market/join'
+        : `/market${url.pathname}`;
+  return new Request(url.toString(), request);
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      const targetRequest = maybeRewriteMarketSubdomain(request);
+      const response = await handler.fetch(targetRequest, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);

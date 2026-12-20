@@ -33,6 +33,7 @@ export interface SafeZone {
 
 export interface MarketShop {
   id: string;
+  ownerId?: string;
   name: string;
   zone: MarketZoneId;
   landmark: string;
@@ -43,11 +44,16 @@ export interface MarketShop {
   verified: boolean;
   isOpen: boolean;
   ownerName: string;
+  imageUrl?: string;
+  bankName?: string;
+  accountNumber?: string;
+  accountName?: string;
 }
 
 export interface MarketItem {
   id: string;
   shopId: string;
+  sellerId?: string;
   title: string;
   description: string;
   price: number;
@@ -57,6 +63,7 @@ export interface MarketItem {
   condition?: 'New' | 'Pre-loved' | 'Service' | 'Fresh';
   inStock: boolean;
   emoji: string;
+  imageUrl?: string;
   tags: string[];
 }
 
@@ -69,6 +76,8 @@ export type OrderStatus = 'escrow_held' | 'ready_for_pickup' | 'runner_assigned'
 
 export interface EscrowOrder {
   id: string;
+  buyerId?: string;
+  shopId?: string;
   createdAt: string;
   items: Array<{
     itemId: string;
@@ -531,3 +540,51 @@ export function generatePin(): string {
 export function googleMapsDirectionsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
 }
+
+function makePresetSvg(bg1: string, bg2: string, emoji: string, label: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="320" height="220" rx="18" fill="url(#g)"/><text x="160" y="108" font-size="68" text-anchor="middle" dominant-baseline="middle">${emoji}</text><text x="160" y="178" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#ffffff" fill-opacity="0.92" text-anchor="middle">${label}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+export const PRESET_MARKET_IMAGES: Array<{ id: string; label: string; url: string }> = [
+  {
+    id: 'preset-buka',
+    label: 'New Buka Canteen',
+    url: makePresetSvg('#1e3a5f', '#15803d', '🍲', 'New Buka · Hot Meals'),
+  },
+  {
+    id: 'preset-jollof',
+    label: 'Jollof & Grill',
+    url: makePresetSvg('#7c2d12', '#d97706', '🍛', 'Campus Rice & Grill'),
+  },
+  {
+    id: 'preset-studio',
+    label: 'Photo & Print Studio',
+    url: makePresetSvg('#1e293b', '#0284c7', '📸', 'Studio & Express Print'),
+  },
+  {
+    id: 'preset-carwash',
+    label: 'Car Wash & Auto',
+    url: makePresetSvg('#0f172a', '#0d9488', '🚗', 'Car Wash & Detailing'),
+  },
+  {
+    id: 'preset-gadgets',
+    label: 'Gadgets & Power',
+    url: makePresetSvg('#1e1b4b', '#059669', '🔋', 'Tech & Power Banks'),
+  },
+  {
+    id: 'preset-provisions',
+    label: 'Hostel Provisions',
+    url: makePresetSvg('#064e3b', '#ca8a04', '🛒', 'Provisions & Snacks'),
+  },
+  {
+    id: 'preset-books',
+    label: 'Textbooks & Study',
+    url: makePresetSvg('#172554', '#2563eb', '📘', 'Textbooks & Study Gear'),
+  },
+  {
+    id: 'preset-shop',
+    label: 'Campus Shop Front',
+    url: makePresetSvg('#0d1b3d', '#16a34a', '🏪', 'Verified Campus Shop'),
+  },
+];

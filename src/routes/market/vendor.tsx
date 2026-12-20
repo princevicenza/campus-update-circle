@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
-import { CheckCircle2, Plus, ShieldCheck, Store } from 'lucide-react';
+import {
+  CheckCircle2,
+  KeyRound,
+  Landmark,
+  PackageCheck,
+  Plus,
+  ShieldCheck,
+  Store,
+} from 'lucide-react';
 import { toast } from 'sonner';
+import { MarketImagePicker } from '@/components/market/MarketImagePicker';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { useStudent } from '@/components/campus/AuthProvider';
 import {
@@ -29,7 +38,7 @@ export const Route = createFileRoute('/market/vendor')({
   head: () =>
     pageHead(
       'Shop Desk — Campulse Market',
-      'Claim your New Buka room or campus shop, add products, and receive escrow-protected payments.',
+      'Claim your New Buka room or campus shop, add products, manage payouts, and verify handover PINs.',
     ),
   component: () => (
     <RequireMarketAuth>
@@ -58,7 +67,16 @@ function formatSpotNote(block?: string, room?: number): string {
 function VendorDeskPage() {
   const { user } = useStudent();
   const { block, room, zone: searchZone } = Route.useSearch();
-  const { shops, items, registerShop, addMarketItem } = useMarket();
+  const {
+    shops,
+    items,
+    orders,
+    registerShop,
+    updateShopPayout,
+    addMarketItem,
+    markOrderReady,
+    verifyOrderPin,
+  } = useMarket();
 
   const initialSpotId = resolveBukaSpotId(block, room);
   const initialNote = formatSpotNote(block, room);
@@ -78,6 +96,7 @@ function VendorDeskPage() {
   const [locationNote, setLocationNote] = useState(initialNote);
   const [category, setCategory] = useState('Food & Canteen');
   const [ownerName, setOwnerName] = useState('');
+  const [shopImageUrl, setShopImageUrl] = useState<string | undefined>(undefined);
 
   // Add item form
   const [selectedShopId, setSelectedShopId] = useState(shops[0]?.id ?? '');
@@ -85,6 +104,24 @@ function VendorDeskPage() {
   const [itemPrice, setItemPrice] = useState('');
   const [itemDesc, setItemDesc] = useState('');
   const [itemEmoji, setItemEmoji] = useState('🛍️');
+  const [itemImageUrl, setItemImageUrl] = useState<string | undefined>(undefined);
+
+  // Payout details form
+  const activeShop = shops.find((s) => s.id === selectedShopId) ?? shops[0];
+  const [bankName, setBankName] = useState(activeShop?.bankName ?? '');
+  const [accountNumber, setAccountNumber] = useState(activeShop?.accountNumber ?? '');
+  const [accountName, setAccountName] = useState(activeShop?.accountName ?? '');
+
+  // Seller PIN verification inputs
+  const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
+
+  function handleSelectShop(id: string) {
+    setSelectedShopId(id);
+    const next = shops.find((s) => s.id === id);
+    setBankName(next?.bankName ?? '');
+    setAccountNumber(next?.accountNumber ?? '');
+    setAccountName(next?.accountName ?? '');
+  }
 
   function handleClaimShop(e: React.FormEvent) {
     e.preventDefault();
@@ -97,16 +134,18 @@ function VendorDeskPage() {
       bukaSpotId: initialSpotId,
       category,
       ownerName: ownerName.trim() || 'Student Vendor',
+      imageUrl: shopImageUrl,
     });
-    setSelectedShopId(created.id);
+    handleSelectShop(created.id);
     setShopName('');
+    setShopImageUrl(undefined);
     toast.success(`${created.name} is now live on Campulse Market!`);
   }
 
   function handleAddItem(e: React.FormEvent) {
     e.preventDefault();
     const numericPrice = Number(itemPrice);
-    const targetShop = shops.find((s) => s.id === selectedShopId) ?? shops[0];
+    const targetShop = activeShop;
     if (!targetShop || !itemTitle.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) {
       toast.error('Select a shop and enter a valid item title and price.');
       return;
@@ -123,13 +162,39 @@ function VendorDeskPage() {
       condition: targetShop.zone === 'new-buka' ? 'Fresh' : 'New',
       inStock: true,
       emoji: itemEmoji,
+      imageUrl: itemImageUrl,
       tags: [itemTitle.trim().toLowerCase(), targetShop.landmark.toLowerCase()],
     });
 
     setItemTitle('');
     setItemPrice('');
     setItemDesc('');
+    setItemImageUrl(undefined);
     toast.success(`Added ${itemTitle.trim()} to ${targetShop.name}.`);
+  }
+
+  function handleSavePayout(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeShop) return;
+    if (!bankName.trim() || accountNumber.trim().length < 10 || !accountName.trim()) {
+      toast.error('Enter your bank name, 10-digit account number, and account name.');
+      return;
+    }
+    updateShopPayout(activeShop.id, {
+      bankName: bankName.trim(),
+      accountNumber: accountNumber.trim(),
+      accountName: accountName.trim(),
+    });
+    toast.success(`Saved payout bank details for ${activeShop.name}.`);
+  }
+
+  function handleVerifyPin(orderId: string) {
+    const ok = verifyOrderPin(orderId, pinInputs[orderId] ?? '');
+    if (!ok) {
+      toast.error('Incorrect 4-digit handover PIN.');
+      return;
+    }
+    toast.success('PIN verified! Escrow released for payout.');
   }
 
   return (
@@ -139,7 +204,8 @@ function VendorDeskPage() {
           <p className="text-xs font-bold uppercase tracking-wider text-secondary">Vendor Portal</p>
           <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Shop Desk</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Claim a New Buka room or campus shop, and publish items with escrow protection.
+            Claim a New Buka room or campus shop, add products with photos, set payout bank details,
+            and verify handover PINs.
           </p>
         </div>
         {!user && (
@@ -248,6 +314,12 @@ function VendorDeskPage() {
             />
           </div>
 
+          <MarketImagePicker
+            label="Shopfront / spot photo"
+            value={shopImageUrl}
+            onChange={setShopImageUrl}
+          />
+
           <button
             type="submit"
             className="w-full rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground hover:opacity-90"
@@ -270,7 +342,7 @@ function VendorDeskPage() {
             <label className="text-xs font-bold">Select shop</label>
             <select
               value={selectedShopId}
-              onChange={(e) => setSelectedShopId(e.target.value)}
+              onChange={(e) => handleSelectShop(e.target.value)}
               className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
             >
               {shops.map((s) => (
@@ -309,7 +381,7 @@ function VendorDeskPage() {
 
           <div className="grid gap-3 sm:grid-cols-[100px_1fr]">
             <div className="space-y-1">
-              <label className="text-xs font-bold">Icon</label>
+              <label className="text-xs font-bold">Fallback icon</label>
               <select
                 value={itemEmoji}
                 onChange={(e) => setItemEmoji(e.target.value)}
@@ -335,6 +407,12 @@ function VendorDeskPage() {
             </div>
           </div>
 
+          <MarketImagePicker
+            label="Product photo"
+            value={itemImageUrl}
+            onChange={setItemImageUrl}
+          />
+
           <button
             type="submit"
             className="w-full rounded-xl bg-secondary py-2.5 text-xs font-bold text-secondary-foreground hover:opacity-90"
@@ -343,10 +421,153 @@ function VendorDeskPage() {
           </button>
 
           <p className="text-[11px] text-muted-foreground">
-            Currently listing {items.length} active items across {shops.length} campus shops. Last
-            added item price format: {formatNaira(Number(itemPrice) || 0)}.
+            Currently listing {items.length} active items across {shops.length} campus shops.
           </p>
         </form>
+      </div>
+
+      {/* Seller Payout Details & Incoming Order PIN Desk */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <form
+          onSubmit={handleSavePayout}
+          className="space-y-4 rounded-2xl border border-border bg-card p-5"
+        >
+          <div className="flex items-center gap-2">
+            <Landmark className="size-5 text-secondary" />
+            <div>
+              <h2 className="text-lg font-extrabold">Seller Payout Details</h2>
+              <p className="text-xs text-muted-foreground">
+                Where escrow funds are settled for {activeShop?.name ?? 'your shop'}.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-bold">Bank name</label>
+            <input
+              required
+              value={bankName}
+              onChange={(e) => setBankName(e.target.value)}
+              placeholder="e.g. GTBank, OPay, Access Bank, Kuda"
+              className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <label className="text-xs font-bold">Account number</label>
+              <input
+                required
+                maxLength={10}
+                value={accountNumber}
+                onChange={(e) => setAccountNumber(e.target.value)}
+                placeholder="0123456789"
+                className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold">Account name</label>
+              <input
+                required
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+                placeholder="Account holder name"
+                className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground hover:opacity-90"
+          >
+            Save Payout Account
+          </button>
+        </form>
+
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2">
+            <PackageCheck className="size-5 text-secondary" />
+            <div>
+              <h2 className="text-lg font-extrabold">Incoming Orders &amp; PIN Release</h2>
+              <p className="text-xs text-muted-foreground">
+                Mark orders ready and enter the buyer&apos;s 4-digit PIN at handover.
+              </p>
+            </div>
+          </div>
+
+          {orders.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+              No incoming orders yet.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {orders.map((order) => {
+                const completed = order.status === 'completed';
+                return (
+                  <div
+                    key={order.id}
+                    className="rounded-xl border border-border bg-background p-3.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold">{order.id}</span>
+                      <span className="font-extrabold text-secondary">
+                        {formatNaira(order.total)}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-muted-foreground">
+                      {order.items.map((l) => `${l.quantity}× ${l.title}`).join(', ')} ·{' '}
+                      {order.meetupZone}
+                    </p>
+
+                    {completed ? (
+                      <p className="mt-2 inline-flex items-center gap-1 font-bold text-secondary">
+                        <CheckCircle2 className="size-3.5" />
+                        Settled
+                      </p>
+                    ) : (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                        {order.status === 'escrow_held' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              markOrderReady(order.id);
+                              toast.success(`Order ${order.id} marked ready for pickup.`);
+                            }}
+                            className="rounded-lg border border-secondary/40 bg-secondary/10 px-2.5 py-1 font-bold text-secondary hover:bg-secondary/20"
+                          >
+                            Mark Ready
+                          </button>
+                        )}
+                        <div className="flex items-center gap-1.5">
+                          <KeyRound className="size-3.5 text-muted-foreground" />
+                          <input
+                            type="text"
+                            maxLength={4}
+                            placeholder="Buyer PIN"
+                            value={pinInputs[order.id] ?? ''}
+                            onChange={(e) =>
+                              setPinInputs((prev) => ({ ...prev, [order.id]: e.target.value }))
+                            }
+                            className="w-24 rounded-lg border border-input bg-card px-2 py-1 text-xs font-bold tracking-widest"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleVerifyPin(order.id)}
+                            className="rounded-lg bg-secondary px-2.5 py-1 font-bold text-secondary-foreground"
+                          >
+                            Release
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );
