@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Loader2,
   Lock,
+  LogOut,
   Mail,
   ShoppingBag,
   Store,
@@ -320,20 +321,39 @@ function MarketJoinPage() {
 
       {/* Step 3: Either Continue (if signed in) OR In-Market Sign In / Sign Up */}
       {user ? (
-        <button
-          type="button"
-          onClick={() => goToTarget(targetUrl)}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-secondary py-3.5 text-sm font-bold text-secondary-foreground shadow-xs transition hover:opacity-90"
-        >
-          <span>
-            {intent === 'buy'
-              ? 'Continue to Marketplace'
-              : intent === 'runner'
-                ? 'Continue to Runner Desk'
-                : 'Continue to Shop Setup'}
-          </span>
-          <ArrowRight className="size-4" />
-        </button>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-secondary/30 bg-secondary/10 px-4 py-3 text-xs">
+            <span className="font-semibold">
+              Signed in as <strong>{user.email}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={async () => {
+                await supabase.auth.signOut();
+                toast.success('Signed out. You can now sign in with another account.');
+              }}
+              className="inline-flex items-center gap-1 font-bold text-secondary hover:underline"
+            >
+              <LogOut className="size-3.5" />
+              Sign out / Switch account
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => goToTarget(targetUrl)}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-secondary py-3.5 text-sm font-bold text-secondary-foreground shadow-xs transition hover:opacity-90"
+          >
+            <span>
+              {intent === 'buy'
+                ? 'Continue to Marketplace'
+                : intent === 'runner'
+                  ? 'Continue to Runner Desk'
+                  : 'Continue to Shop Setup'}
+            </span>
+            <ArrowRight className="size-4" />
+          </button>
+        </div>
       ) : (
         <section className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-xs">
           <div className="flex items-center justify-between gap-2">
