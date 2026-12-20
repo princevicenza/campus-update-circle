@@ -44,6 +44,14 @@ interface MarketContextValue extends PersistedState {
     meetupZone: string;
     deliveryMode: 'pickup' | 'runner';
   }) => { ok: true; order: EscrowOrder } | { ok: false; error: string };
+  recordVerifiedPaystackOrder: (opts: {
+    reference: string;
+    meetupZone: string;
+    deliveryMode: 'pickup' | 'runner';
+    items: EscrowOrder['items'];
+    total: number;
+    runnerFee: number;
+  }) => EscrowOrder;
   verifyOrderPin: (orderId: string, enteredPin: string) => boolean;
   registerShop: (shop: Omit<MarketShop, 'id' | 'rating' | 'verified' | 'isOpen'>) => MarketShop;
   addMarketItem: (item: Omit<MarketItem, 'id'>) => MarketItem;
@@ -200,6 +208,55 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     return { ok: true, order };
   }
 
+  function recordVerifiedPaystackOrder(opts: {
+    reference: string;
+    meetupZone: string;
+    deliveryMode: 'pickup' | 'runner';
+    items: EscrowOrder['items'];
+    total: number;
+    runnerFee: number;
+  }): EscrowOrder {
+    const existing = state.orders.find((o) => o.id === opts.reference);
+    if (existing) return existing;
+
+    const order: EscrowOrder = {
+      id: opts.reference,
+      createdAt: new Date().toISOString(),
+      items: opts.items,
+      total: opts.total,
+      meetupZone: opts.meetupZone,
+      deliveryMode: opts.deliveryMode,
+      runnerFee: opts.runnerFee,
+      pin: generatePin(),
+      status: opts.deliveryMode === 'runner' ? 'runner_assigned' : 'escrow_held',
+    };
+
+    const nextJobs =
+      opts.deliveryMode === 'runner'
+        ? [
+            {
+              id: `job-${Date.now()}`,
+              orderId: order.id,
+              pickupFrom: opts.items[0]?.shopName ?? 'Campus Shop',
+              dropoffTo: opts.meetupZone,
+              fee: opts.runnerFee,
+              itemSummary: `${opts.items.reduce((s, l) => s + l.quantity, 0)}× ${opts.items[0]?.title ?? 'Order'}`,
+              status: 'open' as const,
+            },
+            ...state.runnerJobs,
+          ]
+        : state.runnerJobs;
+
+    setState((prev) => ({
+      ...prev,
+      cart: [],
+      orders: [order, ...prev.orders],
+      runnerJobs: nextJobs,
+    }));
+
+    return order;
+  }
+
   function verifyOrderPin(orderId: string, enteredPin: string): boolean {
     const target = state.orders.find((o) => o.id === orderId);
     if (!target || target.pin !== enteredPin.trim()) return false;
@@ -274,6 +331,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         removeFromCart,
         clearCart,
         checkoutEscrow,
+        recordVerifiedPaystackOrder,
         verifyOrderPin,
         registerShop,
         addMarketItem,

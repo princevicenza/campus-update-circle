@@ -4,6 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
 import { Shell } from '@/components/Shell';
 import { SignInPrompt } from '@/components/campus/Forms';
+import { StudyToolkit } from '@/components/campus/StudyToolkit';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { academicDepartments } from '@/lib/campus/academic/departments';
@@ -50,6 +51,7 @@ function PracticePage() {
   const [pace, setPace] = useState<Pace>('cbt');
   const [customMin, setCustomMin] = useState(30);
   const [notes, setNotes] = useState(''); const [notesName, setNotesName] = useState('');
+  const [view, setView] = useState<'practice' | 'tools'>('practice');
   const [loading, setLoading] = useState(false);
   const [qs, setQs] = useState<PracticeQuestion[] | null>(null);
   const [picks, setPicks] = useState<(number | null)[]>([]);
@@ -163,6 +165,13 @@ function PracticePage() {
 
   if (!qs) return <Shell><div className="campus-container max-w-2xl py-8">
     <h1 className="text-3xl">Practice & mock exams</h1>
+    <div className="mt-4 mb-5 flex flex-wrap gap-2 border-b pb-3">
+      <Button type="button" size="sm" variant={view === 'practice' ? 'default' : 'outline'} onClick={() => setView('practice')}>Practice & Mock CGPA</Button>
+      <Button type="button" size="sm" variant={view === 'tools' ? 'default' : 'outline'} onClick={() => setView('tools')}>AI Study Tools</Button>
+    </div>
+    {view === 'tools' ? (
+      <StudyToolkit initialTopic={topic} initialNotes={notes} initialNotesName={notesName} placeholder="e.g. SOC 201, CSC 201 Trees, Research methods" />
+    ) : (<>
     {!online && <p className="mt-3 rounded-md border border-primary/40 bg-primary/5 p-3 text-sm font-semibold">You are offline (zero data mode). Take a downloaded pack below — your score syncs when you reconnect.</p>}
     {packs.length > 0 && <div className="mt-4 rounded-lg border bg-card p-4"><h2 className="text-lg">Offline packs on this phone</h2>
       <ul className="mt-2 grid gap-2">{packs.map(p => <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-sm"><span>{p.code} · {p.questions.length} questions · Phase {p.phase}</span><span className="flex gap-2"><Button size="sm" onClick={() => startPack(p)}>Start timed test</Button><Button size="sm" variant="ghost" onClick={() => void deletePack(p.id).then(refreshPacks)}>Remove</Button></span></li>)}</ul></div>}
@@ -211,6 +220,7 @@ function PracticePage() {
       <ul className="mt-2 grid gap-1 text-sm">{weak.map(w => <li key={w.topic}><button type="button" className="underline" onClick={() => { setTopic(w.topic); window.scrollTo({ top: 0 }); }}>{w.topic}</button> — {w.percent}%</li>)}</ul>
     </section>; })()}
     <p className="mt-6 text-sm">Short on time? <Link to="/flashcards" className="underline">Revise with 2-minute flashcards</Link>.</p>
+    </>)}
   </div></Shell>;
 
   const result = scorePractice(qs, picks);

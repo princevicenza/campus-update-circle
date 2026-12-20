@@ -161,7 +161,7 @@ function MarketHomePage() {
           </div>
           {!user && (
             <Link
-              to="/auth"
+              to="/market/join"
               className="shrink-0 text-xs font-bold text-secondary hover:underline"
             >
               Sign in to use Campus AI →

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, createFileRoute } from '@tanstack/react-router';
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Plus, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useStudent } from '@/components/campus/AuthProvider';
@@ -18,6 +18,7 @@ export const Route = createFileRoute('/market/flea')({
 
 function FleaMarketPage() {
   const { user } = useStudent();
+  const navigate = useNavigate();
   const { items, shops, addToCart, addMarketItem } = useMarket();
 
   const [title, setTitle] = useState('');
@@ -75,7 +76,14 @@ function FleaMarketPage() {
 
         <button
           type="button"
-          onClick={() => setShowForm((v) => !v)}
+          onClick={() => {
+            if (!user) {
+              toast.info('Sign in to list an item on the Student Flea Market.');
+              void navigate({ to: '/market/join' });
+              return;
+            }
+            setShowForm((v) => !v);
+          }}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-secondary px-4 py-2.5 text-xs font-bold text-secondary-foreground transition hover:opacity-90"
         >
           <Plus className="size-4" />
@@ -89,7 +97,7 @@ function FleaMarketPage() {
             <ShieldCheck className="size-4 text-secondary" />
             Sign in to snap and sell your used textbooks, appliances or gadgets.
           </span>
-          <Link to="/auth" className="font-bold text-secondary hover:underline">
+          <Link to="/market/join" className="font-bold text-secondary hover:underline">
             Sign in →
           </Link>
         </div>

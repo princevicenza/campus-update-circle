@@ -28,7 +28,7 @@ export async function generateGeminiText(options: {
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: options.model ?? 'gemini-2.5-flash',
+      model: options.model ?? 'gemini-3.5-flash-lite',
       messages: [
         { role: 'system', content: options.instructions },
         { role: 'user', content: options.input },

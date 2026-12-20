@@ -62,8 +62,10 @@ import { Route as CampusLifeTdbRouteImport } from './routes/campus-life/tdb'
 import { Route as LiveIdRouteImport } from './routes/live.$id'
 import { Route as MarketIndexRouteImport } from './routes/market/index'
 import { Route as MarketBukaRouteImport } from './routes/market/buka'
+import { Route as MarketCallbackRouteImport } from './routes/market/callback'
 import { Route as MarketCartRouteImport } from './routes/market/cart'
 import { Route as MarketFleaRouteImport } from './routes/market/flea'
+import { Route as MarketJoinRouteImport } from './routes/market/join'
 import { Route as MarketMapRouteImport } from './routes/market/map'
 import { Route as MarketOrdersRouteImport } from './routes/market/orders'
 import { Route as MarketRunnerRouteImport } from './routes/market/runner'
@@ -344,6 +346,11 @@ const MarketBukaRoute = MarketBukaRouteImport.update({
   path: '/buka',
   getParentRoute: () => MarketRoute,
 } as any)
+const MarketCallbackRoute = MarketCallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => MarketRoute,
+} as any)
 const MarketCartRoute = MarketCartRouteImport.update({
   id: '/cart',
   path: '/cart',
@@ -352,6 +359,11 @@ const MarketCartRoute = MarketCartRouteImport.update({
 const MarketFleaRoute = MarketFleaRouteImport.update({
   id: '/flea',
   path: '/flea',
+  getParentRoute: () => MarketRoute,
+} as any)
+const MarketJoinRoute = MarketJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
   getParentRoute: () => MarketRoute,
 } as any)
 const MarketMapRoute = MarketMapRouteImport.update({
@@ -474,8 +486,10 @@ export interface FileRoutesByFullPath {
   '/campus-life/tdb': typeof CampusLifeTdbRoute
   '/live/$id': typeof LiveIdRoute
   '/market/buka': typeof MarketBukaRoute
+  '/market/callback': typeof MarketCallbackRoute
   '/market/cart': typeof MarketCartRoute
   '/market/flea': typeof MarketFleaRoute
+  '/market/join': typeof MarketJoinRoute
   '/market/map': typeof MarketMapRoute
   '/market/orders': typeof MarketOrdersRoute
   '/market/runner': typeof MarketRunnerRoute
@@ -542,8 +556,10 @@ export interface FileRoutesByTo {
   '/campus-life/tdb': typeof CampusLifeTdbRoute
   '/live/$id': typeof LiveIdRoute
   '/market/buka': typeof MarketBukaRoute
+  '/market/callback': typeof MarketCallbackRoute
   '/market/cart': typeof MarketCartRoute
   '/market/flea': typeof MarketFleaRoute
+  '/market/join': typeof MarketJoinRoute
   '/market/map': typeof MarketMapRoute
   '/market/orders': typeof MarketOrdersRoute
   '/market/runner': typeof MarketRunnerRoute
@@ -613,8 +629,10 @@ export interface FileRoutesById {
   '/campus-life/tdb': typeof CampusLifeTdbRoute
   '/live/$id': typeof LiveIdRoute
   '/market/buka': typeof MarketBukaRoute
+  '/market/callback': typeof MarketCallbackRoute
   '/market/cart': typeof MarketCartRoute
   '/market/flea': typeof MarketFleaRoute
+  '/market/join': typeof MarketJoinRoute
   '/market/map': typeof MarketMapRoute
   '/market/orders': typeof MarketOrdersRoute
   '/market/runner': typeof MarketRunnerRoute
@@ -685,8 +703,10 @@ export interface FileRouteTypes {
     | '/campus-life/tdb'
     | '/live/$id'
     | '/market/buka'
+    | '/market/callback'
     | '/market/cart'
     | '/market/flea'
+    | '/market/join'
     | '/market/map'
     | '/market/orders'
     | '/market/runner'
@@ -753,8 +773,10 @@ export interface FileRouteTypes {
     | '/campus-life/tdb'
     | '/live/$id'
     | '/market/buka'
+    | '/market/callback'
     | '/market/cart'
     | '/market/flea'
+    | '/market/join'
     | '/market/map'
     | '/market/orders'
     | '/market/runner'
@@ -823,8 +845,10 @@ export interface FileRouteTypes {
     | '/campus-life/tdb'
     | '/live/$id'
     | '/market/buka'
+    | '/market/callback'
     | '/market/cart'
     | '/market/flea'
+    | '/market/join'
     | '/market/map'
     | '/market/orders'
     | '/market/runner'
@@ -1268,6 +1292,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketBukaRouteImport
       parentRoute: typeof MarketRoute
     }
+    '/market/callback': {
+      id: '/market/callback'
+      path: '/callback'
+      fullPath: '/market/callback'
+      preLoaderRoute: typeof MarketCallbackRouteImport
+      parentRoute: typeof MarketRoute
+    }
     '/market/cart': {
       id: '/market/cart'
       path: '/cart'
@@ -1280,6 +1311,13 @@ declare module '@tanstack/react-router' {
       path: '/flea'
       fullPath: '/market/flea'
       preLoaderRoute: typeof MarketFleaRouteImport
+      parentRoute: typeof MarketRoute
+    }
+    '/market/join': {
+      id: '/market/join'
+      path: '/join'
+      fullPath: '/market/join'
+      preLoaderRoute: typeof MarketJoinRouteImport
       parentRoute: typeof MarketRoute
     }
     '/market/map': {
@@ -1416,8 +1454,10 @@ const CampusLifeRouteWithChildren = CampusLifeRoute._addFileChildren(
 
 interface MarketRouteChildren {
   MarketBukaRoute: typeof MarketBukaRoute
+  MarketCallbackRoute: typeof MarketCallbackRoute
   MarketCartRoute: typeof MarketCartRoute
   MarketFleaRoute: typeof MarketFleaRoute
+  MarketJoinRoute: typeof MarketJoinRoute
   MarketMapRoute: typeof MarketMapRoute
   MarketOrdersRoute: typeof MarketOrdersRoute
   MarketRunnerRoute: typeof MarketRunnerRoute
@@ -1428,8 +1468,10 @@ interface MarketRouteChildren {
 
 const MarketRouteChildren: MarketRouteChildren = {
   MarketBukaRoute: MarketBukaRoute,
+  MarketCallbackRoute: MarketCallbackRoute,
   MarketCartRoute: MarketCartRoute,
   MarketFleaRoute: MarketFleaRoute,
+  MarketJoinRoute: MarketJoinRoute,
   MarketMapRoute: MarketMapRoute,
   MarketOrdersRoute: MarketOrdersRoute,
   MarketRunnerRoute: MarketRunnerRoute,

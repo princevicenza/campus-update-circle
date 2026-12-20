@@ -7,9 +7,9 @@ export interface CampusLandmark {
   name: string;
   category: LandmarkCategory;
   zone: MarketZoneId;
-  /** Schematic map position (0..100%) */
-  x: number;
-  y: number;
+  /** Real GPS latitude & longitude on OAU campus */
+  lat: number;
+  lng: number;
 }
 
 export interface BukaSpot {
@@ -27,8 +27,8 @@ export interface SafeZone {
   description: string;
   hours: string;
   bestFor: string;
-  x: number;
-  y: number;
+  lat: number;
+  lng: number;
 }
 
 export interface MarketShop {
@@ -128,36 +128,36 @@ export const MARKET_ZONES: Array<{
 ];
 
 export const CAMPUS_LANDMARKS: CampusLandmark[] = [
-  { id: 'new-buka', name: 'New Buka', category: 'markets', zone: 'new-buka', x: 32, y: 66 },
-  { id: 'new-market', name: 'New Market', category: 'markets', zone: 'new-market', x: 46, y: 62 },
-  { id: 'sub', name: 'SUB (Students Union Building)', category: 'markets', zone: 'outposts', x: 50, y: 48 },
-  { id: 'fajuyi', name: 'Fajuyi Hall', category: 'hostels', zone: 'outposts', x: 24, y: 58 },
-  { id: 'moremi', name: 'Moremi Hall', category: 'hostels', zone: 'outposts', x: 64, y: 55 },
-  { id: 'mozambique', name: 'Mozambique Hall', category: 'hostels', zone: 'outposts', x: 70, y: 62 },
-  { id: 'angola', name: 'Angola Hall', category: 'hostels', zone: 'outposts', x: 67, y: 70 },
-  { id: 'etf', name: 'ETF Hall', category: 'hostels', zone: 'outposts', x: 38, y: 78 },
-  { id: 'awo', name: 'Awo Hall (Awolowo Hall)', category: 'hostels', zone: 'outposts', x: 20, y: 70 },
-  { id: 'alumni', name: 'Alumni Hall', category: 'hostels', zone: 'outposts', x: 76, y: 52 },
-  { id: 'booc', name: 'BOOC', category: 'faculties', zone: 'outposts', x: 48, y: 34 },
-  { id: 'white-house', name: 'White House (Faculty of Science)', category: 'faculties', zone: 'outposts', x: 54, y: 28 },
-  { id: 'health-sciences', name: 'College of Health Sciences', category: 'faculties', zone: 'outposts', x: 66, y: 24 },
-  { id: 'tech', name: 'Faculty of Technology', category: 'faculties', zone: 'outposts', x: 42, y: 24 },
-  { id: 'admin', name: 'Admin Building (Secretariat)', category: 'admin', zone: 'outposts', x: 34, y: 36 },
-  { id: 'law', name: 'Faculty of Law', category: 'faculties', zone: 'outposts', x: 28, y: 44 },
-  { id: 'edm', name: 'Environmental Design & Management', category: 'faculties', zone: 'outposts', x: 38, y: 18 },
-  { id: 'sports', name: 'Sports Complex', category: 'community', zone: 'outposts', x: 18, y: 38 },
-  { id: 'senate', name: 'Senate Building', category: 'admin', zone: 'outposts', x: 36, y: 30 },
-  { id: 'oduduwa', name: 'Oduduwa Hall', category: 'community', zone: 'outposts', x: 46, y: 40 },
-  { id: 'intecu', name: 'ICT Centre (INTECU)', category: 'admin', zone: 'outposts', x: 58, y: 38 },
-  { id: 'aud-1', name: 'Auditorium 1 (AUD 1)', category: 'faculties', zone: 'outposts', x: 50, y: 22 },
-  { id: 'hezekiah', name: 'Hezekiah Oluwasanmi Library', category: 'faculties', zone: 'flea', x: 40, y: 39 },
-  { id: 'spider', name: 'Spider Building (Social Sciences)', category: 'faculties', zone: 'outposts', x: 32, y: 26 },
-  { id: 'amphitheatre', name: 'Amphitheatre', category: 'community', zone: 'outposts', x: 45, y: 44 },
-  { id: 'ajose', name: 'Ajose Lecture Theatre', category: 'faculties', zone: 'outposts', x: 58, y: 31 },
-  { id: 'oau-gate', name: 'OAU Main Gate', category: 'community', zone: 'outposts', x: 14, y: 84 },
-  { id: 'religious-ground', name: 'Religious Ground', category: 'community', zone: 'outposts', x: 78, y: 78 },
-  { id: 'pg-hall', name: 'Postgraduate Hall (PG Hall)', category: 'hostels', zone: 'outposts', x: 82, y: 42 },
-  { id: 'akintola', name: 'Akintola Hall', category: 'hostels', zone: 'outposts', x: 61, y: 63 },
+  { id: 'new-buka', name: 'New Buka', category: 'markets', zone: 'new-buka', lat: 7.5138, lng: 4.5192 },
+  { id: 'new-market', name: 'New Market', category: 'markets', zone: 'new-market', lat: 7.5146, lng: 4.5224 },
+  { id: 'sub', name: 'SUB (Students Union Building)', category: 'markets', zone: 'outposts', lat: 7.5162, lng: 4.5208 },
+  { id: 'fajuyi', name: 'Fajuyi Hall', category: 'hostels', zone: 'outposts', lat: 7.5125, lng: 4.5155 },
+  { id: 'moremi', name: 'Moremi Hall', category: 'hostels', zone: 'outposts', lat: 7.5158, lng: 4.5262 },
+  { id: 'mozambique', name: 'Mozambique Hall', category: 'hostels', zone: 'outposts', lat: 7.5142, lng: 4.5278 },
+  { id: 'angola', name: 'Angola Hall', category: 'hostels', zone: 'outposts', lat: 7.5126, lng: 4.5282 },
+  { id: 'etf', name: 'ETF Hall', category: 'hostels', zone: 'outposts', lat: 7.5105, lng: 4.5215 },
+  { id: 'awo', name: 'Awo Hall (Awolowo Hall)', category: 'hostels', zone: 'outposts', lat: 7.5112, lng: 4.5175 },
+  { id: 'alumni', name: 'Alumni Hall', category: 'hostels', zone: 'outposts', lat: 7.5172, lng: 4.5276 },
+  { id: 'booc', name: 'BOOC', category: 'faculties', zone: 'outposts', lat: 7.5208, lng: 4.5225 },
+  { id: 'white-house', name: 'White House (Faculty of Science)', category: 'faculties', zone: 'outposts', lat: 7.5218, lng: 4.5238 },
+  { id: 'health-sciences', name: 'College of Health Sciences', category: 'faculties', zone: 'outposts', lat: 7.5225, lng: 4.5268 },
+  { id: 'tech', name: 'Faculty of Technology', category: 'faculties', zone: 'outposts', lat: 7.5215, lng: 4.5210 },
+  { id: 'admin', name: 'Admin Building (Secretariat)', category: 'admin', zone: 'outposts', lat: 7.5192, lng: 4.5200 },
+  { id: 'law', name: 'Faculty of Law', category: 'faculties', zone: 'outposts', lat: 7.5185, lng: 4.5185 },
+  { id: 'edm', name: 'Environmental Design & Management', category: 'faculties', zone: 'outposts', lat: 7.5228, lng: 4.5195 },
+  { id: 'sports', name: 'Sports Complex', category: 'community', zone: 'outposts', lat: 7.5178, lng: 4.5140 },
+  { id: 'senate', name: 'Senate Building', category: 'admin', zone: 'outposts', lat: 7.5195, lng: 4.5203 },
+  { id: 'oduduwa', name: 'Oduduwa Hall', category: 'community', zone: 'outposts', lat: 7.5182, lng: 4.5218 },
+  { id: 'intecu', name: 'ICT Centre (INTECU)', category: 'admin', zone: 'outposts', lat: 7.5198, lng: 4.5248 },
+  { id: 'aud-1', name: 'Auditorium 1 (AUD 1)', category: 'faculties', zone: 'outposts', lat: 7.5222, lng: 4.5225 },
+  { id: 'hezekiah', name: 'Hezekiah Oluwasanmi Library', category: 'faculties', zone: 'flea', lat: 7.5194, lng: 4.5227 },
+  { id: 'spider', name: 'Spider Building (Social Sciences)', category: 'faculties', zone: 'outposts', lat: 7.5205, lng: 4.5192 },
+  { id: 'amphitheatre', name: 'Amphitheatre', category: 'community', zone: 'outposts', lat: 7.5179, lng: 4.5214 },
+  { id: 'ajose', name: 'Ajose Lecture Theatre', category: 'faculties', zone: 'outposts', lat: 7.5208, lng: 4.5252 },
+  { id: 'oau-gate', name: 'OAU Main Gate', category: 'community', zone: 'outposts', lat: 7.5070, lng: 4.5150 },
+  { id: 'religious-ground', name: 'Religious Ground', category: 'community', zone: 'outposts', lat: 7.5115, lng: 4.5310 },
+  { id: 'pg-hall', name: 'Postgraduate Hall (PG Hall)', category: 'hostels', zone: 'outposts', lat: 7.5190, lng: 4.5295 },
+  { id: 'akintola', name: 'Akintola Hall', category: 'hostels', zone: 'outposts', lat: 7.5150, lng: 4.5250 },
 ];
 
 export const SAFE_ZONES: SafeZone[] = [
@@ -167,8 +167,8 @@ export const SAFE_ZONES: SafeZone[] = [
     description: 'Busy 8AM–9PM, security post nearby. Best for electronics.',
     hours: '8:00 AM – 9:00 PM',
     bestFor: 'Electronics & gadgets',
-    x: 50,
-    y: 48,
+    lat: 7.5162,
+    lng: 4.5208,
   },
   {
     id: 'library-stairs',
@@ -176,8 +176,8 @@ export const SAFE_ZONES: SafeZone[] = [
     description: 'Well lit, CCTV. Great for textbooks & small items.',
     hours: '7:00 AM – 10:00 PM',
     bestFor: 'Textbooks & small items',
-    x: 40,
-    y: 39,
+    lat: 7.5194,
+    lng: 4.5227,
   },
   {
     id: 'buka-block-a',
@@ -185,8 +185,8 @@ export const SAFE_ZONES: SafeZone[] = [
     description: 'Busy all day with vendors around. Good for food pickups.',
     hours: '7:30 AM – 9:30 PM',
     bestFor: 'Food & canteen pickups',
-    x: 32,
-    y: 66,
+    lat: 7.5138,
+    lng: 4.5192,
   },
   {
     id: 'new-market-line-1',
@@ -194,8 +194,8 @@ export const SAFE_ZONES: SafeZone[] = [
     description: 'Market security on duty during opening hours.',
     hours: '8:00 AM – 7:00 PM',
     bestFor: 'Provisions, fashion & tech',
-    x: 46,
-    y: 62,
+    lat: 7.5146,
+    lng: 4.5224,
   },
   {
     id: 'faculty-quads',
@@ -203,8 +203,8 @@ export const SAFE_ZONES: SafeZone[] = [
     description: 'Meet between lectures; avoid after 6PM.',
     hours: '8:00 AM – 6:00 PM',
     bestFor: 'Daytime peer handovers',
-    x: 54,
-    y: 28,
+    lat: 7.5218,
+    lng: 4.5238,
   },
 ];
 
@@ -526,4 +526,8 @@ export function formatNaira(amount: number): string {
 
 export function generatePin(): string {
   return String(Math.floor(1000 + Math.random() * 9000));
+}
+
+export function googleMapsDirectionsUrl(lat: number, lng: number): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
 }

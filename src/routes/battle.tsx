@@ -10,6 +10,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { academicDepartments } from '@/lib/campus/academic/departments';
 import { departmentIdFor } from '@/components/campus/AcademicAdviser';
 import { generatePractice } from '@/lib/campus/practice.functions';
+import { fetchPastJambQuestions } from '@/lib/campus/jamb.functions';
+import { ALEVEL_SUBJECTS, EXAM_TRACKS, JAMB_SUBJECTS, type ExamTrack } from '@/lib/campus/jamb';
 import { parseQuestions } from '@/lib/campus/assessments';
 
 export const Route = createFileRoute('/battle')({
@@ -38,9 +40,13 @@ function BattlePage() {
   const { code } = Route.useSearch();
   const navigate = useNavigate();
   const gen = useServerFn(generatePractice);
+  const fetchJamb = useServerFn(fetchPastJambQuestions);
   const [roomId, setRoomId] = useState<string | null>(null);
   const [st, setSt] = useState<State | null>(null);
   const [joinCode, setJoinCode] = useState('');
+  const [battleKind, setBattleKind] = useState<'course' | 'jamb'>('course');
+  const [jambTrack, setJambTrack] = useState<ExamTrack>('utme');
+  const [jambSubject, setJambSubject] = useState<string>('Use of English');
   const [f, setF] = useState({ department: (academicDepartments[0]?.id ?? '') as string, level: '100L' as (typeof LEVELS)[number], course: '', count: 10, seconds: 20 });
   const [source, setSource] = useState<'ai' | 'own'>('ai');
   const [pasted, setPasted] = useState('');
@@ -51,7 +57,13 @@ function BattlePage() {
   useEffect(() => {
     if (!user) return;
     void supabase.from('profiles').select('department,level').eq('id', user.id).maybeSingle().then(({ data }) => {
-      if (!data) return; const id = departmentIdFor(data.department); const lv = LEVELS.find(l => l === data.level);
+      if (!data) return;
+      if (data.level === 'Jambite' || data.level === 'Aspirant') {
+        setBattleKind('jamb');
+        if (data.level === 'Aspirant') setJambTrack('post-utme');
+        return;
+      }
+      const id = departmentIdFor(data.department); const lv = LEVELS.find(l => l === data.level);
       setF(s => ({ ...s, department: id || s.department, level: lv ?? s.level }));
     });
   }, [user]);
@@ -87,20 +99,39 @@ function BattlePage() {
   }, [st?.index, st?.status, st?.reveal]);
 
   const create = async () => {
-    if (f.course.trim().length < 2) { toast.error('Type a course code or topic, e.g. SOC 201.'); return; }
+    if (battleKind === 'course' && source !== 'own' && f.course.trim().length < 2) {
+      toast.error('Type a course code or topic, e.g. SOC 201.');
+      return;
+    }
     setBusy(true);
     try {
       let qs: { q: string; options: string[]; answer: number; explanation?: string }[];
+      let roomTitle = f.course;
       if (source === 'own') {
         const { questions, errors } = parseQuestions(pasted);
         if (errors.length) throw new Error(errors[0]);
         if (questions.length < 1) throw new Error('Paste at least one question.');
         qs = questions.map(q => ({ q: q.q, options: q.options, answer: q.answer, explanation: '' }));
+        if (battleKind === 'jamb') roomTitle = `${EXAM_TRACKS.find(t => t.id === jambTrack)?.shortLabel ?? 'JAMB'}: ${jambSubject}`;
+      } else if (battleKind === 'jamb') {
+        const trackLabel = EXAM_TRACKS.find(t => t.id === jambTrack)?.shortLabel ?? 'UTME';
+        roomTitle = `${trackLabel}: ${jambSubject}`;
+        const r = await fetchJamb({
+          data: {
+            subjects: [jambSubject],
+            countPerSubject: f.count,
+            official180: false,
+            examTrack: jambTrack,
+            year: null,
+            topic: f.course.trim(),
+          },
+        });
+        qs = r.questions.slice(0, f.count).map(q => ({ q: q.q, options: q.options, answer: q.answer, explanation: q.explanation }));
       } else {
-      const r = await gen({ data: { department: f.department, level: f.level, topic: f.course, count: f.count, phase: 2, stepUp: false, notes: '' } });
-      qs = r.questions.map(q => ({ q: q.q, options: q.options, answer: q.answer, explanation: q.explanation }));
+        const r = await gen({ data: { department: f.department, level: f.level, topic: f.course, count: f.count, phase: 2, stepUp: false, notes: '' } });
+        qs = r.questions.map(q => ({ q: q.q, options: q.options, answer: q.answer, explanation: q.explanation }));
       }
-      const { data, error } = await supabase.rpc('create_quiz_room', { _course: f.course, _seconds: f.seconds, _questions: qs });
+      const { data, error } = await supabase.rpc('create_quiz_room', { _course: roomTitle, _seconds: f.seconds, _questions: qs });
       if (error) throw new Error(error.message);
       const d = data as { id: string; code: string }; setRoomId(d.id); void navigate({ to: '/battle', search: { code: d.code }, replace: true });
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not create the room.'); } finally { setBusy(false); }
@@ -137,11 +168,31 @@ function BattlePage() {
     <div className="mt-6 grid gap-3 rounded-lg border bg-card p-4"><h2 className="text-lg">Join a battle</h2>
       <div className="flex gap-2"><input className="min-w-0 flex-1 rounded-md border bg-background p-2 uppercase tracking-widest" maxLength={6} placeholder="ROOM CODE" value={joinCode} onChange={e => setJoinCode(e.target.value)} /><Button onClick={() => void join(joinCode)} disabled={joinCode.trim().length < 6}>Join</Button></div></div>
     <div className="mt-6 grid gap-3 rounded-lg border bg-card p-4"><h2 className="text-lg">Host a new battle</h2>
-      <select className="rounded-md border bg-background p-2 text-sm" value={f.department} onChange={e => setF({ ...f, department: e.target.value })}>{academicDepartments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
-      <div className="grid grid-cols-2 gap-2">
-        <select className="rounded-md border bg-background p-2 text-sm" value={f.level} onChange={e => setF({ ...f, level: e.target.value as (typeof LEVELS)[number] })}>{LEVELS.map(l => <option key={l}>{l}</option>)}</select>
-        <input className="rounded-md border bg-background p-2 text-sm" placeholder="Course, e.g. SOC 201" value={f.course} onChange={e => setF({ ...f, course: e.target.value })} />
+      <div className="flex flex-wrap gap-2 text-sm">
+        <Button size="sm" type="button" variant={battleKind === 'course' ? 'default' : 'outline'} onClick={() => setBattleKind('course')}>University Course</Button>
+        <Button size="sm" type="button" variant={battleKind === 'jamb' ? 'default' : 'outline'} onClick={() => setBattleKind('jamb')}>JAMB / Post-UTME / DE</Button>
       </div>
+      {battleKind === 'jamb' ? (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <select className="rounded-md border bg-background p-2 text-sm" value={jambTrack} onChange={e => {
+            const next = e.target.value as ExamTrack;
+            setJambTrack(next);
+            if ((next === 'jupeb' || next === 'ijmb' || next === 'alevel') && jambSubject === 'Use of English') setJambSubject('Mathematics');
+          }}>{EXAM_TRACKS.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}</select>
+          <select className="rounded-md border bg-background p-2 text-sm" value={jambSubject} onChange={e => setJambSubject(e.target.value)}>
+            {(jambTrack === 'jupeb' || jambTrack === 'ijmb' || jambTrack === 'alevel' ? ALEVEL_SUBJECTS : JAMB_SUBJECTS.map(s => s.name)).map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <input className="rounded-md border bg-background p-2 text-sm sm:col-span-2" placeholder="Optional topic (e.g. Concord, Calculus, Organic Chemistry)" value={f.course} onChange={e => setF({ ...f, course: e.target.value })} />
+        </div>
+      ) : (
+        <>
+          <select className="rounded-md border bg-background p-2 text-sm" value={f.department} onChange={e => setF({ ...f, department: e.target.value })}>{academicDepartments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+          <div className="grid grid-cols-2 gap-2">
+            <select className="rounded-md border bg-background p-2 text-sm" value={f.level} onChange={e => setF({ ...f, level: e.target.value as (typeof LEVELS)[number] })}>{LEVELS.map(l => <option key={l}>{l}</option>)}</select>
+            <input className="rounded-md border bg-background p-2 text-sm" placeholder="Course, e.g. SOC 201" value={f.course} onChange={e => setF({ ...f, course: e.target.value })} />
+          </div>
+        </>
+      )}
       <div className="flex flex-wrap gap-2 text-sm">Questions from: <Button size="sm" type="button" variant={source === 'ai' ? 'default' : 'outline'} onClick={() => setSource('ai')}>AI</Button><Button size="sm" type="button" variant={source === 'own' ? 'default' : 'outline'} onClick={() => setSource('own')}>My own questions</Button></div>
       {source === 'own' ? <><textarea className="min-h-40 rounded-md border bg-background p-2 font-mono text-xs" placeholder={'What is culture?\nA) Weather\n*B) Shared way of life\nC) Money\n\n(blank line between questions, * marks the right answer)'} value={pasted} onChange={e => setPasted(e.target.value)} /><p className="text-xs text-muted-foreground">{parseQuestions(pasted).questions.length} questions ready</p></> :
       <div className="flex flex-wrap gap-2 text-sm">Questions: {[5, 10, 20].map(n => <Button key={n} size="sm" type="button" variant={f.count === n ? 'default' : 'outline'} onClick={() => setF({ ...f, count: n })}>{n}</Button>)}</div>}

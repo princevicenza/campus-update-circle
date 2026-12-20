@@ -14,7 +14,150 @@ export type JambQuestion = {
   explanation: string;
 };
 
-export const JAMB_YEARS = [2024, 2023, 2022, 2021, 2019, 2018] as const;
+export const JAMB_YEARS = Array.from({ length: 2026 - 1988 + 1 }, (_, i) => 2026 - i);
+
+export type ExamTrack = 'utme' | 'post-utme' | 'jupeb' | 'ijmb' | 'alevel';
+
+export const EXAM_TRACKS: Array<{
+  id: ExamTrack;
+  label: string;
+  shortLabel: string;
+  badge: string;
+  subjectCount: number;
+  mockMinutes: number;
+  mockDesc: string;
+}> = [
+  {
+    id: 'utme',
+    label: 'JAMB UTME',
+    shortLabel: 'UTME',
+    badge: '180Q · 120 min · 400 Marks',
+    subjectCount: 4,
+    mockMinutes: 120,
+    mockDesc: 'Use of English (60Q) + 3 subjects (40Q each) · 120 minutes',
+  },
+  {
+    id: 'post-utme',
+    label: 'University Post-UTME',
+    shortLabel: 'Post-UTME',
+    badge: 'Federal, State & Private · CBT Screening',
+    subjectCount: 4,
+    mockMinutes: 30,
+    mockDesc: 'University Post-UTME Screening CBT: 40 questions across 4 subjects · 30 minutes',
+  },
+  {
+    id: 'jupeb',
+    label: 'JUPEB (Direct Entry)',
+    shortLabel: 'JUPEB',
+    badge: '3 A-Level Subjects · 16 Pts',
+    subjectCount: 3,
+    mockMinutes: 90,
+    mockDesc: '3 A-Level subjects (40Q each = 120Q) · 90 minutes',
+  },
+  {
+    id: 'ijmb',
+    label: 'IJMB (Direct Entry)',
+    shortLabel: 'IJMB',
+    badge: '3 A-Level Subjects · 16 Pts',
+    subjectCount: 3,
+    mockMinutes: 90,
+    mockDesc: '3 A-Level subjects (40Q each = 120Q) · 90 minutes',
+  },
+  {
+    id: 'alevel',
+    label: 'A-Levels (Cambridge / GCE)',
+    shortLabel: 'A-Levels',
+    badge: '3 A-Level Subjects · A*–E',
+    subjectCount: 3,
+    mockMinutes: 90,
+    mockDesc: '3 A-Level subjects (40Q each = 120Q) · 90 minutes',
+  },
+];
+
+export type NigerianUniversity = {
+  id: string;
+  name: string;
+  shortName: string;
+  type: 'Federal' | 'State' | 'Private';
+  questionCount: number;
+  minutes: number;
+  fixedSubjects?: [string, string, string, string];
+  formatNote: string;
+  cutoffGuide?: string;
+};
+
+export const NIGERIAN_UNIVERSITIES: NigerianUniversity[] = [
+  // Federal
+  { id: 'oau', name: 'Obafemi Awolowo University (OAU), Ile-Ife', shortName: 'OAU', type: 'Federal', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT screening.', cutoffGuide: '200+ UTME minimum · Competitive courses (Medicine, Law, CS): 260–290+ UTME / 70+ aggregate.' },
+  { id: 'ui', name: 'University of Ibadan (UI)', shortName: 'UI', type: 'Federal', questionCount: 100, minutes: 60, formatNote: '100 questions (English + 3 UTME subjects) · 60 min fast-paced CBT.', cutoffGuide: '200+ UTME minimum & 50%+ Post-UTME · Competitive courses: 65–78%+ aggregate.' },
+  { id: 'unilag', name: 'University of Lagos (UNILAG)', shortName: 'UNILAG', type: 'Federal', questionCount: 40, minutes: 30, fixedSubjects: ['Use of English', 'Mathematics', 'Government', 'Economics'], formatNote: '40 questions (English, Mathematics & General Paper) · 30 min CBT.', cutoffGuide: '200+ UTME minimum · Aggregate (UTME 50% + O-Level 20% + Post-UTME 30%): 65–82%+ for top courses.' },
+  { id: 'uniben', name: 'University of Benin (UNIBEN)', shortName: 'UNIBEN', type: 'Federal', questionCount: 60, minutes: 45, formatNote: '60 questions (Use of English + 3 core UTME subjects) · 45 min CBT.', cutoffGuide: '200+ UTME minimum · 50%+ aggregate (Medicine/Law/Pharmacy: 70%+).' },
+  { id: 'unn', name: 'University of Nigeria, Nsukka (UNN)', shortName: 'UNN', type: 'Federal', questionCount: 60, minutes: 45, formatNote: '60 questions (English + 3 UTME subjects) · 45 min CBT.', cutoffGuide: '160–200+ UTME depending on course · Competitive courses: 250–300+ UTME.' },
+  { id: 'abu', name: 'Ahmadu Bello University (ABU), Zaria', shortName: 'ABU Zaria', type: 'Federal', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min screening CBT.', cutoffGuide: '180+ UTME minimum · Competitive courses: 230–270+ UTME.' },
+  { id: 'unilorin', name: 'University of Ilorin (UNILORIN)', shortName: 'UNILORIN', type: 'Federal', questionCount: 40, minutes: 30, fixedSubjects: ['Use of English', 'Mathematics', 'Government', 'Economics'], formatNote: '40 questions (English, Maths & General Paper) · 30 min CBT.', cutoffGuide: '180–200+ UTME minimum · Competitive courses: 240–280+ UTME.' },
+  { id: 'futa', name: 'Federal University of Technology, Akure (FUTA)', shortName: 'FUTA', type: 'Federal', questionCount: 40, minutes: 30, fixedSubjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], formatNote: '40 questions (English + 3 Science/Engineering subjects) · 30 min CBT.', cutoffGuide: '180+ UTME minimum · Engineering/Computing: 220–260+ UTME.' },
+  { id: 'funaab', name: 'Federal University of Agriculture, Abeokuta (FUNAAB)', shortName: 'FUNAAB', type: 'Federal', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 Science/Agric subjects) · 30 min CBT.', cutoffGuide: '160–180+ UTME minimum · Engineering/CS/Vet Med: 210–245+ UTME.' },
+  { id: 'futo', name: 'Federal University of Technology, Owerri (FUTO)', shortName: 'FUTO', type: 'Federal', questionCount: 40, minutes: 30, fixedSubjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], formatNote: '40 questions (English + 3 Science/Engineering subjects) · 30 min CBT.', cutoffGuide: '160–180+ UTME minimum · Engineering/Health/CS: 200–250+ UTME.' },
+  { id: 'uniport', name: 'University of Port Harcourt (UNIPORT)', shortName: 'UNIPORT', type: 'Federal', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '150–180+ UTME minimum · Medicine/Engineering/Law: 220–265+ UTME.' },
+  { id: 'unical', name: 'University of Calabar (UNICAL)', shortName: 'UNICAL', type: 'Federal', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '140–180+ UTME minimum · Medicine/Law/Nursing: 220–255+ UTME.' },
+  { id: 'buk', name: 'Bayero University, Kano (BUK)', shortName: 'BUK', type: 'Federal', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '180+ UTME minimum · Medicine/Law/Engineering: 220–260+ UTME.' },
+  { id: 'unijos', name: 'University of Jos (UNIJOS)', shortName: 'UNIJOS', type: 'Federal', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '180+ UTME minimum · Medicine/Pharmacy/Law: 230–265+ UTME.' },
+  { id: 'fuoye', name: 'Federal University Oye-Ekiti (FUOYE)', shortName: 'FUOYE', type: 'Federal', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '160+ UTME minimum · Nursing/Law/CS/Mass Comm: 210–250+ UTME.' },
+  // State
+  { id: 'lasu', name: 'Lagos State University (LASU)', shortName: 'LASU', type: 'State', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '195+ UTME minimum · Medicine/Law/Nursing/CS: 240–275+ UTME.' },
+  { id: 'oou', name: 'Olabisi Onabanjo University (OOU)', shortName: 'OOU', type: 'State', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '160+ UTME minimum · Medicine/Law/Nursing: 220–255+ UTME.' },
+  { id: 'lautech', name: 'Ladoke Akintola University of Technology (LAUTECH)', shortName: 'LAUTECH', type: 'State', questionCount: 40, minutes: 30, fixedSubjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], formatNote: '40 questions (English + 3 Science/Tech subjects) · 30 min CBT.', cutoffGuide: '170–180+ UTME minimum · Medicine/Nursing/CS: 220–260+ UTME.' },
+  { id: 'eksu', name: 'Ekiti State University (EKSU)', shortName: 'EKSU', type: 'State', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '160+ UTME minimum · Medicine/Law/Nursing: 210–245+ UTME.' },
+  { id: 'uniosun', name: 'Osun State University (UNIOSUN)', shortName: 'UNIOSUN', type: 'State', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '160+ UTME minimum · Medicine/Law/Nursing: 215–255+ UTME.' },
+  { id: 'delsu', name: 'Delta State University (DELSU)', shortName: 'DELSU', type: 'State', questionCount: 60, minutes: 45, formatNote: '60 questions (English + 3 UTME subjects) · 45 min CBT.', cutoffGuide: '170+ UTME minimum · Medicine/Law/Nursing: 225–260+ UTME.' },
+  { id: 'aaua', name: 'Adekunle Ajasin University (AAUA)', shortName: 'AAUA', type: 'State', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '160+ UTME minimum · Law/Mass Comm/Accounting: 200–235+ UTME.' },
+  { id: 'rsu', name: 'Rivers State University (RSU)', shortName: 'RSU', type: 'State', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '180–190+ UTME minimum · Law/Engineering/Medicine: 220–255+ UTME.' },
+  { id: 'esut', name: 'Enugu State University of Science & Technology (ESUT)', shortName: 'ESUT', type: 'State', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '160+ UTME minimum · Medicine/Law/Engineering: 210–245+ UTME.' },
+  // Private
+  { id: 'covenant', name: 'Covenant University, Ota', shortName: 'Covenant', type: 'Private', questionCount: 60, minutes: 45, fixedSubjects: ['Use of English', 'Mathematics', 'Economics', 'Government'], formatNote: '60 questions (CUSAS: English, Maths & Aptitude) · 45 min CBT.', cutoffGuide: '180–200+ UTME + CUSAS screening + 5 O-Level credits in max 2 sittings.' },
+  { id: 'babcock', name: 'Babcock University, Ilishan-Remo', shortName: 'Babcock', type: 'Private', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '170–200+ UTME + Babcock screening (Medicine/Law require 200+).' },
+  { id: 'bowen', name: 'Bowen University, Iwo', shortName: 'Bowen', type: 'Private', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '160–180+ UTME + Bowen screening interview.' },
+  { id: 'redeemers', name: "Redeemer's University (RUN), Ede", shortName: 'RUN', type: 'Private', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '160–180+ UTME + RUN screening.' },
+  { id: 'abuad', name: 'Afe Babalola University (ABUAD)', shortName: 'ABUAD', type: 'Private', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 core subjects) · 30 min CBT.', cutoffGuide: '160–200+ UTME + ABUAD screening (Medicine/Law/Nursing: 200+).' },
+  { id: 'pau', name: 'Pan-Atlantic University (PAU), Lagos', shortName: 'PAU', type: 'Private', questionCount: 60, minutes: 45, fixedSubjects: ['Use of English', 'Mathematics', 'Economics', 'Government'], formatNote: '60 questions (Quantitative, Verbal & Analytical) · 45 min CBT.', cutoffGuide: '180+ UTME + PAU entrance exam & interview.' },
+  { id: 'bells', name: 'Bells University of Technology, Ota', shortName: 'Bells', type: 'Private', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 Science/Management subjects) · 30 min CBT.', cutoffGuide: '160+ UTME + 5 O-Level credits in relevant subjects.' },
+  { id: 'nile', name: 'Nile University of Nigeria, Abuja', shortName: 'Nile', type: 'Private', questionCount: 40, minutes: 30, formatNote: '40 questions (English + 3 UTME subjects) · 30 min CBT.', cutoffGuide: '160–200+ UTME (Medicine/Law require 200+ UTME).' },
+];
+
+export const ALEVEL_SUBJECTS: string[] = [
+  'Mathematics',
+  'Physics',
+  'Chemistry',
+  'Biology',
+  'Economics',
+  'Government',
+  'Literature in English',
+  'Christian Religious Studies',
+  'Principles of Accounting',
+  'Geography',
+];
+
+export const JUPEB_IJMB_GRADES: Record<string, number> = { A: 5, B: 4, C: 3, D: 2, E: 1, F: 0 };
+export const ALEVEL_GRADES: Record<string, number> = { 'A*': 5, A: 5, B: 4, C: 3, D: 2, E: 1, U: 0 };
+
+export function computeDirectEntryPoints(
+  grades: [string, string, string],
+  track: 'jupeb' | 'ijmb' | 'alevel',
+): { points: number; maxPoints: number; bonus: number; verdict: string } {
+  const table = track === 'alevel' ? ALEVEL_GRADES : JUPEB_IJMB_GRADES;
+  const raw = grades.reduce((sum, g) => sum + (table[g] ?? 0), 0);
+  const hasFail = grades.some((g) => g === 'F' || g === 'U');
+  const bonus = track !== 'alevel' && !hasFail ? 1 : 0;
+  const points = raw + bonus;
+  const maxPoints = track === 'alevel' ? 15 : 16;
+  const verdict =
+    points >= 12
+      ? 'Strong for competitive OAU Direct Entry courses (Medicine, Law, Engineering, Accounting).'
+      : points >= 8
+        ? 'Competitive for most OAU Direct Entry faculties (Social Sciences, Science, Arts, Admin).'
+        : 'Borderline for OAU Direct Entry — aim for C or above in all 3 A-Level subjects.';
+  return { points, maxPoints, bonus, verdict };
+}
 
 export type JambSubject = {
   id: string;
@@ -109,6 +252,7 @@ export const OAU_COURSE_TARGETS: OauCourseTarget[] = [
   { id: 'software-eng', course: 'Software Engineering', faculty: 'Computing', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 255, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one other science.' },
   { id: 'cyber-security', course: 'Cyber Security', faculty: 'Computing', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 250, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one other science.' },
   { id: 'info-systems', course: 'Information Systems', faculty: 'Computing', subjects: ['Use of English', 'Mathematics', 'Physics', 'Economics'], targetUtme: 235, oLevelNote: '5 credits: English, Maths, Physics + two science/commercial subjects.' },
+  { id: 'intelligent-systems', course: 'Intelligent Systems', faculty: 'Computing', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 245, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one other science.' },
 
   // Technology
   { id: 'eee', course: 'Electronic & Electrical Engineering', faculty: 'Technology', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 255, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one other science.' },
@@ -116,6 +260,8 @@ export const OAU_COURSE_TARGETS: OauCourseTarget[] = [
   { id: 'civil-eng', course: 'Civil Engineering', faculty: 'Technology', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 245, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one other science.' },
   { id: 'chemical-eng', course: 'Chemical Engineering', faculty: 'Technology', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 245, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one other science.' },
   { id: 'aerospace-eng', course: 'Aerospace Engineering', faculty: 'Technology', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 250, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one other science.' },
+  { id: 'agric-env-eng', course: 'Agricultural and Environmental Engineering', faculty: 'Technology', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 220, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one other science.' },
+  { id: 'materials-eng', course: 'Materials Science and Engineering', faculty: 'Technology', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 225, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one other science.' },
   { id: 'food-tech', course: 'Food Science and Technology', faculty: 'Technology', subjects: ['Use of English', 'Mathematics', 'Chemistry', 'Biology'], targetUtme: 220, oLevelNote: '5 credits: English, Maths, Chemistry, Biology, Physics.' },
 
   // Pharmacy
@@ -129,10 +275,16 @@ export const OAU_COURSE_TARGETS: OauCourseTarget[] = [
   { id: 'business-admin', course: 'Business Administration', faculty: 'Administration', subjects: ['Use of English', 'Mathematics', 'Economics', 'Commerce'], targetUtme: 235, oLevelNote: '5 credits: English, Maths, Economics + two commercial/social science subjects.' },
   { id: 'intl-relations', course: 'International Relations', faculty: 'Administration', subjects: ['Use of English', 'Government', 'Economics', 'Literature in English'], targetUtme: 240, oLevelNote: '5 credits: English, Maths, Government + two arts/social science subjects.' },
   { id: 'public-admin', course: 'Public Administration', faculty: 'Administration', subjects: ['Use of English', 'Government', 'Economics', 'Mathematics'], targetUtme: 225, oLevelNote: '5 credits: English, Maths, Government + two social science/arts subjects.' },
+  { id: 'local-govt', course: 'Local Government and Development Studies', faculty: 'Administration', subjects: ['Use of English', 'Government', 'Economics', 'Geography'], targetUtme: 210, oLevelNote: '5 credits: English, Maths, Government + two social science/arts subjects.' },
 
   // Social Sciences
   { id: 'economics', course: 'Economics', faculty: 'Social Sciences', subjects: ['Use of English', 'Mathematics', 'Economics', 'Government'], targetUtme: 240, oLevelNote: '5 credits: English, Maths, Economics + two other relevant subjects.' },
+  { id: 'sociology', course: 'Sociology and Anthropology', faculty: 'Social Sciences', subjects: ['Use of English', 'Government', 'Economics', 'Literature in English'], targetUtme: 225, oLevelNote: '5 credits: English, Maths, Government/History + two social science/arts subjects.' },
+  { id: 'demography', course: 'Demography and Social Statistics', faculty: 'Social Sciences', subjects: ['Use of English', 'Mathematics', 'Economics', 'Geography'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Economics + two social science subjects.' },
   { id: 'mass-comm', course: 'Mass Communication', faculty: 'Social Sciences', subjects: ['Use of English', 'Literature in English', 'Government', 'Economics'], targetUtme: 240, oLevelNote: '5 credits: English, Maths, Literature in English + two arts/social sciences.' },
+  { id: 'broadcast-journalism', course: 'Broadcast Journalism', faculty: 'Social Sciences', subjects: ['Use of English', 'Literature in English', 'Government', 'Economics'], targetUtme: 225, oLevelNote: '5 credits: English, Maths, Literature in English + two arts/social sciences.' },
+  { id: 'film-production', course: 'Film Production', faculty: 'Social Sciences', subjects: ['Use of English', 'Literature in English', 'Government', 'Christian Religious Studies'], targetUtme: 220, oLevelNote: '5 credits: English, Maths, Literature in English + two arts/social sciences.' },
+  { id: 'info-science', course: 'Information Science', faculty: 'Social Sciences', subjects: ['Use of English', 'Mathematics', 'Economics', 'Government'], targetUtme: 220, oLevelNote: '5 credits: English, Maths + three science/social science subjects.' },
   { id: 'political-science', course: 'Political Science', faculty: 'Social Sciences', subjects: ['Use of English', 'Government', 'Economics', 'Literature in English'], targetUtme: 230, oLevelNote: '5 credits: English, Maths, Government + two social science/arts subjects.' },
   { id: 'psychology', course: 'Psychology', faculty: 'Social Sciences', subjects: ['Use of English', 'Biology', 'Economics', 'Government'], targetUtme: 225, oLevelNote: '5 credits: English, Maths, Biology + two social science subjects.' },
   { id: 'geography', course: 'Geography', faculty: 'Social Sciences', subjects: ['Use of English', 'Geography', 'Economics', 'Mathematics'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Geography + two social science/science subjects.' },
@@ -140,25 +292,47 @@ export const OAU_COURSE_TARGETS: OauCourseTarget[] = [
   // Science
   { id: 'biochemistry', course: 'Biochemistry', faculty: 'Science', subjects: ['Use of English', 'Biology', 'Chemistry', 'Physics'], targetUtme: 235, oLevelNote: '5 credits: English, Maths, Biology, Chemistry, Physics.' },
   { id: 'microbiology', course: 'Microbiology', faculty: 'Science', subjects: ['Use of English', 'Biology', 'Chemistry', 'Physics'], targetUtme: 230, oLevelNote: '5 credits: English, Maths, Biology, Chemistry, Physics.' },
+  { id: 'botany', course: 'Botany', faculty: 'Science', subjects: ['Use of English', 'Biology', 'Chemistry', 'Physics'], targetUtme: 205, oLevelNote: '5 credits: English, Maths, Biology, Chemistry, Physics.' },
+  { id: 'zoology', course: 'Zoology', faculty: 'Science', subjects: ['Use of English', 'Biology', 'Chemistry', 'Physics'], targetUtme: 205, oLevelNote: '5 credits: English, Maths, Biology, Chemistry, Physics.' },
+  { id: 'geology', course: 'Geology', faculty: 'Science', subjects: ['Use of English', 'Chemistry', 'Physics', 'Mathematics'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Chemistry, Physics + Biology/Geography.' },
   { id: 'chemistry', course: 'Chemistry', faculty: 'Science', subjects: ['Use of English', 'Chemistry', 'Physics', 'Mathematics'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Chemistry, Physics + Biology/Agric.' },
   { id: 'mathematics', course: 'Mathematics', faculty: 'Science', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Physics + two science subjects.' },
   { id: 'physics', course: 'Physics', faculty: 'Science', subjects: ['Use of English', 'Physics', 'Mathematics', 'Chemistry'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one science.' },
 
   // Environmental Design and Management
   { id: 'architecture', course: 'Architecture', faculty: 'Environmental Design and Management', subjects: ['Use of English', 'Mathematics', 'Physics', 'Geography'], targetUtme: 235, oLevelNote: '5 credits: English, Maths, Physics + two of Chemistry, Geography, Fine Art, Technical Drawing.' },
+  { id: 'building', course: 'Building', faculty: 'Environmental Design and Management', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Physics, Chemistry + one relevant subject.' },
   { id: 'estate-mgmt', course: 'Estate Management', faculty: 'Environmental Design and Management', subjects: ['Use of English', 'Mathematics', 'Economics', 'Geography'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Economics + two relevant subjects.' },
+  { id: 'fine-arts', course: 'Fine and Applied Arts', faculty: 'Environmental Design and Management', subjects: ['Use of English', 'Literature in English', 'Government', 'Economics'], targetUtme: 205, oLevelNote: '5 credits: English, Maths, Fine Art + two relevant subjects.' },
   { id: 'quantity-surveying', course: 'Quantity Surveying', faculty: 'Environmental Design and Management', subjects: ['Use of English', 'Mathematics', 'Physics', 'Economics'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Physics + two relevant subjects.' },
+  { id: 'surveying', course: 'Surveying and Geoinformatics', faculty: 'Environmental Design and Management', subjects: ['Use of English', 'Mathematics', 'Physics', 'Geography'], targetUtme: 215, oLevelNote: '5 credits: English, Maths, Physics + two relevant subjects.' },
+  { id: 'urban-planning', course: 'Urban and Regional Planning', faculty: 'Environmental Design and Management', subjects: ['Use of English', 'Mathematics', 'Geography', 'Economics'], targetUtme: 210, oLevelNote: '5 credits: English, Maths, Geography + two relevant subjects.' },
 
   // Arts
   { id: 'english', course: 'English', faculty: 'Arts', subjects: ['Use of English', 'Literature in English', 'Government', 'Christian Religious Studies'], targetUtme: 225, oLevelNote: '5 credits including English Language, Literature in English, and Maths.' },
+  { id: 'dramatic-arts', course: 'Dramatic Arts', faculty: 'Arts', subjects: ['Use of English', 'Literature in English', 'Government', 'Christian Religious Studies'], targetUtme: 215, oLevelNote: '5 credits including English Language, Literature in English, and Maths.' },
+  { id: 'foreign-lang', course: 'Foreign Languages', faculty: 'Arts', subjects: ['Use of English', 'Literature in English', 'Government', 'Christian Religious Studies'], targetUtme: 205, oLevelNote: '5 credits including English, Maths, and three arts/social science subjects.' },
+  { id: 'history', course: 'History', faculty: 'Arts', subjects: ['Use of English', 'Government', 'Literature in English', 'Christian Religious Studies'], targetUtme: 210, oLevelNote: '5 credits including English, Maths, History/Government + two arts subjects.' },
+  { id: 'linguistics', course: 'Linguistics and African Languages', faculty: 'Arts', subjects: ['Use of English', 'Literature in English', 'Government', 'Christian Religious Studies'], targetUtme: 210, oLevelNote: '5 credits including English, Maths, and three arts/social science subjects.' },
+  { id: 'music', course: 'Music', faculty: 'Arts', subjects: ['Use of English', 'Literature in English', 'Government', 'Christian Religious Studies'], targetUtme: 205, oLevelNote: '5 credits including English, Maths, and three arts/social science subjects.' },
   { id: 'philosophy', course: 'Philosophy', faculty: 'Arts', subjects: ['Use of English', 'Government', 'Christian Religious Studies', 'Literature in English'], targetUtme: 215, oLevelNote: '5 credits including English and Maths + three arts/social science subjects.' },
+  { id: 'religious-studies', course: 'Religious Studies', faculty: 'Arts', subjects: ['Use of English', 'Christian Religious Studies', 'Government', 'Literature in English'], targetUtme: 205, oLevelNote: '5 credits including English, Maths, CRS/IRS + two arts subjects.' },
 
   // Agriculture
   { id: 'agric-econ', course: 'Agricultural Economics', faculty: 'Agriculture', subjects: ['Use of English', 'Chemistry', 'Biology', 'Economics'], targetUtme: 210, oLevelNote: '5 credits: English, Maths, Chemistry, Biology/Agric + one relevant subject.' },
+  { id: 'agric-ext', course: 'Agricultural Extension and Rural Development', faculty: 'Agriculture', subjects: ['Use of English', 'Chemistry', 'Biology', 'Economics'], targetUtme: 205, oLevelNote: '5 credits: English, Maths, Chemistry, Biology/Agric + one relevant subject.' },
   { id: 'animal-science', course: 'Animal Sciences', faculty: 'Agriculture', subjects: ['Use of English', 'Chemistry', 'Biology', 'Physics'], targetUtme: 205, oLevelNote: '5 credits: English, Maths, Chemistry, Biology/Agric + Physics.' },
+  { id: 'crop-production', course: 'Crop Production and Protection', faculty: 'Agriculture', subjects: ['Use of English', 'Chemistry', 'Biology', 'Physics'], targetUtme: 205, oLevelNote: '5 credits: English, Maths, Chemistry, Biology/Agric + Physics.' },
+  { id: 'family-nutrition', course: 'Family, Nutrition and Consumer Sciences', faculty: 'Agriculture', subjects: ['Use of English', 'Chemistry', 'Biology', 'Economics'], targetUtme: 205, oLevelNote: '5 credits: English, Maths, Chemistry, Biology/Agric + one relevant subject.' },
+  { id: 'plant-science', course: 'Plant Science', faculty: 'Agriculture', subjects: ['Use of English', 'Chemistry', 'Biology', 'Physics'], targetUtme: 205, oLevelNote: '5 credits: English, Maths, Chemistry, Biology/Agric + Physics.' },
 
   // Education
+  { id: 'adult-edu', course: 'Adult Education and Lifelong Learning', faculty: 'Education', subjects: ['Use of English', 'Government', 'Economics', 'Literature in English'], targetUtme: 205, oLevelNote: '5 credits including English, Maths, and three relevant subjects.' },
+  { id: 'arts-soc-edu', course: 'Arts and Social Science Education', faculty: 'Education', subjects: ['Use of English', 'Government', 'Economics', 'Literature in English'], targetUtme: 205, oLevelNote: '5 credits including English, Maths, and three relevant subjects.' },
+  { id: 'edu-foundations', course: 'Educational Foundations and Counselling', faculty: 'Education', subjects: ['Use of English', 'Government', 'Economics', 'Christian Religious Studies'], targetUtme: 205, oLevelNote: '5 credits including English, Maths, and three relevant subjects.' },
   { id: 'edu-mgmt', course: 'Educational Management', faculty: 'Education', subjects: ['Use of English', 'Economics', 'Government', 'Mathematics'], targetUtme: 205, oLevelNote: '5 credits including English, Maths, and three relevant subjects.' },
+  { id: 'edu-tech', course: 'Educational Technology and Library Studies', faculty: 'Education', subjects: ['Use of English', 'Mathematics', 'Physics', 'Economics'], targetUtme: 205, oLevelNote: '5 credits including English, Maths, and three relevant subjects.' },
+  { id: 'kinesiology', course: 'Kinesiology, Health Education and Recreation', faculty: 'Education', subjects: ['Use of English', 'Biology', 'Chemistry', 'Economics'], targetUtme: 205, oLevelNote: '5 credits including English, Maths, Biology + two relevant subjects.' },
   { id: 'sci-tech-edu', course: 'Science and Technology Education', faculty: 'Education', subjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'], targetUtme: 205, oLevelNote: '5 credits: English, Maths, and relevant science subjects.' },
 ];
 

@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
-import { MapPin, Minus, Plus, RotateCcw, Store } from 'lucide-react';
+import { ExternalLink, MapPin, Navigation, Store } from 'lucide-react';
+import { OauMap, type MapPinItem } from '@/components/market/OauMap';
 import {
   CAMPUS_LANDMARKS,
   MARKET_ZONES,
-  type CampusLandmark,
+  googleMapsDirectionsUrl,
   type LandmarkCategory,
   type MarketZoneId,
 } from '@/lib/market/data';
@@ -15,7 +16,7 @@ export const Route = createFileRoute('/market/map')({
   head: () =>
     pageHead(
       'Campus Map & Shop Locator — Campulse Market',
-      'Interactive OAU campus schematic map and shop locator across New Buka, New Market, hostels, and faculties.',
+      'Interactive OAU campus map and shop locator across New Buka, New Market, hostels, and faculties.',
     ),
   component: CampusMapPage,
 });
@@ -48,10 +49,7 @@ function CampusMapPage() {
   const { shops } = useMarket();
   const [zone, setZone] = useState<MarketZoneId | 'all'>('all');
   const [category, setCategory] = useState<LandmarkCategory | 'all'>('all');
-  const [zoom, setZoom] = useState(100);
-  const [selectedLandmark, setSelectedLandmark] = useState<CampusLandmark | null>(
-    CAMPUS_LANDMARKS[0],
-  );
+  const [selectedId, setSelectedId] = useState<string>(CAMPUS_LANDMARKS[0].id);
 
   const visibleLandmarks = useMemo(() => {
     return CAMPUS_LANDMARKS.filter((lm) => {
@@ -60,6 +58,21 @@ function CampusMapPage() {
       return true;
     });
   }, [zone, category]);
+
+  const mapPins: MapPinItem[] = useMemo(
+    () =>
+      visibleLandmarks.map((lm) => ({
+        id: lm.id,
+        label: lm.name.split(' (')[0],
+        lat: lm.lat,
+        lng: lm.lng,
+        badgeClassName: pinColor(lm.category),
+      })),
+    [visibleLandmarks],
+  );
+
+  const selectedLandmark =
+    CAMPUS_LANDMARKS.find((lm) => lm.id === selectedId) ?? visibleLandmarks[0] ?? null;
 
   const visibleShops = useMemo(() => {
     return shops.filter((shop) => {
@@ -74,10 +87,11 @@ function CampusMapPage() {
         <div>
           <h1 className="text-2xl font-extrabold sm:text-3xl">Campus Market Map</h1>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            Pinpoint shops across New Buka, New Market, hostels, and faculty outposts.
+            Trace real OAU roads, hostels, and faculties to find every vendor and get walking
+            directions.
           </p>
         </div>
-        <Link to="/auth" className="text-xs font-bold text-secondary hover:underline">
+        <Link to="/market/join" className="text-xs font-bold text-secondary hover:underline">
           Sign in to suggest a location →
         </Link>
       </div>
@@ -129,79 +143,13 @@ function CampusMapPage() {
         ))}
       </div>
 
-      {/* Interactive Schematic Map */}
-      <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-        <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2.5 text-xs">
+      {/* Real OpenStreetMap Campus Map */}
+      <div className="space-y-2">
+        <OauMap pins={mapPins} selectedId={selectedId} onSelectPin={setSelectedId} />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2.5 text-xs">
           <span className="font-semibold text-muted-foreground">
-            Campus schematic · not to scale
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.max(80, z - 20))}
-              aria-label="Zoom out"
-              className="rounded-lg border border-border bg-card p-1 hover:bg-muted"
-            >
-              <Minus className="size-3.5" />
-            </button>
-            <span className="min-w-11 text-center font-bold">{zoom}%</span>
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.min(160, z + 20))}
-              aria-label="Zoom in"
-              className="rounded-lg border border-border bg-card p-1 hover:bg-muted"
-            >
-              <Plus className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setZoom(100)}
-              aria-label="Reset zoom"
-              className="rounded-lg border border-border bg-card p-1 hover:bg-muted"
-            >
-              <RotateCcw className="size-3.5" />
-            </button>
-          </div>
-        </div>
-
-        <div className="relative h-96 overflow-auto bg-[#f4f6f1]">
-          <div
-            className="relative h-full w-full min-w-[640px] origin-center transition-transform"
-            style={{ transform: `scale(${zoom / 100})` }}
-          >
-            {/* Schematic campus roads */}
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
-            >
-              <path d="M12 86 Q 35 62, 50 48 T 82 24" fill="none" stroke="#94a3b8" strokeWidth="1.2" />
-              <path d="M18 38 Q 42 42, 76 52" fill="none" stroke="#94a3b8" strokeWidth="1" />
-              <path d="M32 66 L 46 62 L 64 55" fill="none" stroke="#eab308" strokeWidth="0.9" strokeDasharray="2 1.5" />
-            </svg>
-
-            {visibleLandmarks.map((lm) => {
-              const active = selectedLandmark?.id === lm.id;
-              return (
-                <button
-                  key={lm.id}
-                  type="button"
-                  onClick={() => setSelectedLandmark(lm)}
-                  style={{ left: `${lm.x}%`, top: `${lm.y}%` }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-xs transition hover:scale-110 ${pinColor(
-                    lm.category,
-                  )} ${active ? 'ring-2 ring-secondary ring-offset-2' : ''}`}
-                >
-                  {lm.name.split(' (')[0]}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-4 py-3 text-xs">
-          <span className="font-semibold text-muted-foreground">
-            {CAMPUS_LANDMARKS.length} key OAU landmarks pinned · full directory below.
+            {visibleLandmarks.length} OAU landmarks shown · click any pin to trace or get walking
+            directions.
           </span>
           <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
             <span className="inline-flex items-center gap-1">
@@ -218,7 +166,7 @@ function CampusMapPage() {
             </span>
           </div>
         </div>
-      </section>
+      </div>
 
       {selectedLandmark && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondary/30 bg-secondary/10 p-4">
@@ -227,14 +175,26 @@ function CampusMapPage() {
             <div>
               <p className="text-sm font-bold">{selectedLandmark.name}</p>
               <p className="text-xs text-muted-foreground">
-                Category: {selectedLandmark.category} ·{' '}
+                GPS: {selectedLandmark.lat.toFixed(4)}° N, {selectedLandmark.lng.toFixed(4)}° E ·{' '}
                 {shops.filter((s) => s.landmark === selectedLandmark.name).length} shop(s) pinned
               </p>
             </div>
           </div>
-          <Link to="/market" className="text-xs font-bold text-secondary hover:underline">
-            Browse marketplace →
-          </Link>
+          <div className="flex items-center gap-3">
+            <a
+              href={googleMapsDirectionsUrl(selectedLandmark.lat, selectedLandmark.lng)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-secondary px-3.5 py-2 text-xs font-bold text-secondary-foreground hover:opacity-90"
+            >
+              <Navigation className="size-3.5" />
+              Walking Directions
+              <ExternalLink className="size-3" />
+            </a>
+            <Link to="/market" className="text-xs font-bold text-secondary hover:underline">
+              Browse shops →
+            </Link>
+          </div>
         </div>
       )}
 
@@ -247,21 +207,47 @@ function CampusMapPage() {
           </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleShops.map((shop) => (
-              <div
-                key={shop.id}
-                className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Store className="size-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold">{shop.name}</p>
-                  <p className="text-xs text-muted-foreground">{shop.locationNote}</p>
-                  <p className="mt-1 text-[11px] font-semibold text-secondary">{shop.category}</p>
+            {visibleShops.map((shop) => {
+              const lm = CAMPUS_LANDMARKS.find((l) => l.name === shop.landmark);
+              return (
+                <div
+                  key={shop.id}
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Store className="size-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold">{shop.name}</p>
+                      <p className="text-xs text-muted-foreground">{shop.locationNote}</p>
+                      <p className="mt-1 text-[11px] font-semibold text-secondary">
+                        {shop.category}
+                      </p>
+                    </div>
+                  </div>
+                  {lm && (
+                    <div className="flex items-center justify-between border-t border-border pt-2.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(lm.id)}
+                        className="font-bold text-primary hover:underline"
+                      >
+                        Focus on map
+                      </button>
+                      <a
+                        href={googleMapsDirectionsUrl(lm.lat, lm.lng)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-bold text-secondary hover:underline"
+                      >
+                        Directions <ExternalLink className="size-3" />
+                      </a>
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

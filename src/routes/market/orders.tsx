@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { CheckCircle2, KeyRound, PackageCheck, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
+import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { formatNaira } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
 import { pageHead } from '@/lib/campus/queries';
@@ -12,7 +13,11 @@ export const Route = createFileRoute('/market/orders')({
       'Orders & Escrow PIN — Campulse Market',
       'Track your escrow-protected orders and confirm delivery with your 4-digit handover PIN.',
     ),
-  component: OrdersPage,
+  component: () => (
+    <RequireMarketAuth>
+      <OrdersPage />
+    </RequireMarketAuth>
+  ),
 });
 
 function OrdersPage() {

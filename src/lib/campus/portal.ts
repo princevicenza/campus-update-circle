@@ -1,7 +1,14 @@
 type Profileish = { faculty: string; department: string; level: string };
 type Postish = { faculty: string; department: string; level: string };
 
-export const portalPath = (level: string) => level === 'Graduate' ? '/graduate-portal' as const : '/portal' as const;
+export const portalPath = (level: string, accountType?: string) =>
+  accountType === 'lecturer'
+    ? ('/lecturer-portal' as const)
+    : level === 'Graduate'
+      ? ('/graduate-portal' as const)
+      : level === 'Jambite' || level === 'Aspirant'
+        ? ('/jamb' as const)
+        : ('/portal' as const);
 
 export function opportunitiesFor<T extends { category: string; level: string }>(posts: T[], audience: 'graduate' | 'undergraduate'): T[] {
   return posts.filter(p => p.category === 'Opportunities' && (audience === 'graduate' ? p.level === 'Graduate' : p.level !== 'Graduate'));

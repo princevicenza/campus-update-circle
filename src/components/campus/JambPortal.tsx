@@ -20,7 +20,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Shell } from '@/components/Shell';
-import { PageIntro } from '@/components/campus/Forms';
+import { PageIntro, SignInPrompt } from '@/components/campus/Forms';
+import { StudyToolkit } from '@/components/campus/StudyToolkit';
 import { Button } from '@/components/ui/button';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { ScoreShare } from '@/components/campus/ScoreShare';
@@ -38,22 +39,29 @@ import {
   type OfflinePack,
 } from '@/lib/campus/offline-practice';
 import {
+  ALEVEL_GRADES,
+  ALEVEL_SUBJECTS,
+  computeDirectEntryPoints,
   estimateOauAggregate,
+  EXAM_TRACKS,
   JAMB_NOVEL,
   JAMB_SUBJECTS,
   JAMB_YEARS,
   jambCoachFeedback,
+  JUPEB_IJMB_GRADES,
+  NIGERIAN_UNIVERSITIES,
   OAU_COURSE_TARGETS,
   OLEVEL_POINTS,
   scoreJambMock,
   starterQuestionsFor,
+  type ExamTrack,
   type JambMockResult,
   type JambQuestion,
   type OLevelGrade,
 } from '@/lib/campus/jamb';
 import { toast } from 'sonner';
 
-type Tab = 'overview' | 'practice' | 'mock' | 'syllabus';
+type Tab = 'overview' | 'practice' | 'mock' | 'syllabus' | 'study';
 type SavedMock = {
   id: string;
   date: string;
@@ -79,10 +87,39 @@ export function JambPortal() {
   const fetchPast = useServerFn(fetchPastJambQuestions);
 
   const [tab, setTab] = useState<Tab>('overview');
+  const [examTrack, setExamTrack] = useState<ExamTrack>('utme');
+  const [selectedUniId, setSelectedUniId] = useState<string>('oau');
+  const [customUni, setCustomUni] = useState<string>('');
+  const [customFormat, setCustomFormat] = useState<'40-30' | '60-45' | '100-60'>('40-30');
+  const selectedUni = NIGERIAN_UNIVERSITIES.find((u) => u.id === selectedUniId);
+  const universityName =
+    selectedUniId === 'other'
+      ? customUni.trim() || 'Nigerian University'
+      : selectedUni?.name ?? 'Obafemi Awolowo University (OAU)';
+  const postUtmeQuestions =
+    selectedUniId === 'other'
+      ? customFormat === '100-60'
+        ? 100
+        : customFormat === '60-45'
+          ? 60
+          : 40
+      : selectedUni?.questionCount ?? 40;
+  const postUtmeMinutes =
+    selectedUniId === 'other'
+      ? customFormat === '100-60'
+        ? 60
+        : customFormat === '60-45'
+          ? 45
+          : 30
+      : selectedUni?.minutes ?? 30;
+  const [deGrades, setDeGrades] = useState<[string, string, string]>(['B', 'B', 'C']);
   const [selectedFaculty, setSelectedFaculty] = useState<string>('');
   const [targetId, setTargetId] = useState(OAU_COURSE_TARGETS[0]!.id);
   const target = OAU_COURSE_TARGETS.find((c) => c.id === targetId) ?? OAU_COURSE_TARGETS[0]!;
   const [subjects, setSubjects] = useState<string[]>(target.subjects);
+  const activeTrackInfo = EXAM_TRACKS.find((t) => t.id === examTrack)!;
+  const isDirectEntry = examTrack === 'jupeb' || examTrack === 'ijmb' || examTrack === 'alevel';
+  const requiredSubjects = activeTrackInfo.subjectCount;
   const facultiesList = [...new Set(OAU_COURSE_TARGETS.map((c) => c.faculty))];
   const filteredCourses = selectedFaculty
     ? OAU_COURSE_TARGETS.filter((c) => c.faculty === selectedFaculty)
@@ -149,18 +186,55 @@ export function JambPortal() {
       .catch(() => {});
   }, [user]);
 
+  function selectUniversity(id: string) {
+    setSelectedUniId(id);
+    const uni = NIGERIAN_UNIVERSITIES.find((u) => u.id === id);
+    if (uni?.fixedSubjects) {
+      setSubjects(uni.fixedSubjects);
+      toast.info(`${uni.shortName} Post-UTME combination applied: ${uni.fixedSubjects.join(', ')}.`);
+    }
+  }
+
+  function selectTrack(next: ExamTrack) {
+    setExamTrack(next);
+    setQs(null);
+    const nextIsDe = next === 'jupeb' || next === 'ijmb' || next === 'alevel';
+    if (nextIsDe) {
+      const base = target.subjects.filter((s) => s !== 'Use of English').slice(0, 3);
+      const deSubjs = base.length === 3 ? base : ['Mathematics', 'Physics', 'Chemistry'];
+      setSubjects(deSubjs);
+      setPracticeSubject(deSubjs[0]!);
+      if (next === 'alevel') setDeGrades(['A', 'B', 'C']);
+      else setDeGrades(['B', 'B', 'C']);
+    } else {
+      setSubjects(target.subjects);
+      setPracticeSubject('Use of English');
+    }
+  }
+
   function chooseCourse(id: string) {
     setTargetId(id);
     const found = OAU_COURSE_TARGETS.find((c) => c.id === id);
-    if (found) setSubjects(found.subjects);
+    if (found) {
+      if (isDirectEntry) {
+        const de = found.subjects.filter((s) => s !== 'Use of English').slice(0, 3);
+        setSubjects(de.length === 3 ? de : ['Mathematics', 'Physics', 'Chemistry']);
+      } else {
+        setSubjects(found.subjects);
+      }
+    }
   }
 
   function toggleSubject(name: string) {
-    if (name === 'Use of English') return;
+    if (!isDirectEntry && name === 'Use of English') return;
     setSubjects((prev) => {
       if (prev.includes(name)) return prev.filter((s) => s !== name);
-      if (prev.length >= 4) {
-        toast.info('JAMB allows 4 subjects (Use of English + 3 others). Deselect one first.');
+      if (prev.length >= requiredSubjects) {
+        toast.info(
+          isDirectEntry
+            ? `${activeTrackInfo.shortLabel} requires 3 A-Level subjects. Deselect one first.`
+            : 'JAMB allows 4 subjects (Use of English + 3 others). Deselect one first.',
+        );
         return prev;
       }
       return [...prev, name];
@@ -183,7 +257,8 @@ export function JambPortal() {
     setSubmitted(false);
     setMockResult(null);
     if (mode === 'mock') {
-      setSecondsLeft(official180 ? 120 * 60 : Math.max(10 * 60, list.length * 45));
+      const mockMins = examTrack === 'post-utme' ? postUtmeMinutes : activeTrackInfo.mockMinutes;
+      setSecondsLeft(official180 ? mockMins * 60 : Math.max(10 * 60, list.length * 45));
       setTab('mock');
     } else {
       setTab('practice');
@@ -196,14 +271,20 @@ export function JambPortal() {
     startSession(mode, list);
   }
 
-  async function startAloc(mode: 'practice' | 'mock') {
+  async function startAloc(mode: 'practice' | 'mock', official180 = false) {
     setBusyAi(true);
     try {
       const activeSubjects = mode === 'practice' ? [practiceSubject] : subjects;
+      const practiceCount = practiceSubject === 'Use of English' && examTrack === 'utme' ? 60 : 40;
+      const mockPerSubject =
+        examTrack === 'post-utme' ? Math.max(5, Math.round(postUtmeQuestions / Math.max(1, subjects.length))) : 40;
       const res = await fetchPast({
         data: {
           subjects: activeSubjects,
-          countPerSubject: mode === 'practice' ? 15 : 20,
+          countPerSubject: mode === 'practice' ? practiceCount : mockPerSubject,
+          official180: mode === 'mock' ? official180 : false,
+          examTrack,
+          university: universityName,
           year: selectedYear,
           topic: mode === 'practice' ? practiceTopic : '',
         },
@@ -212,13 +293,13 @@ export function JambPortal() {
         aloc: 'ALOC Past Questions',
         sdash: 'SdashAPI Past Questions',
         myquest: 'MyQuest Past Questions',
-        gemini: 'Gemini AI Practice (API fallback)',
+        gemini: `${activeTrackInfo.shortLabel} AI Questions`,
         starter: 'Built-in Starter Bank (fallback)',
       };
       toast.success(`Loaded ${res.questions.length} questions from ${labels[res.source] ?? res.source}.`);
-      startSession(mode, res.questions);
+      startSession(mode, res.questions, official180);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not fetch past questions.');
+      toast.error(err instanceof Error ? err.message : 'Could not fetch questions.');
     } finally {
       setBusyAi(false);
     }
@@ -226,17 +307,21 @@ export function JambPortal() {
 
   async function startAi(mode: 'practice' | 'mock', official180 = false) {
     if (!user) {
-      toast.info('Sign in first to generate AI JAMB questions or upload a Past Questions PDF.');
+      toast.info('Sign in first to generate AI questions or upload a Past Questions PDF.');
       return;
     }
     setBusyAi(true);
     try {
       const activeSubjects = mode === 'practice' ? [practiceSubject] : subjects;
+      const mockPerSubject =
+        examTrack === 'post-utme' ? Math.max(5, Math.round(postUtmeQuestions / Math.max(1, subjects.length))) : 10;
       const res = await genAi({
         data: {
           subjects: activeSubjects,
-          countPerSubject: mode === 'practice' ? 8 : 10,
+          countPerSubject: mode === 'practice' ? 8 : mockPerSubject,
           official180,
+          examTrack,
+          university: universityName,
           topic: mode === 'practice' ? practiceTopic : '',
           year: selectedYear,
           notes,
@@ -444,10 +529,92 @@ export function JambPortal() {
     <Shell>
       <div className="campus-container max-w-5xl">
         <PageIntro
-          eyebrow="JAMB UTME PORTAL · JAMBITES"
-          title="Prepare for JAMB & OAU admission."
-          description="Practice dated JAMB UTME past questions, sit timed 4-subject CBT mock exams, check OAU subject combinations, save offline packs, and estimate your admission aggregate."
+          eyebrow="JAMBITE & ASPIRANT HUB"
+          title="UTME, Post-UTME & Direct Entry Portal."
+          description="Prepare for JAMB UTME, OAU Post-UTME, JUPEB, IJMB, and A-Levels with real CBT mocks, past questions, OAU aggregate & DE point calculators, and AI study tools."
         />
+
+        {/* Exam Track Switcher */}
+        <div className="mb-5 rounded-xl border border-border bg-secondary/30 p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase text-muted-foreground">Select Exam Track</span>
+            <span className="text-xs font-semibold text-primary">{activeTrackInfo.badge}</span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {EXAM_TRACKS.map((tr) => (
+              <Button
+                key={tr.id}
+                type="button"
+                size="sm"
+                variant={examTrack === tr.id ? 'default' : 'outline'}
+                onClick={() => selectTrack(tr.id)}
+              >
+                {tr.label}
+              </Button>
+            ))}
+          </div>
+          {examTrack === 'post-utme' && (
+            <div className="mt-3 grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
+              <label className="block text-xs font-semibold">
+                Choose University (Federal, State &amp; Private)
+                <select
+                  className="field mt-1.5"
+                  value={selectedUniId}
+                  onChange={(e) => selectUniversity(e.target.value)}
+                >
+                  {(['Federal', 'State', 'Private'] as const).map((group) => (
+                    <optgroup key={group} label={`${group} Universities`}>
+                      {NIGERIAN_UNIVERSITIES.filter((u) => u.type === group).map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                  <option value="other">Other Nigerian University (type name)</option>
+                </select>
+              </label>
+              {selectedUniId === 'other' ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block text-xs font-semibold">
+                    Enter University Name
+                    <input
+                      className="field mt-1.5"
+                      value={customUni}
+                      onChange={(e) => setCustomUni(e.target.value)}
+                      placeholder="e.g. Kwara State University"
+                      maxLength={100}
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold">
+                    Screening Format
+                    <select
+                      className="field mt-1.5"
+                      value={customFormat}
+                      onChange={(e) => setCustomFormat(e.target.value as '40-30' | '60-45' | '100-60')}
+                    >
+                      <option value="40-30">40 Questions · 30 min (Standard)</option>
+                      <option value="60-45">60 Questions · 45 min</option>
+                      <option value="100-60">100 Questions · 60 min</option>
+                    </select>
+                  </label>
+                </div>
+              ) : (
+                <div className="self-end rounded-md border border-border bg-background px-3 py-2 text-xs text-muted-foreground">
+                  <p>
+                    <span className="font-semibold text-foreground">{selectedUni?.shortName} Format:</span>{' '}
+                    {selectedUni?.formatNote}
+                  </p>
+                  {selectedUni?.cutoffGuide && (
+                    <p className="mt-1">
+                      <span className="font-semibold text-foreground">Cutoff Guide:</span> {selectedUni.cutoffGuide}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Portal navigation tabs */}
         <div role="tablist" className="mb-8 flex flex-wrap gap-2 border-b border-border pb-4">
@@ -456,6 +623,7 @@ export function JambPortal() {
             { id: 'practice', label: 'Practice Questions', icon: BookOpen },
             { id: 'mock', label: 'CBT Mock Exam', icon: Clock },
             { id: 'syllabus', label: 'Syllabus Tracker', icon: Award },
+            { id: 'study', label: 'AI Study Tools', icon: Sparkles },
           ].map((t) => (
             <Button
               key={t.id}
@@ -539,9 +707,11 @@ export function JambPortal() {
               </div>
 
               <div className="mt-5">
-                <p className="text-xs font-semibold">Your 4 JAMB Subjects ({subjects.length}/4)</p>
+                <p className="text-xs font-semibold">
+                  Your {requiredSubjects} {activeTrackInfo.shortLabel} Subjects ({subjects.length}/{requiredSubjects})
+                </p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {JAMB_SUBJECTS.map((s) => {
+                  {(isDirectEntry ? ALEVEL_SUBJECTS.map((name) => ({ id: name, name, mandatory: false })) : JAMB_SUBJECTS).map((s) => {
                     const active = subjects.includes(s.name);
                     return (
                       <button
@@ -555,7 +725,7 @@ export function JambPortal() {
                         }`}
                       >
                         {s.name}
-                        {s.mandatory ? ' (Required)' : ''}
+                        {!isDirectEntry && s.mandatory ? ' (Required)' : ''}
                       </button>
                     );
                   })}
@@ -563,13 +733,19 @@ export function JambPortal() {
               </div>
 
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button onClick={() => startStarter('mock')} disabled={subjects.length !== 4}>
+                <Button onClick={() => startStarter('mock')} disabled={subjects.length !== requiredSubjects}>
                   <Play className="size-4" />
                   Start Quick CBT Mock ({subjects.length} subjects)
                 </Button>
                 <Button variant="outline" onClick={() => setTab('practice')}>
                   <BookOpen className="size-4" />
                   Practice by Subject
+                </Button>
+                <Button variant="secondary" asChild>
+                  <Link to="/battle">
+                    <Sparkles className="size-4" />
+                    Live Quiz Battle →
+                  </Link>
                 </Button>
               </div>
             </section>
@@ -611,8 +787,57 @@ export function JambPortal() {
               </section>
             )}
 
-            {/* OAU Aggregate Calculator */}
-            <section className="rounded-xl border border-border bg-card p-6">
+            {/* OAU Aggregate / Direct Entry Estimator */}
+            {isDirectEntry ? (
+              <section className="rounded-xl border border-border bg-card p-6">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase text-primary">
+                  <Calculator className="size-4" />
+                  <span>{activeTrackInfo.shortLabel} Direct Entry Points Estimator</span>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Calculate your {activeTrackInfo.shortLabel} Direct Entry points across your 3 A-Level subjects for OAU 200L admission.
+                </p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  {subjects.slice(0, 3).map((subj, idx) => {
+                    const gradeOpts = Object.keys(examTrack === 'alevel' ? ALEVEL_GRADES : JUPEB_IJMB_GRADES);
+                    return (
+                      <label key={subj} className="block text-xs font-semibold">
+                        {subj} Grade
+                        <select
+                          className="field mt-2"
+                          value={deGrades[idx]}
+                          onChange={(e) => {
+                            const next = [...deGrades] as [string, string, string];
+                            next[idx] = e.target.value;
+                            setDeGrades(next);
+                          }}
+                        >
+                          {gradeOpts.map((g) => (
+                            <option key={g} value={g}>
+                              {g}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    );
+                  })}
+                </div>
+                {(() => {
+                  const de = computeDirectEntryPoints(deGrades, examTrack);
+                  return (
+                    <div className="mt-5 rounded-lg border border-primary/30 bg-signal-soft p-4">
+                      <p className="text-xs font-semibold text-muted-foreground">Estimated Direct Entry Points</p>
+                      <p className="mt-1 text-2xl font-extrabold text-primary">
+                        {de.points} / {de.maxPoints} pts{' '}
+                        {de.bonus > 0 && <span className="text-xs font-normal">(includes +1 bonus point)</span>}
+                      </p>
+                      <p className="mt-1 text-xs text-foreground">{de.verdict}</p>
+                    </div>
+                  );
+                })()}
+              </section>
+            ) : (
+              <section className="rounded-xl border border-border bg-card p-6">
               <div className="flex items-center gap-2 text-xs font-bold uppercase text-primary">
                 <Calculator className="size-4" />
                 <span>OAU Admission Aggregate Estimator</span>
@@ -673,7 +898,13 @@ export function JambPortal() {
                   ))}
                 </div>
               </div>
-            </section>
+              <div className="mt-5 rounded-lg border border-primary/30 bg-signal-soft p-4">
+                <p className="text-xs font-semibold text-muted-foreground">Estimated OAU Aggregate</p>
+                <p className="mt-1 text-2xl font-extrabold text-primary">{agg.total} / 100</p>
+                <p className="mt-1 text-xs text-foreground">{agg.verdict}</p>
+              </div>
+              </section>
+            )}
 
             {/* Leaderboard */}
             <Leaderboard course="JAMB UTME" />
@@ -718,7 +949,10 @@ export function JambPortal() {
                       setPracticeTopic('');
                     }}
                   >
-                    {JAMB_SUBJECTS.map((s) => (
+                    {(isDirectEntry
+                      ? ALEVEL_SUBJECTS.map((name) => ({ id: name, name }))
+                      : JAMB_SUBJECTS
+                    ).map((s) => (
                       <option key={s.id} value={s.name}>
                         {s.name}
                       </option>
@@ -743,7 +977,7 @@ export function JambPortal() {
                     value={selectedYear ?? ''}
                     onChange={(e) => setSelectedYear(e.target.value ? Number(e.target.value) : null)}
                   >
-                    <option value="">All years (2018–2024)</option>
+                    <option value="">All years (1988–2026)</option>
                     {JAMB_YEARS.map((y) => (
                       <option key={y} value={y}>
                         JAMB UTME {y}
@@ -852,11 +1086,43 @@ export function JambPortal() {
           <div className="space-y-6">
             {(!qs || sessionMode !== 'mock') && (
               <section className="rounded-xl border border-border bg-secondary/30 p-6">
-                <h2 className="text-xl font-bold">JAMB CBT Mock Simulator</h2>
+                <h2 className="text-xl font-bold">{activeTrackInfo.label} CBT Simulator</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Sit a timed 4-subject CBT mock exam using your selected subjects:{' '}
+                  {activeTrackInfo.mockDesc} · Active subjects:{' '}
                   <span className="font-semibold text-foreground">{subjects.join(' · ')}</span>.
                 </p>
+                <div className="mt-4">
+                  <p className="text-xs font-semibold">
+                    Pick Your {requiredSubjects} {activeTrackInfo.shortLabel} Subjects ({subjects.length}/{requiredSubjects})
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {isDirectEntry
+                      ? `Select any 3 A-Level subjects for your ${activeTrackInfo.shortLabel} mock exam.`
+                      : examTrack === 'post-utme'
+                        ? 'Use of English is mandatory. Pick 3 core subjects (10Q each = 40Q in 30 min).'
+                        : 'Use of English (60Q) is mandatory. Pick 3 more subjects (40Q each) to make 180 questions in 120 minutes.'}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {(isDirectEntry ? ALEVEL_SUBJECTS.map((name) => ({ id: name, name, mandatory: false })) : JAMB_SUBJECTS).map((s) => {
+                      const active = subjects.includes(s.name);
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => toggleSubject(s.name)}
+                          className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                            active
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-border bg-background text-foreground hover:bg-secondary'
+                          }`}
+                        >
+                          {s.name}
+                          {!isDirectEntry && s.mandatory ? ' (Required)' : ''}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
                 <div className="mt-4 max-w-xs">
                   <label className="block text-xs font-semibold">
                     Exam Year Filter
@@ -865,7 +1131,7 @@ export function JambPortal() {
                       value={selectedYear ?? ''}
                       onChange={(e) => setSelectedYear(e.target.value ? Number(e.target.value) : null)}
                     >
-                      <option value="">All years (2018–2024)</option>
+                      <option value="">All years (1988–2026)</option>
                       {JAMB_YEARS.map((y) => (
                         <option key={y} value={y}>
                           JAMB UTME {y}
@@ -875,21 +1141,25 @@ export function JambPortal() {
                   </label>
                 </div>
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <Button disabled={subjects.length !== 4} onClick={() => startStarter('mock')}>
+                  <Button disabled={subjects.length !== requiredSubjects} onClick={() => startStarter('mock')}>
                     <Clock className="size-4" />
-                    Quick CBT Mock (Past Questions)
+                    Quick CBT Mock
                   </Button>
-                  <Button variant="outline" disabled={subjects.length !== 4 || busyAi} onClick={() => void startAloc('mock')}>
+                  <Button variant="outline" disabled={subjects.length !== requiredSubjects || busyAi} onClick={() => void startAloc('mock', true)}>
                     <BookOpen className="size-4" />
-                    Real Past Questions Mock (API + Fallback)
+                    {busyAi
+                      ? 'Loading Exam…'
+                      : examTrack === 'post-utme'
+                        ? `Official ${selectedUniId === 'other' ? 'Custom' : selectedUni?.shortName ?? 'Post-UTME'} Mock (${postUtmeQuestions}Q · ${postUtmeMinutes} min)`
+                        : `Official ${activeTrackInfo.shortLabel} Mock (${activeTrackInfo.badge.split('·')[0]!.trim()} · ${activeTrackInfo.mockMinutes} min)`}
                   </Button>
-                  <Button variant="outline" disabled={subjects.length !== 4 || busyAi} onClick={() => startAi('mock', false)}>
+                  <Button variant="outline" disabled={subjects.length !== requiredSubjects || busyAi} onClick={() => startAi('mock', false)}>
                     <Sparkles className="size-4" />
-                    {busyAi ? 'Generating Mock…' : 'AI 40Q Mock (40 min)'}
+                    {busyAi ? 'Generating Mock…' : `AI ${activeTrackInfo.shortLabel} Quick Mock`}
                   </Button>
-                  <Button variant="secondary" disabled={subjects.length !== 4 || busyAi} onClick={() => startAi('mock', true)}>
+                  <Button variant="secondary" disabled={subjects.length !== requiredSubjects || busyAi} onClick={() => startAi('mock', true)}>
                     <Clock className="size-4" />
-                    {busyAi ? 'Preparing 180Q Exam…' : 'Full 180Q Official UTME (120 min)'}
+                    {busyAi ? 'Preparing Full Exam…' : `AI Full ${activeTrackInfo.shortLabel} (${activeTrackInfo.mockMinutes} min)`}
                   </Button>
                 </div>
                 <p className="mt-3 text-[11px] text-muted-foreground">
@@ -905,6 +1175,8 @@ export function JambPortal() {
                     {subjects.map((subj) => {
                       const firstIdx = qs.findIndex((q) => q.subject === subj);
                       if (firstIdx < 0) return null;
+                      const subjTotal = qs.filter((q) => q.subject === subj).length;
+                      const subjDone = qs.reduce((acc, q, idx) => (q.subject === subj && picks[idx] !== null ? acc + 1 : acc), 0);
                       const active = activeQuestion.subject === subj;
                       return (
                         <Button
@@ -914,7 +1186,7 @@ export function JambPortal() {
                           variant={active ? 'default' : 'outline'}
                           onClick={() => setCurrent(firstIdx)}
                         >
-                          {subj}
+                          {subj} ({subjDone}/{subjTotal})
                         </Button>
                       );
                     })}
@@ -968,6 +1240,7 @@ export function JambPortal() {
                   revealed={revealed}
                   onPick={pickOption}
                   isMock
+                  onSubmitMock={finishMock}
                   onRestart={() => setQs(null)}
                 />
               </div>
@@ -1144,6 +1417,17 @@ export function JambPortal() {
             ))}
           </div>
         )}
+
+        {/* AI STUDY TOOLS TAB */}
+        {tab === 'study' &&
+          (user ? (
+            <StudyToolkit
+              initialTopic={practiceTopic || practiceSubject}
+              placeholder="e.g. JAMB Use of English Concord, Organic Chemistry, Demand & Supply"
+            />
+          ) : (
+            <SignInPrompt text="use AI Study Tools" />
+          ))}
       </div>
     </Shell>
   );
@@ -1159,6 +1443,7 @@ function QuestionRunner({
   revealed,
   onPick,
   isMock,
+  onSubmitMock,
   onRestart,
 }: {
   questions: JambQuestion[];
@@ -1170,18 +1455,27 @@ function QuestionRunner({
   revealed: boolean[];
   onPick: (qIdx: number, optIdx: number) => void;
   isMock: boolean;
+  onSubmitMock?: () => void;
   onRestart: () => void;
 }) {
   const q = questions[current]!;
   const picked = picks[current] ?? null;
   const showFeedback = !isMock && revealed[current];
 
+  // Scope palette to active subject during mock exams (matching real JAMB CBT)
+  const subjectIndexes = isMock
+    ? questions.reduce<number[]>((acc, item, idx) => (item.subject === q.subject ? [...acc, idx] : acc), [])
+    : questions.map((_, idx) => idx);
+  const posInSubject = subjectIndexes.indexOf(current);
+  const isLastInSubject = isMock && posInSubject === subjectIndexes.length - 1;
+  const nextSubjQuestion = isLastInSubject ? questions[current + 1] : undefined;
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(220px,1fr)]">
       <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           <span className="font-bold uppercase text-primary">
-            Question {current + 1} of {questions.length} · {q.subject}
+            {isMock ? `${q.subject} · Q${posInSubject + 1} of ${subjectIndexes.length}` : `Question ${current + 1} of ${questions.length} · ${q.subject}`}
           </span>
           <div className="flex items-center gap-2">
             {q.examDate && (
@@ -1256,23 +1550,35 @@ function QuestionRunner({
                 Exit Drill
               </Button>
             )}
-            <Button
-              type="button"
-              size="sm"
-              disabled={current >= questions.length - 1}
-              onClick={() => setCurrent(current + 1)}
-            >
-              Next
-            </Button>
+            {isLastInSubject && nextSubjQuestion ? (
+              <Button type="button" size="sm" onClick={() => setCurrent(current + 1)}>
+                Next Subject: {nextSubjQuestion.subject} →
+              </Button>
+            ) : isMock && current >= questions.length - 1 && onSubmitMock ? (
+              <Button type="button" size="sm" onClick={onSubmitMock}>
+                Finish & Submit Exam
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                disabled={current >= questions.length - 1}
+                onClick={() => setCurrent(current + 1)}
+              >
+                Next
+              </Button>
+            )}
           </div>
         </div>
       </div>
 
       {/* Question palette */}
       <aside className="rounded-xl border border-border bg-card p-5">
-        <p className="text-xs font-bold uppercase text-muted-foreground">Question Palette</p>
+        <p className="text-xs font-bold uppercase text-muted-foreground">
+          {isMock ? `${q.subject} Palette` : 'Question Palette'}
+        </p>
         <div className="mt-3 grid grid-cols-5 gap-2">
-          {questions.map((_, i) => {
+          {subjectIndexes.map((i, localIdx) => {
             const isCur = i === current;
             const isDone = picks[i] !== null;
             const isFlag = flagged[i];
@@ -1291,7 +1597,7 @@ function QuestionRunner({
                         : 'border-border bg-background text-muted-foreground'
                 }`}
               >
-                {i + 1}
+                {localIdx + 1}
               </button>
             );
           })}

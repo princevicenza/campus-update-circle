@@ -131,7 +131,7 @@ export function MarketShell({ children }: { children: ReactNode }) {
                 </Link>
               ) : (
                 <Link
-                  to="/auth"
+                  to="/market/join"
                   className="inline-flex items-center rounded-full bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground transition hover:opacity-90"
                 >
                   Sign in

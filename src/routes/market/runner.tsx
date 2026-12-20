@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { Bike, CheckCircle2, MapPin, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
+import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { formatNaira } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
 import { pageHead } from '@/lib/campus/queries';
@@ -11,7 +12,11 @@ export const Route = createFileRoute('/market/runner')({
       'Runner Desk — Campulse Market',
       'Earn delivery fees on campus by picking up orders from New Buka and New Market to hostels and faculties.',
     ),
-  component: RunnerDeskPage,
+  component: () => (
+    <RequireMarketAuth>
+      <RunnerDeskPage />
+    </RequireMarketAuth>
+  ),
 });
 
 function RunnerDeskPage() {

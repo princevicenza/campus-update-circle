@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { CheckCircle2, Plus, ShieldCheck, Store } from 'lucide-react';
 import { toast } from 'sonner';
+import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { useStudent } from '@/components/campus/AuthProvider';
 import {
   CAMPUS_LANDMARKS,
@@ -15,14 +16,26 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/vendor')({
   validateSearch: (search: Record<string, unknown>) => ({
     block: typeof search.block === 'string' ? search.block : undefined,
-    room: typeof search.room === 'number' || typeof search.room === 'string' ? Number(search.room) : undefined,
+    room:
+      typeof search.room === 'number' || typeof search.room === 'string'
+        ? Number(search.room)
+        : undefined,
+    zone:
+      typeof search.zone === 'string' &&
+      ['new-buka', 'new-market', 'outposts', 'flea'].includes(search.zone)
+        ? (search.zone as MarketZoneId)
+        : undefined,
   }),
   head: () =>
     pageHead(
       'Shop Desk — Campulse Market',
       'Claim your New Buka room or campus shop, add products, and receive escrow-protected payments.',
     ),
-  component: VendorDeskPage,
+  component: () => (
+    <RequireMarketAuth>
+      <VendorDeskPage />
+    </RequireMarketAuth>
+  ),
 });
 
 function resolveBukaSpotId(block?: string, room?: number): string | undefined {
@@ -44,15 +57,24 @@ function formatSpotNote(block?: string, room?: number): string {
 
 function VendorDeskPage() {
   const { user } = useStudent();
-  const { block, room } = Route.useSearch();
+  const { block, room, zone: searchZone } = Route.useSearch();
   const { shops, items, registerShop, addMarketItem } = useMarket();
 
   const initialSpotId = resolveBukaSpotId(block, room);
   const initialNote = formatSpotNote(block, room);
+  const initialZone: MarketZoneId = initialSpotId ? 'new-buka' : (searchZone ?? 'new-market');
+  const initialLandmark =
+    initialZone === 'new-buka'
+      ? 'New Buka'
+      : initialZone === 'outposts'
+        ? 'SUB (Students Union Building)'
+        : initialZone === 'flea'
+          ? 'Hezekiah Oluwasanmi Library'
+          : 'New Market';
 
   const [shopName, setShopName] = useState('');
-  const [zone, setZone] = useState<MarketZoneId>(initialSpotId ? 'new-buka' : 'new-market');
-  const [landmark, setLandmark] = useState(initialSpotId ? 'New Buka' : 'New Market');
+  const [zone, setZone] = useState<MarketZoneId>(initialZone);
+  const [landmark, setLandmark] = useState(initialLandmark);
   const [locationNote, setLocationNote] = useState(initialNote);
   const [category, setCategory] = useState('Food & Canteen');
   const [ownerName, setOwnerName] = useState('');
@@ -122,7 +144,7 @@ function VendorDeskPage() {
         </div>
         {!user && (
           <Link
-            to="/auth"
+            to="/market/join"
             className="inline-flex items-center gap-1.5 rounded-xl bg-secondary px-4 py-2 text-xs font-bold text-secondary-foreground"
           >
             <ShieldCheck className="size-4" />

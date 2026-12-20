@@ -22,7 +22,7 @@ export async function draftToSubmission(draft: string): Promise<DraftResult> {
   });
   try {
     const result = streamText({
-      model: provider.chat('gemini-2.5-flash') as unknown as Parameters<typeof streamText>[0]['model'],
+      model: provider.chat('gemini-3.5-flash-lite') as unknown as Parameters<typeof streamText>[0]['model'],
       system: INSTRUCTIONS,
       messages: [{ role: 'user', content: draft }],
       output: Output.object({ schema: ResultSchema }),

@@ -21,9 +21,9 @@ export function SetupGuard() {
     },
   });
   useEffect(() => {
-    if (!user || !isSuccess || !data) return;
+    if (!user || !isSuccess) return;
     if (SETUP_EXEMPT.includes(pathname)) return;
-    if (!profileComplete(data)) void navigate({ to: '/welcome', replace: true });
+    if (!data || !profileComplete(data)) void navigate({ to: '/welcome', replace: true });
   }, [user, isSuccess, data, pathname, navigate]);
   return null;
 }

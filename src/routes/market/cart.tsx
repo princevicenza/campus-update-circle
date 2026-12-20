@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router';
 import {
   Bike,
+  CreditCard,
   KeyRound,
+  Loader2,
   Minus,
   Plus,
   ShieldCheck,
@@ -11,21 +13,25 @@ import {
   Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useStudent } from '@/components/campus/AuthProvider';
 import { SAFE_ZONES, formatNaira } from '@/lib/market/data';
+import { initializeMarketPayment } from '@/lib/market/paystack.functions';
 import { useMarket } from '@/lib/market/store';
+import { PENDING_PAYSTACK_KEY, type PendingPaystackPayload } from './callback';
 import { pageHead } from '@/lib/campus/queries';
 
 export const Route = createFileRoute('/market/cart')({
   head: () =>
     pageHead(
       'Cart & Escrow Checkout — Campulse Market',
-      'Review your campus cart and pay safely with escrow protection and a 4-digit handover PIN.',
+      'Review your campus cart and pay safely with Paystack escrow protection and a 4-digit handover PIN.',
     ),
   component: CartPage,
 });
 
 function CartPage() {
   const navigate = useNavigate();
+  const { user } = useStudent();
   const {
     cart,
     items,
@@ -39,6 +45,12 @@ function CartPage() {
 
   const [meetupZone, setMeetupZone] = useState(SAFE_ZONES[0].name);
   const [deliveryMode, setDeliveryMode] = useState<'pickup' | 'runner'>('pickup');
+  const [email, setEmail] = useState('');
+  const [paystackBusy, setPaystackBusy] = useState(false);
+
+  useEffect(() => {
+    if (user?.email && !email) setEmail(user.email);
+  }, [user?.email, email]);
 
   const lines = cart
     .map((c) => {
@@ -53,7 +65,58 @@ function CartPage() {
   const runnerFee = deliveryMode === 'runner' && lines.length > 0 ? 500 : 0;
   const total = subtotal + runnerFee;
 
-  function handleCheckout() {
+  async function handlePaystackCheckout() {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      toast.error('Enter your email address for Paystack receipt and escrow PIN.');
+      return;
+    }
+
+    setPaystackBusy(true);
+    try {
+      const res = await initializeMarketPayment({
+        data: {
+          email: trimmedEmail,
+          amountNaira: total,
+          meetupZone,
+          deliveryMode,
+          origin: window.location.origin,
+        },
+      });
+
+      if ('error' in res) {
+        toast.error(res.error);
+        return;
+      }
+
+      const pending: PendingPaystackPayload = {
+        reference: res.reference,
+        meetupZone,
+        deliveryMode,
+        runnerFee,
+        total,
+        items: lines.map((l) => ({
+          itemId: l.item.id,
+          title: l.item.title,
+          shopName: l.shop?.name ?? 'Campus Vendor',
+          price: l.item.price,
+          quantity: l.quantity,
+        })),
+      };
+
+      try {
+        localStorage.setItem(PENDING_PAYSTACK_KEY, JSON.stringify(pending));
+      } catch {
+        // ignore storage errors
+      }
+
+      window.location.assign(res.url);
+    } finally {
+      setPaystackBusy(false);
+    }
+  }
+
+  function handleDemoCheckout() {
     const res = checkoutEscrow({ meetupZone, deliveryMode });
     if (!res.ok) {
       toast.error(res.error);
@@ -87,7 +150,7 @@ function CartPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
           {/* Cart Lines */}
           <div className="space-y-3">
             {lines.map(({ item, shop, quantity }) => (
@@ -143,7 +206,7 @@ function CartPage() {
           </div>
 
           {/* Escrow Checkout Panel */}
-          <aside className="space-y-4 rounded-2xl border border-border bg-card p-5 h-fit">
+          <aside className="h-fit space-y-4 rounded-2xl border border-border bg-card p-5">
             <h2 className="text-lg font-extrabold">Escrow Summary</h2>
 
             <div className="space-y-2">
@@ -198,6 +261,20 @@ function CartPage() {
               </select>
             </div>
 
+            <div className="space-y-1.5">
+              <label htmlFor="checkout-email" className="text-xs font-bold text-muted-foreground">
+                Receipt email (for Paystack)
+              </label>
+              <input
+                id="checkout-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@student.oauife.edu.ng"
+                className="w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-semibold"
+              />
+            </div>
+
             <div className="space-y-2 border-t border-border pt-3 text-xs">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
@@ -215,36 +292,51 @@ function CartPage() {
               </div>
             </div>
 
-            <div className="rounded-xl bg-muted/60 p-3 text-xs">
+            <button
+              type="button"
+              disabled={paystackBusy}
+              onClick={() => void handlePaystackCheckout()}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-secondary py-3 text-xs font-bold text-secondary-foreground shadow-xs transition hover:opacity-90 disabled:opacity-60"
+            >
+              {paystackBusy ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <CreditCard className="size-4" />
+              )}
+              Pay {formatNaira(total)} with Paystack
+            </button>
+
+            <div className="space-y-2 rounded-xl bg-muted/60 p-3 text-xs">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
                   <Wallet className="size-3.5 text-secondary" />
-                  Demo wallet
+                  Demo wallet (test mode)
                 </span>
                 <span className="font-extrabold">{formatNaira(walletBalance)}</span>
               </div>
-              {walletBalance < total && (
+              <div className="flex gap-2">
+                {walletBalance < total && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      topUpDemoWallet(25000);
+                      toast.success('Added ₦25,000 to Demo wallet.');
+                    }}
+                    className="flex-1 rounded-lg border border-secondary/40 bg-secondary/10 py-1.5 text-[11px] font-bold text-secondary hover:bg-secondary/20"
+                  >
+                    + Top up ₦25,000
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => {
-                    topUpDemoWallet(25000);
-                    toast.success('Added ₦25,000 to Demo wallet.');
-                  }}
-                  className="mt-2 w-full rounded-lg border border-secondary/40 bg-secondary/10 py-1.5 text-[11px] font-bold text-secondary hover:bg-secondary/20"
+                  onClick={handleDemoCheckout}
+                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-border bg-card py-1.5 text-[11px] font-bold hover:bg-muted"
                 >
-                  + Top up ₦25,000 Demo funds
+                  <KeyRound className="size-3" />
+                  Pay with Demo wallet
                 </button>
-              )}
+              </div>
             </div>
-
-            <button
-              type="button"
-              onClick={handleCheckout}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-secondary py-3 text-xs font-bold text-secondary-foreground shadow-xs transition hover:opacity-90"
-            >
-              <KeyRound className="size-4" />
-              Pay with Escrow &amp; Get 4-Digit PIN
-            </button>
           </aside>
         </div>
       )}
