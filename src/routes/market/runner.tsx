@@ -1,6 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
-import { Bike, CheckCircle2, MapPin, Navigation, Radio, Wallet } from 'lucide-react';
+import {
+  Bike,
+  CheckCircle2,
+  ExternalLink,
+  Link2,
+  MapPin,
+  MessageCircle,
+  Navigation,
+  Wallet,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { CAMPUS_LANDMARKS, formatNaira } from '@/lib/market/data';
@@ -24,73 +33,46 @@ const QUICK_CHECKPOINTS = CAMPUS_LANDMARKS.slice(0, 10);
 
 function RunnerDeskPage() {
   const { runnerJobs, claimRunnerJob, updateRunnerLocation, completeRunnerJob } = useMarket();
-  const [trackingJobId, setTrackingJobId] = useState<string | null>(null);
-  const watchIdRef = useRef<number | null>(null);
+  const [pingingId, setPingingId] = useState<string | null>(null);
+  const [liveLinks, setLiveLinks] = useState<Record<string, string>>({});
 
-  const hasClaimedJob = runnerJobs.find((j) => j.status === 'claimed');
-
-  useEffect(() => {
-    // Auto-start GPS tracking whenever a runner has an active claimed job
-    if (hasClaimedJob && !trackingJobId) {
-      setTrackingJobId(hasClaimedJob.id);
+  function pingOnce(jobId: string) {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      toast.error('GPS not supported on this device. Tap a campus checkpoint instead.');
+      return;
     }
-  }, [hasClaimedJob, trackingJobId]);
-
-  useEffect(() => {
-    if (!trackingJobId || typeof navigator === 'undefined' || !navigator.geolocation) return;
-
-    // Keep screen awake on supported mobile browsers while actively delivering
-    let wakeLock: { release: () => Promise<void> } | null = null;
-    if ('wakeLock' in navigator) {
-      void (navigator as unknown as { wakeLock: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock
-        .request('screen')
-        .then((wl) => {
-          wakeLock = wl;
-        })
-        .catch(() => {
-          // Ignore wakeLock rejection (e.g., low battery or unsupported browser)
-        });
-    }
-
-    // Notify buyer & seller if runner switches apps or closes the tab
-    function onVisibilityChange() {
-      if (document.visibilityState === 'hidden' && trackingJobId) {
-        const current = runnerJobs.find((j) => j.id === trackingJobId);
-        if (current && current.status === 'claimed') {
-          updateRunnerLocation(trackingJobId, {
-            lat: current.runnerLat ?? 7.5165,
-            lng: current.runnerLng ?? 4.5218,
-            checkpoint: 'Runner left app / screen locked',
-          });
-        }
-      }
-    }
-    document.addEventListener('visibilitychange', onVisibilityChange);
-
-    watchIdRef.current = navigator.geolocation.watchPosition(
+    setPingingId(jobId);
+    navigator.geolocation.getCurrentPosition(
       (pos) => {
-        updateRunnerLocation(trackingJobId, {
+        updateRunnerLocation(jobId, {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
-          checkpoint: 'Live GPS',
+          checkpoint: 'GPS Ping',
         });
+        setPingingId(null);
+        toast.success('Location pinged! Buyer & seller can see your updated pin.');
       },
       () => {
-        toast.error('GPS signal unavailable. Tap a campus checkpoint so buyer & seller can trace you.');
-        setTrackingJobId(null);
+        setPingingId(null);
+        toast.error('Could not read GPS. Tap a campus checkpoint or share on WhatsApp.');
       },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 },
+      { enableHighAccuracy: true, timeout: 10000 },
     );
+  }
 
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      if (wakeLock) void wakeLock.release().catch(() => {});
-      if (watchIdRef.current !== null) {
-        navigator.geolocation.clearWatch(watchIdRef.current);
-        watchIdRef.current = null;
-      }
-    };
-  }, [trackingJobId, updateRunnerLocation, runnerJobs]);
+  function saveLiveLink(jobId: string, currentLat?: number, currentLng?: number) {
+    const raw = (liveLinks[jobId] ?? '').trim();
+    if (!raw.startsWith('https://')) {
+      toast.error('Paste a valid https:// Google Maps or WhatsApp location link.');
+      return;
+    }
+    updateRunnerLocation(jobId, {
+      lat: currentLat ?? 7.5165,
+      lng: currentLng ?? 4.5218,
+      checkpoint: raw,
+    });
+    toast.success('Live Maps link shared with buyer & seller! You can lock your phone now.');
+  }
 
   return (
     <div className="space-y-6">
@@ -100,14 +82,18 @@ function RunnerDeskPage() {
         </p>
         <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Campus Runner Desk</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Accept quick campus deliveries and share your live GPS or checkpoint so buyers and sellers
-          can trace you.
+          Accept deliveries, share your live location via WhatsApp or Google Maps (zero battery
+          drain), and lock your phone until handover.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         {runnerJobs.map((job) => {
-          const isTracking = trackingJobId === job.id;
+          const whatsappText = encodeURIComponent(
+            `Campulse Runner Update (${job.orderId}): Picking up from ${job.pickupFrom} → Heading to ${job.dropoffTo}. Sharing my WhatsApp Live Location now:`,
+          );
+          const hasSharedUrl = Boolean(job.runnerCheckpoint?.startsWith('https://'));
+
           return (
             <article
               key={job.id}
@@ -143,60 +129,84 @@ function RunnerDeskPage() {
                 </div>
 
                 {job.status === 'claimed' && (
-                  <div className="mt-4 space-y-2.5 rounded-xl border border-secondary/30 bg-secondary/5 p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-secondary">
-                        <Radio className={`size-3.5 ${isTracking ? 'animate-pulse' : ''}`} />
-                        {job.runnerCheckpoint
-                          ? `At: ${job.runnerCheckpoint}`
-                          : 'Share location with buyer & seller'}
-                      </span>
+                  <div className="mt-4 space-y-3 rounded-xl border border-secondary/30 bg-secondary/5 p-3.5">
+                    <p className="text-[11px] font-bold text-secondary">
+                      Battery-friendly tracking (no need to keep this tab open):
+                    </p>
+
+                    {/* WhatsApp Live Location + 1-tap GPS Ping */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <a
+                        href={`https://wa.me/?text=${whatsappText}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-2.5 py-2 text-[11px] font-bold text-white transition hover:opacity-90"
+                      >
+                        <MessageCircle className="size-3.5" />
+                        WhatsApp Live
+                        <ExternalLink className="size-3" />
+                      </a>
+
                       <button
                         type="button"
-                        onClick={() => {
-                          if (isTracking) {
-                            const lastLat = job.runnerLat ?? 7.5165;
-                            const lastLng = job.runnerLng ?? 4.5218;
-                            updateRunnerLocation(job.id, {
-                              lat: lastLat,
-                              lng: lastLng,
-                              checkpoint: 'GPS Paused by Runner',
-                            });
-                            setTrackingJobId(null);
-                            toast.warning('GPS paused — buyer & seller have been notified.');
-                          } else {
-                            setTrackingJobId(job.id);
-                          }
-                        }}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                          isTracking
-                            ? 'bg-amber-500/15 text-amber-700'
-                            : 'bg-secondary text-secondary-foreground'
-                        }`}
+                        disabled={pingingId === job.id}
+                        onClick={() => pingOnce(job.id)}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-secondary/40 bg-card px-2.5 py-2 text-[11px] font-bold text-secondary hover:bg-secondary/10 disabled:opacity-60"
                       >
-                        <Navigation className="size-3" />
-                        {isTracking ? 'Pause GPS' : 'Resume Live GPS'}
+                        <Navigation className="size-3.5" />
+                        {pingingId === job.id ? 'Pinging…' : 'Ping GPS Once'}
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5">
-                      {QUICK_CHECKPOINTS.map((cp) => (
-                        <button
-                          key={cp.id}
-                          type="button"
-                          onClick={() => {
-                            updateRunnerLocation(job.id, {
-                              lat: cp.lat,
-                              lng: cp.lng,
-                              checkpoint: cp.name.split(' (')[0],
-                            });
-                            toast.success(`Updated trace to ${cp.name.split(' (')[0]}.`);
-                          }}
-                          className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px] font-semibold hover:border-secondary"
-                        >
-                          {cp.name.split(' (')[0]}
-                        </button>
-                      ))}
+                    {/* Google Maps Live Location Link */}
+                    <div className="flex gap-1.5">
+                      <div className="relative flex-1">
+                        <Link2 className="pointer-events-none absolute left-2.5 top-2 size-3.5 text-muted-foreground" />
+                        <input
+                          type="url"
+                          placeholder="Paste Google Maps live share link..."
+                          value={
+                            liveLinks[job.id] ?? (hasSharedUrl ? (job.runnerCheckpoint ?? '') : '')
+                          }
+                          onChange={(e) =>
+                            setLiveLinks((prev) => ({ ...prev, [job.id]: e.target.value }))
+                          }
+                          className="w-full rounded-lg border border-input bg-card py-1.5 pl-8 pr-2 text-[11px]"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => saveLiveLink(job.id, job.runnerLat, job.runnerLng)}
+                        className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-bold text-primary-foreground"
+                      >
+                        Share
+                      </button>
+                    </div>
+
+                    {/* Quick Checkpoints */}
+                    <div>
+                      <p className="mb-1 text-[10px] font-semibold text-muted-foreground">
+                        Or tap a checkpoint:
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {QUICK_CHECKPOINTS.map((cp) => (
+                          <button
+                            key={cp.id}
+                            type="button"
+                            onClick={() => {
+                              updateRunnerLocation(job.id, {
+                                lat: cp.lat,
+                                lng: cp.lng,
+                                checkpoint: cp.name.split(' (')[0],
+                              });
+                              toast.success(`Updated checkpoint to ${cp.name.split(' (')[0]}.`);
+                            }}
+                            className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px] font-semibold hover:border-secondary"
+                          >
+                            {cp.name.split(' (')[0]}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -208,9 +218,8 @@ function RunnerDeskPage() {
                     type="button"
                     onClick={() => {
                       claimRunnerJob(job.id);
-                      setTrackingJobId(job.id);
                       toast.success(
-                        `Claimed delivery ${job.orderId}. Live GPS started — head to ${job.pickupFrom}.`,
+                        `Claimed ${job.orderId}. Share via WhatsApp or Google Maps and head to ${job.pickupFrom}.`,
                       );
                     }}
                     className="w-full rounded-xl bg-secondary py-2 text-xs font-bold text-secondary-foreground hover:opacity-90"
@@ -223,7 +232,6 @@ function RunnerDeskPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      if (isTracking) setTrackingJobId(null);
                       completeRunnerJob(job.id);
                       toast.success(
                         `Delivered ${job.orderId}! ${formatNaira(job.fee)} added to Demo wallet.`,
