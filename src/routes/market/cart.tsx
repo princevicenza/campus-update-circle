@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router';
+import { Link, createFileRoute } from '@tanstack/react-router';
 import {
   Bike,
   CreditCard,
-  KeyRound,
   Loader2,
   Minus,
   Plus,
   ShieldCheck,
   ShoppingCart,
   Trash2,
-  Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useStudent } from '@/components/campus/AuthProvider';
@@ -21,7 +19,6 @@ import {
   formatNaira,
 } from '@/lib/market/data';
 import { initializeMarketPayment } from '@/lib/market/paystack.functions';
-import { sendMarketOrderEmail } from '@/lib/market/notifications.functions';
 import { useMarket } from '@/lib/market/store';
 import { PENDING_PAYSTACK_KEY, type PendingPaystackPayload } from './callback';
 import { pageHead } from '@/lib/campus/queries';
@@ -36,7 +33,6 @@ export const Route = createFileRoute('/market/cart')({
 });
 
 function CartPage() {
-  const navigate = useNavigate();
   const { user } = useStudent();
   const {
     cart,
@@ -44,11 +40,8 @@ function CartPage() {
     shops,
     globalPromos,
     activeGlobalPromo,
-    walletBalance,
-    topUpDemoWallet,
     updateCartQty,
     removeFromCart,
-    checkoutEscrow,
   } = useMarket();
 
   const [meetupZone, setMeetupZone] = useState(SAFE_ZONES[0].name);
@@ -160,33 +153,6 @@ function CartPage() {
     } finally {
       setPaystackBusy(false);
     }
-  }
-
-  function handleDemoCheckout() {
-    const res = checkoutEscrow({
-      meetupZone,
-      deliveryMode,
-      discountPct: appliedPromo?.pct ?? 0,
-    });
-    if (!res.ok) {
-      toast.error(res.error);
-      return;
-    }
-    const targetEmail = email.trim() || user?.email;
-    if (targetEmail && targetEmail.includes('@')) {
-      void sendMarketOrderEmail({
-        data: {
-          toEmail: targetEmail,
-          orderId: res.order.id,
-          totalNaira: res.order.total,
-          meetupZone: res.order.meetupZone,
-          pin: res.order.pin,
-          itemsSummary: res.order.items.map((l) => `${l.quantity}× ${l.title}`).join(', '),
-        },
-      });
-    }
-    toast.success(`Escrow locked! Your 4-digit handover PIN is ${res.order.pin}.`);
-    void navigate({ to: '/market/orders' });
   }
 
   return (
@@ -409,38 +375,6 @@ function CartPage() {
               )}
               Pay {formatNaira(total)} with Paystack
             </button>
-
-            <div className="space-y-2 rounded-xl bg-muted/60 p-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <Wallet className="size-3.5 text-secondary" />
-                  Demo wallet (test mode)
-                </span>
-                <span className="font-extrabold">{formatNaira(walletBalance)}</span>
-              </div>
-              <div className="flex gap-2">
-                {walletBalance < total && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      topUpDemoWallet(25000);
-                      toast.success('Added ₦25,000 to Demo wallet.');
-                    }}
-                    className="flex-1 rounded-lg border border-secondary/40 bg-secondary/10 py-1.5 text-[11px] font-bold text-secondary hover:bg-secondary/20"
-                  >
-                    + Top up ₦25,000
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleDemoCheckout}
-                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-border bg-card py-1.5 text-[11px] font-bold hover:bg-muted"
-                >
-                  <KeyRound className="size-3" />
-                  Pay with Demo wallet
-                </button>
-              </div>
-            </div>
           </aside>
         </div>
       )}
