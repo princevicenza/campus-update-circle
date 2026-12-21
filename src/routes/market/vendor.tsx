@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner';
 import { MarketImagePicker } from '@/components/market/MarketImagePicker';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
+import { RunnerLiveTrace } from '@/components/market/RunnerLiveTrace';
 import { useStudent } from '@/components/campus/AuthProvider';
 import {
   CAMPUS_LANDMARKS,
@@ -71,6 +72,7 @@ function VendorDeskPage() {
     shops,
     items,
     orders,
+    runnerJobs,
     registerShop,
     updateShopPayout,
     addMarketItem,
@@ -505,6 +507,7 @@ function VendorDeskPage() {
             <div className="space-y-3">
               {orders.map((order) => {
                 const completed = order.status === 'completed';
+                const runnerJob = runnerJobs.find((j) => j.orderId === order.id);
                 return (
                   <div
                     key={order.id}
@@ -520,6 +523,8 @@ function VendorDeskPage() {
                       {order.items.map((l) => `${l.quantity}× ${l.title}`).join(', ')} ·{' '}
                       {order.meetupZone}
                     </p>
+
+                    {runnerJob && !completed && <RunnerLiveTrace job={runnerJob} />}
 
                     {completed ? (
                       <p className="mt-2 inline-flex items-center gap-1 font-bold text-secondary">

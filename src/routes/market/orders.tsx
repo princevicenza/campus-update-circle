@@ -3,6 +3,7 @@ import { Link, createFileRoute } from '@tanstack/react-router';
 import { CheckCircle2, KeyRound, PackageCheck, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
+import { RunnerLiveTrace } from '@/components/market/RunnerLiveTrace';
 import { formatNaira } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
 import { pageHead } from '@/lib/campus/queries';
@@ -21,7 +22,7 @@ export const Route = createFileRoute('/market/orders')({
 });
 
 function OrdersPage() {
-  const { orders, verifyOrderPin } = useMarket();
+  const { orders, runnerJobs, verifyOrderPin } = useMarket();
   const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
 
   function handleConfirm(orderId: string) {
@@ -60,6 +61,7 @@ function OrdersPage() {
         <div className="space-y-4">
           {orders.map((order) => {
             const done = order.status === 'completed';
+            const runnerJob = runnerJobs.find((j) => j.orderId === order.id);
             return (
               <article
                 key={order.id}
@@ -111,6 +113,8 @@ function OrdersPage() {
                     </li>
                   ))}
                 </ul>
+
+                {runnerJob && !done && <RunnerLiveTrace job={runnerJob} />}
 
                 {done ? (
                   <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-secondary">

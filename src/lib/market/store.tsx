@@ -74,6 +74,10 @@ interface MarketContextValue extends PersistedState {
   ) => void;
   addMarketItem: (item: Omit<MarketItem, 'id'>) => MarketItem;
   claimRunnerJob: (jobId: string) => void;
+  updateRunnerLocation: (
+    jobId: string,
+    loc: { lat: number; lng: number; checkpoint?: string },
+  ) => void;
   completeRunnerJob: (jobId: string) => void;
   uploadMarketImage: (file: File) => Promise<string>;
   resetDemoMarket: () => void;
@@ -146,6 +150,10 @@ function mapJobRow(r: Record<string, unknown>): RunnerJob {
     fee: Number(r.fee ?? 500),
     itemSummary: String(r.item_summary ?? ''),
     status: (r.status as RunnerJob['status']) ?? 'open',
+    runnerLat: typeof r.runner_lat === 'number' ? r.runner_lat : undefined,
+    runnerLng: typeof r.runner_lng === 'number' ? r.runner_lng : undefined,
+    runnerCheckpoint: r.runner_checkpoint ? String(r.runner_checkpoint) : undefined,
+    runnerUpdatedAt: r.runner_updated_at ? String(r.runner_updated_at) : undefined,
   };
 }
 
@@ -267,6 +275,17 @@ export function MarketProvider({ children }: { children: ReactNode }) {
             runnerJobs: mergeById([job], prev.runnerJobs),
           }));
           toast.info(`New Campus Runner job: ${job.pickupFrom} → ${job.dropoffTo}`);
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'market_runner_jobs' },
+        (payload) => {
+          const job = mapJobRow(payload.new as Record<string, unknown>);
+          setState((prev) => ({
+            ...prev,
+            runnerJobs: prev.runnerJobs.map((j) => (j.id === job.id ? job : j)),
+          }));
         },
       )
       .subscribe();
@@ -599,6 +618,36 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       .eq('id', jobId);
   }
 
+  function updateRunnerLocation(
+    jobId: string,
+    loc: { lat: number; lng: number; checkpoint?: string },
+  ) {
+    const updatedAt = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      runnerJobs: prev.runnerJobs.map((j) =>
+        j.id === jobId
+          ? {
+              ...j,
+              runnerLat: loc.lat,
+              runnerLng: loc.lng,
+              runnerCheckpoint: loc.checkpoint,
+              runnerUpdatedAt: updatedAt,
+            }
+          : j,
+      ),
+    }));
+    void db
+      .from('market_runner_jobs')
+      .update({
+        runner_lat: loc.lat,
+        runner_lng: loc.lng,
+        runner_checkpoint: loc.checkpoint ?? null,
+        runner_updated_at: updatedAt,
+      })
+      .eq('id', jobId);
+  }
+
   function completeRunnerJob(jobId: string) {
     setState((prev) => {
       const job = prev.runnerJobs.find((j) => j.id === jobId);
@@ -655,6 +704,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         updateShopPayout,
         addMarketItem,
         claimRunnerJob,
+        updateRunnerLocation,
         completeRunnerJob,
         uploadMarketImage,
         resetDemoMarket,

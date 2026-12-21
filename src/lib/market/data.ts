@@ -102,6 +102,10 @@ export interface RunnerJob {
   fee: number;
   itemSummary: string;
   status: 'open' | 'claimed' | 'delivered';
+  runnerLat?: number;
+  runnerLng?: number;
+  runnerCheckpoint?: string;
+  runnerUpdatedAt?: string;
 }
 
 export const MARKET_ZONES: Array<{
