@@ -35,7 +35,7 @@ function MarketHomePage() {
 
   function effectivePrice(price: number): number {
     if (!activeGlobalPromo) return price;
-    return Math.max(0, Math.round(price * (1 - activeGlobalPromo.discountPct / 100)));
+    return price + Math.round((price * activeGlobalPromo.discountPct) / 100);
   }
 
   const [query, setQuery] = useState('');
@@ -107,8 +107,8 @@ function MarketHomePage() {
       {activeGlobalPromo && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-secondary/30 bg-secondary/10 px-4 py-2.5 text-xs font-bold text-secondary">
           <span>
-            🎉 {activeGlobalPromo.discountPct}% OFF campus-wide ({activeGlobalPromo.code}) —
-            applied automatically to all prices!
+            🏷️ Have a promo code? Enter it at checkout to waive the {activeGlobalPromo.discountPct}%
+            platform fee!
           </span>
         </div>
       )}
@@ -479,16 +479,9 @@ function MarketHomePage() {
                   </div>
 
                   <div className="mt-3 flex items-center justify-between gap-2 pt-2">
-                    <div>
-                      <span className="font-display text-sm font-extrabold text-foreground">
-                        {formatNaira(effectivePrice(item.price))}
-                      </span>
-                      {activeGlobalPromo && (
-                        <span className="ml-1.5 text-[11px] text-muted-foreground line-through">
-                          {formatNaira(item.price)}
-                        </span>
-                      )}
-                    </div>
+                    <span className="font-display text-sm font-extrabold text-foreground">
+                      {formatNaira(effectivePrice(item.price))}
+                    </span>
                     <button
                       type="button"
                       disabled={!item.inStock}
@@ -578,16 +571,9 @@ function MarketHomePage() {
                 )}
 
                 <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                  <div>
-                    <span className="font-display text-xl font-extrabold">
-                      {formatNaira(effectivePrice(detailItem.price))}
-                    </span>
-                    {activeGlobalPromo && (
-                      <span className="ml-2 text-xs text-muted-foreground line-through">
-                        {formatNaira(detailItem.price)}
-                      </span>
-                    )}
-                  </div>
+                  <span className="font-display text-xl font-extrabold">
+                    {formatNaira(effectivePrice(detailItem.price))}
+                  </span>
                   <button
                     type="button"
                     disabled={!detailItem.inStock}

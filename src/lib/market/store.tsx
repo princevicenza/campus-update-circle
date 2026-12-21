@@ -432,11 +432,19 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
-    const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
-    const pct = opts.discountPct ?? activeGlobalPromo?.discountPct ?? 0;
-    const discount = pct > 0 ? Math.round((subtotal * pct) / 100) : 0;
+    const baseSubtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+    const markupPct = activeGlobalPromo?.discountPct ?? 0;
+    const markupAmount = markupPct > 0 ? Math.round((baseSubtotal * markupPct) / 100) : 0;
+    const markedUpSubtotal = baseSubtotal + markupAmount;
+    const pct = opts.discountPct ?? 0;
+    const discount =
+      pct > 0
+        ? pct === markupPct
+          ? markupAmount
+          : Math.round((markedUpSubtotal * pct) / 100)
+        : 0;
     const runnerFee = opts.deliveryMode === 'runner' ? 500 : 0;
-    const total = Math.max(0, subtotal - discount + runnerFee);
+    const total = Math.max(0, markedUpSubtotal - discount + runnerFee);
 
     if (state.walletBalance < total) {
       return {

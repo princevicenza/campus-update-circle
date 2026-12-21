@@ -66,13 +66,15 @@ function CartPage() {
     })
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
-  const subtotal = lines.reduce((sum, l) => sum + l.item.price * l.quantity, 0);
-  const effectivePromo =
-    appliedPromo ??
-    (activeGlobalPromo
-      ? { code: activeGlobalPromo.code, pct: activeGlobalPromo.discountPct }
-      : null);
-  const discountAmount = effectivePromo ? Math.round((subtotal * effectivePromo.pct) / 100) : 0;
+  const baseSubtotal = lines.reduce((sum, l) => sum + l.item.price * l.quantity, 0);
+  const markupPct = activeGlobalPromo?.discountPct ?? 0;
+  const markupAmount = markupPct > 0 ? Math.round((baseSubtotal * markupPct) / 100) : 0;
+  const subtotal = baseSubtotal + markupAmount;
+  const discountAmount = appliedPromo
+    ? appliedPromo.code === activeGlobalPromo?.code
+      ? markupAmount
+      : Math.round((subtotal * appliedPromo.pct) / 100)
+    : 0;
   const runnerFee = deliveryMode === 'runner' && lines.length > 0 ? 500 : 0;
   const total = Math.max(0, subtotal - discountAmount + runnerFee);
 
@@ -152,7 +154,7 @@ function CartPage() {
     const res = checkoutEscrow({
       meetupZone,
       deliveryMode,
-      discountPct: effectivePromo?.pct ?? 0,
+      discountPct: appliedPromo?.pct ?? 0,
     });
     if (!res.ok) {
       toast.error(res.error);
@@ -354,7 +356,7 @@ function CartPage() {
               </div>
               {discountAmount > 0 && (
                 <div className="flex justify-between text-secondary">
-                  <span>Promo ({effectivePromo?.code})</span>
+                  <span>Promo ({appliedPromo?.code})</span>
                   <span className="font-bold">-{formatNaira(discountAmount)}</span>
                 </div>
               )}

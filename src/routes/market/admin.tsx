@@ -126,9 +126,10 @@ function MarketAdminPage() {
         <div className="flex items-center gap-2">
           <Tag className="size-5 text-secondary" />
           <div>
-            <h2 className="text-lg font-extrabold">Global Promo Codes (For Everyone)</h2>
+            <h2 className="text-lg font-extrabold">Global Markup &amp; Promo Codes</h2>
             <p className="text-xs text-muted-foreground">
-              Anyone you share these codes with gets a discount across all shops at checkout.
+              Adds % to all displayed prices; buyers who apply your code at checkout get that %
+              removed (sellers always keep their base price).
             </p>
           </div>
         </div>

@@ -24,7 +24,7 @@ function FleaMarketPage() {
 
   function effectivePrice(price: number): number {
     if (!activeGlobalPromo) return price;
-    return Math.max(0, Math.round(price * (1 - activeGlobalPromo.discountPct / 100)));
+    return price + Math.round((price * activeGlobalPromo.discountPct) / 100);
   }
 
   const [title, setTitle] = useState('');
@@ -233,16 +233,9 @@ function FleaMarketPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
-                <div>
-                  <span className="font-display text-base font-extrabold">
-                    {formatNaira(effectivePrice(item.price))}
-                  </span>
-                  {activeGlobalPromo && (
-                    <span className="ml-1.5 text-xs text-muted-foreground line-through">
-                      {formatNaira(item.price)}
-                    </span>
-                  )}
-                </div>
+                <span className="font-display text-base font-extrabold">
+                  {formatNaira(effectivePrice(item.price))}
+                </span>
                 <button
                   type="button"
                   onClick={() => {
