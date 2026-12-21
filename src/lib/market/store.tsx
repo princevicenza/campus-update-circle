@@ -8,6 +8,7 @@ import {
   INITIAL_SHOPS,
   calculateEscrowServiceFee,
   calculatePaystackBuyerFee,
+  calculateRunnerDeliveryFee,
   calculateRunnerNetPayout,
   generatePin,
   type CartLine,
@@ -451,7 +452,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
           ? markupAmount
           : Math.round((markedUpSubtotal * pct) / 100)
         : 0;
-    const runnerFee = opts.deliveryMode === 'runner' ? 500 : 0;
+    const runnerFee =
+      opts.deliveryMode === 'runner' ? calculateRunnerDeliveryFee(baseSubtotal) : 0;
     const preFeeTotal = Math.max(0, markedUpSubtotal - discount + runnerFee);
     const gatewayFee = calculatePaystackBuyerFee(preFeeTotal) + calculateEscrowServiceFee(preFeeTotal);
     const total = preFeeTotal + gatewayFee;

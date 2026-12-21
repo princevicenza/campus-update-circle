@@ -556,6 +556,11 @@ export function googleMapsDirectionsUrl(lat: number, lng: number): string {
 
 export const RUNNER_COMMISSION_PCT = 15;
 
+export function calculateRunnerDeliveryFee(subtotalNaira: number): number {
+  if (subtotalNaira <= 0) return 0;
+  return Math.min(1500, Math.max(300, Math.round(subtotalNaira * 0.1)));
+}
+
 export function calculateRunnerNetPayout(runnerFee: number): number {
   if (runnerFee <= 0) return 0;
   return Math.round(runnerFee * (1 - RUNNER_COMMISSION_PCT / 100));

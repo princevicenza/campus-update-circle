@@ -16,6 +16,7 @@ import {
   SAFE_ZONES,
   calculateEscrowServiceFee,
   calculatePaystackBuyerFee,
+  calculateRunnerDeliveryFee,
   formatNaira,
 } from '@/lib/market/data';
 import { initializeMarketPayment } from '@/lib/market/paystack.functions';
@@ -73,7 +74,8 @@ function CartPage() {
       ? markupAmount
       : Math.round((subtotal * appliedPromo.pct) / 100)
     : 0;
-  const runnerFee = deliveryMode === 'runner' && lines.length > 0 ? 500 : 0;
+  const runnerFee =
+    deliveryMode === 'runner' && lines.length > 0 ? calculateRunnerDeliveryFee(baseSubtotal) : 0;
   const preFeeTotal = Math.max(0, subtotal - discountAmount + runnerFee);
   const paystackFee = calculatePaystackBuyerFee(preFeeTotal);
   const serviceFee = calculateEscrowServiceFee(preFeeTotal);
@@ -266,7 +268,7 @@ function CartPage() {
                   <Bike className="mb-1 size-4" />
                   Campus Runner
                   <span className="block text-[10px] font-normal text-muted-foreground">
-                    +₦500
+                    +{formatNaira(calculateRunnerDeliveryFee(baseSubtotal))} (10%, min ₦300)
                   </span>
                 </button>
               </div>
