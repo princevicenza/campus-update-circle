@@ -20,7 +20,12 @@ export const Route = createFileRoute('/market/flea')({
 function FleaMarketPage() {
   const { user } = useStudent();
   const navigate = useNavigate();
-  const { items, shops, addToCart, addMarketItem } = useMarket();
+  const { items, shops, activeGlobalPromo, addToCart, addMarketItem } = useMarket();
+
+  function effectivePrice(price: number): number {
+    if (!activeGlobalPromo) return price;
+    return Math.max(0, Math.round(price * (1 - activeGlobalPromo.discountPct / 100)));
+  }
 
   const [title, setTitle] = useState('');
   const [price, setPrice] = useState('');
@@ -228,9 +233,16 @@ function FleaMarketPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
-                <span className="font-display text-base font-extrabold">
-                  {formatNaira(item.price)}
-                </span>
+                <div>
+                  <span className="font-display text-base font-extrabold">
+                    {formatNaira(effectivePrice(item.price))}
+                  </span>
+                  {activeGlobalPromo && (
+                    <span className="ml-1.5 text-xs text-muted-foreground line-through">
+                      {formatNaira(item.price)}
+                    </span>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => {

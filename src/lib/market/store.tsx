@@ -39,7 +39,7 @@ interface PersistedState {
   announcementDismissed: boolean;
 }
 
-const DEFAULT_PROMOS: GlobalPromo[] = [{ code: 'CAMPULSE5', discountPct: 5, active: true }];
+const DEFAULT_PROMOS: GlobalPromo[] = [{ code: 'CAMPULSE5', discountPct: 5, active: false }];
 
 const DEFAULT_STATE: PersistedState = {
   walletBalance: 0,
@@ -54,6 +54,7 @@ const DEFAULT_STATE: PersistedState = {
 
 interface MarketContextValue extends PersistedState {
   supabaseSynced: boolean;
+  activeGlobalPromo: GlobalPromo | null;
   topUpDemoWallet: (amount?: number) => void;
   dismissAnnouncement: () => void;
   addToCart: (itemId: string, quantity?: number) => void;
@@ -63,6 +64,7 @@ interface MarketContextValue extends PersistedState {
   checkoutEscrow: (opts: {
     meetupZone: string;
     deliveryMode: 'pickup' | 'runner';
+    discountPct?: number;
   }) => { ok: true; order: EscrowOrder } | { ok: false; error: string };
   recordVerifiedPaystackOrder: (opts: {
     reference: string;
@@ -409,6 +411,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   function checkoutEscrow(opts: {
     meetupZone: string;
     deliveryMode: 'pickup' | 'runner';
+    discountPct?: number;
   }): { ok: true; order: EscrowOrder } | { ok: false; error: string } {
     if (!state.cart.length) {
       return { ok: false, error: 'Your cart is empty.' };
@@ -430,8 +433,10 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
     const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+    const pct = opts.discountPct ?? activeGlobalPromo?.discountPct ?? 0;
+    const discount = pct > 0 ? Math.round((subtotal * pct) / 100) : 0;
     const runnerFee = opts.deliveryMode === 'runner' ? 500 : 0;
-    const total = subtotal + runnerFee;
+    const total = Math.max(0, subtotal - discount + runnerFee);
 
     if (state.walletBalance < total) {
       return {
@@ -887,11 +892,17 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     setState(DEFAULT_STATE);
   }
 
+  const activeGlobalPromo =
+    state.globalPromos
+      .filter((p) => p.active && p.discountPct > 0)
+      .sort((a, b) => b.discountPct - a.discountPct)[0] ?? null;
+
   return (
     <MarketContext.Provider
       value={{
         ...state,
         supabaseSynced,
+        activeGlobalPromo,
         topUpDemoWallet,
         dismissAnnouncement,
         addToCart,

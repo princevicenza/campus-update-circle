@@ -31,7 +31,12 @@ export const Route = createFileRoute('/market/')({
 
 function MarketHomePage() {
   const { user } = useStudent();
-  const { shops, items, addToCart } = useMarket();
+  const { shops, items, activeGlobalPromo, addToCart } = useMarket();
+
+  function effectivePrice(price: number): number {
+    if (!activeGlobalPromo) return price;
+    return Math.max(0, Math.round(price * (1 - activeGlobalPromo.discountPct / 100)));
+  }
 
   const [query, setQuery] = useState('');
   const [selectedZone, setSelectedZone] = useState<MarketZoneId | 'all'>('all');
@@ -99,6 +104,14 @@ function MarketHomePage() {
   return (
     <div className="space-y-6">
       {/* 1. Hero Banner Card */}
+      {activeGlobalPromo && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-secondary/30 bg-secondary/10 px-4 py-2.5 text-xs font-bold text-secondary">
+          <span>
+            🎉 {activeGlobalPromo.discountPct}% OFF campus-wide ({activeGlobalPromo.code}) —
+            applied automatically to all prices!
+          </span>
+        </div>
+      )}
       <section className="market-hero-gradient rounded-2xl p-6 text-white shadow-md sm:p-8">
         <p className="text-xs font-bold uppercase tracking-wider text-accent">
           Obafemi Awolowo University · Ile-Ife
@@ -466,9 +479,16 @@ function MarketHomePage() {
                   </div>
 
                   <div className="mt-3 flex items-center justify-between gap-2 pt-2">
-                    <span className="font-display text-sm font-extrabold text-foreground">
-                      {formatNaira(item.price)}
-                    </span>
+                    <div>
+                      <span className="font-display text-sm font-extrabold text-foreground">
+                        {formatNaira(effectivePrice(item.price))}
+                      </span>
+                      {activeGlobalPromo && (
+                        <span className="ml-1.5 text-[11px] text-muted-foreground line-through">
+                          {formatNaira(item.price)}
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="button"
                       disabled={!item.inStock}
@@ -558,9 +578,16 @@ function MarketHomePage() {
                 )}
 
                 <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                  <span className="font-display text-xl font-extrabold">
-                    {formatNaira(detailItem.price)}
-                  </span>
+                  <div>
+                    <span className="font-display text-xl font-extrabold">
+                      {formatNaira(effectivePrice(detailItem.price))}
+                    </span>
+                    {activeGlobalPromo && (
+                      <span className="ml-2 text-xs text-muted-foreground line-through">
+                        {formatNaira(detailItem.price)}
+                      </span>
+                    )}
+                  </div>
                   <button
                     type="button"
                     disabled={!detailItem.inStock}
