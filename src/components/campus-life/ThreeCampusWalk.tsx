@@ -25,6 +25,32 @@ const OUTFIT_HEX: Record<StudentAvatar['outfit'], string> = {
   'Union blazer': '#1e3a8a',
 };
 
+function makeTextSprite(text: string): THREE.Sprite {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 64;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = 'rgba(11, 18, 33, 0.86)';
+  ctx.beginPath();
+  ctx.roundRect(12, 12, 232, 40, 14);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '700 22px Manrope, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 128, 33);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(5.4, 1.35, 1);
+  return sprite;
+}
+
 const NPC_PATHS = [
   { pts: [{ x: 18, y: 28 }, { x: 34, y: 52 }, { x: 48, y: 28 }], shirt: '#38bdf8', speed: 0.0022 },
   { pts: [{ x: 24, y: 46 }, { x: 38, y: 66 }, { x: 34, y: 52 }], shirt: '#f43f5e', speed: 0.0019 },
@@ -211,6 +237,10 @@ export function ThreeCampusWalk({
       grp.add(beacon);
       landmarkBeacons[lm.id] = beacon;
 
+      const labelSprite = makeTextSprite(lm.shortName);
+      labelSprite.position.set(0, bHeight + 1.8, 0);
+      grp.add(labelSprite);
+
       scene.add(grp);
     }
 
@@ -282,10 +312,39 @@ export function ThreeCampusWalk({
     playerGrp.add(pTorso, pHead, legL, legR, pRing);
     scene.add(playerGrp);
 
-    // Raycaster for 3D Click Interaction
+    // Raycaster for 3D Click Interaction + Drag-Orbit & Scroll-Zoom
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    let camYaw = 0;
+    let camDist = 24;
+    let camHeight = 18;
+    let dragging = false;
+    let dragMoved = false;
+    let lastX = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      dragging = true;
+      dragMoved = false;
+      lastX = e.clientX;
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragging) return;
+      const deltaX = e.clientX - lastX;
+      if (Math.abs(deltaX) > 3) dragMoved = true;
+      camYaw -= deltaX * 0.008;
+      lastX = e.clientX;
+    };
+    const onPointerUp = () => {
+      dragging = false;
+    };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      camDist = Math.max(12, Math.min(38, camDist + e.deltaY * 0.015));
+      camHeight = Math.max(10, Math.min(30, camHeight + e.deltaY * 0.012));
+    };
+
     const onCanvasClick = (e: MouseEvent) => {
+      if (dragMoved) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -307,6 +366,10 @@ export function ThreeCampusWalk({
         callbacksRef.current.onMoveTo(nx, ny);
       }
     };
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('wheel', onWheel, { passive: false });
     renderer.domElement.addEventListener('click', onCanvasClick);
 
     const ro = new ResizeObserver(() => {
@@ -396,10 +459,13 @@ export function ThreeCampusWalk({
         npc.grp.rotation.y = Math.atan2(b.x - a.x, b.y - a.y);
       }
 
-      // Smooth 3D Chase Camera
-      camera.position.x += (px - camera.position.x) * 0.08;
-      camera.position.z += (pz + 20 - camera.position.z) * 0.08;
-      camera.lookAt(px, 1, pz);
+      // Smooth 3D Chase + Orbit Camera
+      const targetCamX = px + Math.sin(camYaw) * camDist;
+      const targetCamZ = pz + Math.cos(camYaw) * camDist;
+      camera.position.x += (targetCamX - camera.position.x) * 0.1;
+      camera.position.y += (camHeight - camera.position.y) * 0.1;
+      camera.position.z += (targetCamZ - camera.position.z) * 0.1;
+      camera.lookAt(px, 1.2, pz);
 
       renderer.render(scene, camera);
       rafId = window.requestAnimationFrame(loop);
@@ -408,6 +474,10 @@ export function ThreeCampusWalk({
     rafId = window.requestAnimationFrame(loop);
     return () => {
       window.cancelAnimationFrame(rafId);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      renderer.domElement.removeEventListener('wheel', onWheel);
       renderer.domElement.removeEventListener('click', onCanvasClick);
       ro.disconnect();
       renderer.dispose();

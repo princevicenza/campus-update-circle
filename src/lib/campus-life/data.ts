@@ -1184,3 +1184,42 @@ export function getDegreeClass(cgpa: number): string {
   if (cgpa >= 1.5) return 'Third Class';
   return 'Pass';
 }
+
+export interface AchievementBadge {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export const ACHIEVEMENT_BADGES: AchievementBadge[] = [
+  {
+    id: 'first-class',
+    title: 'First Class Scholar',
+    description: 'Reach 4.50+ CGPA in the semester simulator.',
+  },
+  {
+    id: 'deans-cup-champ',
+    title: 'Dean’s Cup Champion',
+    description: 'Win a Dean’s Cup Football or Penalty match.',
+  },
+  {
+    id: 'sug-leader',
+    title: 'Union Heavyweight',
+    description: 'Reach 300+ Clout or claim a Governance Desk.',
+  },
+  {
+    id: 'campus-baller',
+    title: 'Campus Baller',
+    description: 'Hold ₦PC 2,500+ in wallet or savings.',
+  },
+  {
+    id: 'squad-captain',
+    title: 'Squad Captain',
+    description: 'Reach Level 3+ friendship with any campus contact.',
+  },
+  {
+    id: 'great-ife-grad',
+    title: 'Great Ife Graduate',
+    description: 'Complete 400L and attend Convocation at Oduduwa Hall.',
+  },
+];

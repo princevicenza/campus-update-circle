@@ -44,9 +44,12 @@ interface PersistedLifeState {
   energy: number;
   health: number;
   coins: number;
+  bankSavings: number;
+  bankLoan: number;
   clout: number;
   housingId: string;
   ownedGear: string[];
+  unlockedBadges: string[];
   relationships: Record<string, number>;
   savedEventIds: string[];
   tdbUserRatings: Record<string, number>;
@@ -72,9 +75,12 @@ const DEFAULT_STATE: PersistedLifeState = {
   energy: 80,
   health: 88,
   coins: 500,
+  bankSavings: 0,
+  bankLoan: 0,
   clout: 50,
   housingId: 'hall-8-man',
   ownedGear: [],
+  unlockedBadges: [],
   relationships: {
     'segun-roomie': 1,
     'amaka-tdb': 1,
@@ -118,11 +124,27 @@ function pickRandomDilemma(excludeId?: string): CampusDilemma {
   return pool[Math.floor(Math.random() * pool.length)] ?? CAMPUS_DILEMMAS[0];
 }
 
+function computeBadges(s: PersistedLifeState): string[] {
+  const badges = new Set(s.unlockedBadges);
+  if (s.cgpa >= 4.5) badges.add('first-class');
+  if (s.penaltyWins >= 1) badges.add('deans-cup-champ');
+  if (s.clout >= 300 || s.activeDeskId !== 'undergraduate') badges.add('sug-leader');
+  if (s.coins + s.bankSavings >= 2500) badges.add('campus-baller');
+  if (Object.values(s.relationships).some((lvl) => lvl >= 3)) badges.add('squad-captain');
+  if (s.graduated) badges.add('great-ife-grad');
+  return Array.from(badges);
+}
+
 export type CloudSyncStatus = 'local' | 'syncing' | 'synced';
 
 interface CampusLifeContextValue extends PersistedLifeState {
   syncStatus: CloudSyncStatus;
   isSignedIn: boolean;
+  anthemPlaying: boolean;
+  anthemTime: number;
+  anthemDuration: number;
+  toggleAnthem: () => void;
+  seekAnthem: (time: number) => void;
   setCampus: (campus: CampusChoice) => void;
   toggleSaveEvent: (eventId: string) => void;
   rateTdbHub: (hubId: string, stars: number) => void;
@@ -137,6 +159,10 @@ interface CampusLifeContextValue extends PersistedLifeState {
   buyGear: (gearId: string) => { ok: boolean; message: string };
   hangoutWithContact: (contactId: string) => { ok: boolean; message: string };
   visitHealthCentre: () => { ok: boolean; message: string };
+  depositSavings: (amount: number) => { ok: boolean; message: string };
+  withdrawSavings: (amount: number) => { ok: boolean; message: string };
+  takeSapaLoan: () => { ok: boolean; message: string };
+  repayLoan: () => { ok: boolean; message: string };
   acceptRandomErrand: () => { ok: boolean; message: string };
   takeKoropeTo: (landmarkId: string) => { ok: boolean; message: string };
   movePlayer: (dx: number, dy: number) => void;
@@ -157,6 +183,29 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>('local');
   const cloudLoadedForUser = useRef<string | null>(null);
+
+  // Persistent Great Ife Anthem audio state
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [anthemPlaying, setAnthemPlaying] = useState(false);
+  const [anthemTime, setAnthemTime] = useState(0);
+  const [anthemDuration, setAnthemDuration] = useState(0);
+
+  function toggleAnthem() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (anthemPlaying) {
+      audio.pause();
+      setAnthemPlaying(false);
+    } else {
+      void audio.play();
+      setAnthemPlaying(true);
+    }
+  }
+
+  function seekAnthem(time: number) {
+    setAnthemTime(time);
+    if (audioRef.current) audioRef.current.currentTime = time;
+  }
 
   useEffect(() => {
     try {
@@ -200,8 +249,15 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
     setSyncStatus('synced');
   }, [user, hydrated]);
 
+  // Evaluate badges & persist
   useEffect(() => {
     if (!hydrated) return;
+    const nextBadges = computeBadges(state);
+    if (nextBadges.length !== state.unlockedBadges.length) {
+      setState((prev) => ({ ...prev, unlockedBadges: computeBadges(prev) }));
+      return;
+    }
+
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
@@ -288,6 +344,12 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
     if (state.graduated) {
       return { ok: false, message: 'You have already graduated! Reset to start a new 100L run.' };
     }
+    if (state.week >= 12 && state.level === 400 && state.bankLoan > 0) {
+      return {
+        ok: false,
+        message: `Clear your ₦PC ${state.bankLoan} student loan before 400L Convocation!`,
+      };
+    }
 
     const housing =
       HOUSING_TIERS.find((h) => h.id === state.housingId) ?? HOUSING_TIERS[0];
@@ -310,8 +372,9 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
     const squadEnergy = segunLvl >= 3 ? 5 : 0;
     const squadHealth = mamaLvl >= 3 ? 8 : 0;
 
-    // Weekly allowance minus housing rent
     const netAllowance = 450 - housing.weeklyRent;
+    const nextSavings = Math.round(state.bankSavings * 1.05);
+    const nextLoan = Math.round(state.bankLoan * 1.08);
     const dilemma = pickRandomDilemma(state.activeDilemma?.id);
 
     if (state.week >= 12) {
@@ -324,6 +387,8 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
           energy: clamp(prev.energy + 25 + housing.energyBonus + squadEnergy, 0, 100),
           health: clamp(prev.health + 15 + housing.healthBonus + squadHealth, 0, 100),
           coins: Math.max(0, prev.coins + 600 + netAllowance),
+          bankSavings: nextSavings,
+          bankLoan: nextLoan,
           cgpa: Number(clamp(prev.cgpa + gearCgpa + squadCgpa, 0.5, 5.0).toFixed(2)),
           clout: prev.clout + gearClout + squadClout + 15,
           activeDilemma: dilemma,
@@ -355,6 +420,8 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
       energy: clamp(prev.energy + 12 + housing.energyBonus + squadEnergy, 0, 100),
       health: clamp(prev.health + housing.healthBonus + squadHealth - 3, 0, 100),
       coins: Math.max(0, prev.coins + netAllowance),
+      bankSavings: nextSavings,
+      bankLoan: nextLoan,
       cgpa: Number(clamp(prev.cgpa + gearCgpa + squadCgpa, 0.5, 5.0).toFixed(2)),
       clout: prev.clout + gearClout + squadClout,
       activeDilemma: dilemma,
@@ -536,6 +603,60 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
     return { ok: true, message: 'Recovered at OAU Health Centre! (+35% Health, +20% Energy)' };
   }
 
+  function depositSavings(amount: number): { ok: boolean; message: string } {
+    if (amount <= 0 || state.coins < amount) {
+      return { ok: false, message: `Need ₦PC ${amount} in wallet to deposit.` };
+    }
+    setState((prev) => ({
+      ...prev,
+      coins: prev.coins - amount,
+      bankSavings: prev.bankSavings + amount,
+      feed: pushLog(prev, `Saved ₦PC ${amount} in Campus Vault (+5%/wk interest).`),
+    }));
+    return { ok: true, message: `Deposited ₦PC ${amount} into Campus Vault!` };
+  }
+
+  function withdrawSavings(amount: number): { ok: boolean; message: string } {
+    if (amount <= 0 || state.bankSavings < amount) {
+      return { ok: false, message: 'Not enough in Campus Vault.' };
+    }
+    setState((prev) => ({
+      ...prev,
+      bankSavings: prev.bankSavings - amount,
+      coins: prev.coins + amount,
+    }));
+    return { ok: true, message: `Withdrew ₦PC ${amount} to wallet!` };
+  }
+
+  function takeSapaLoan(): { ok: boolean; message: string } {
+    if (state.bankLoan > 0) {
+      return { ok: false, message: `Repay your existing ₦PC ${state.bankLoan} loan first.` };
+    }
+    setState((prev) => ({
+      ...prev,
+      coins: prev.coins + 600,
+      bankLoan: 600,
+      feed: pushLog(prev, 'Took ₦PC 600 Sapa Rescue Loan (+8%/wk interest).'),
+    }));
+    return { ok: true, message: 'Received ₦PC 600 Sapa Rescue Loan!' };
+  }
+
+  function repayLoan(): { ok: boolean; message: string } {
+    if (state.bankLoan <= 0) return { ok: false, message: 'No active loan.' };
+    if (state.coins < state.bankLoan) {
+      return { ok: false, message: `Need ₦PC ${state.bankLoan} to clear loan.` };
+    }
+    const paid = state.bankLoan;
+    setState((prev) => ({
+      ...prev,
+      coins: prev.coins - paid,
+      bankLoan: 0,
+      clout: prev.clout + 5,
+      feed: pushLog(prev, `Cleared ₦PC ${paid} Campus Loan (+5 Clout)!`),
+    }));
+    return { ok: true, message: `Loan cleared! (+5 Clout)` };
+  }
+
   function acceptRandomErrand(): { ok: boolean; message: string } {
     if (state.activeErrand) {
       return {
@@ -584,7 +705,6 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
     const landmark = CAMPUS_LANDMARKS.find((l) => l.id === landmarkId);
     if (!landmark) return { ok: false, message: 'Landmark not found.' };
 
-    // Check if an active walk errand finishes here
     if (state.activeErrand && state.activeErrand.targetLandmarkId === landmark.id) {
       const errand = state.activeErrand;
       setState((prev) => ({
@@ -706,6 +826,11 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
         ...state,
         syncStatus,
         isSignedIn: Boolean(user),
+        anthemPlaying,
+        anthemTime,
+        anthemDuration,
+        toggleAnthem,
+        seekAnthem,
         setCampus,
         toggleSaveEvent,
         rateTdbHub,
@@ -720,6 +845,10 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
         buyGear,
         hangoutWithContact,
         visitHealthCentre,
+        depositSavings,
+        withdrawSavings,
+        takeSapaLoan,
+        repayLoan,
         acceptRandomErrand,
         takeKoropeTo,
         movePlayer,
@@ -732,6 +861,14 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
         resetSemester,
       }}
     >
+      <audio
+        ref={audioRef}
+        src="/audio/great-ife-anthem.mp4"
+        preload="metadata"
+        loop
+        onLoadedMetadata={(e) => setAnthemDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => setAnthemTime(e.currentTarget.currentTime)}
+      />
       {children}
     </CampusLifeContext.Provider>
   );

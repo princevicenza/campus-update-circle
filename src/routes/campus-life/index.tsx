@@ -15,8 +15,9 @@ import {
   Square,
   UtensilsCrossed,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
+  ACHIEVEMENT_BADGES,
   CAMPUS_LIFE_EVENTS,
   GREAT_IFE_ANTHEM,
   SEMESTER_WEEKS,
@@ -35,33 +36,23 @@ function formatTime(sec: number) {
 }
 
 function CampusLifeHomePage() {
-  const { week, cgpa, energy, coins, clout, campus } = useCampusLife();
-  const [playingAnthem, setPlayingAnthem] = useState(false);
+  const {
+    week,
+    cgpa,
+    energy,
+    coins,
+    clout,
+    campus,
+    unlockedBadges,
+    anthemPlaying,
+    anthemTime,
+    anthemDuration,
+    toggleAnthem,
+    seekAnthem,
+  } = useCampusLife();
   const [showLyrics, setShowLyrics] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const weekInfo = SEMESTER_WEEKS[week - 1] ?? SEMESTER_WEEKS[0];
   const upcomingEvents = CAMPUS_LIFE_EVENTS.slice(0, 3);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    return () => {
-      audio?.pause();
-    };
-  }, []);
-
-  function toggleAnthem() {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (playingAnthem) {
-      audio.pause();
-      setPlayingAnthem(false);
-    } else {
-      void audio.play();
-      setPlayingAnthem(true);
-    }
-  }
 
   const stats = [
     {
@@ -160,12 +151,12 @@ function CampusLifeHomePage() {
               type="button"
               onClick={toggleAnthem}
               className={
-                playingAnthem
+                anthemPlaying
                   ? 'inline-flex items-center gap-1 rounded-full bg-primary px-3 py-0.5 font-bold text-primary-foreground'
                   : 'inline-flex items-center gap-1 rounded-full bg-secondary/15 px-3 py-0.5 font-semibold text-secondary hover:bg-secondary/25'
               }
             >
-              {playingAnthem ? (
+              {anthemPlaying ? (
                 <>
                   <Square className="size-3 fill-current" /> Pause
                 </>
@@ -175,14 +166,6 @@ function CampusLifeHomePage() {
                 </>
               )}
             </button>
-            <audio
-              ref={audioRef}
-              src="/audio/great-ife-anthem.mp4"
-              preload="metadata"
-              loop
-              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-            />
             <a
               href="https://oauife.edu.ng"
               target="_blank"
@@ -193,24 +176,20 @@ function CampusLifeHomePage() {
             </a>
           </div>
         </div>
-        {(playingAnthem || currentTime > 0) && duration > 0 && (
+        {(anthemPlaying || anthemTime > 0) && anthemDuration > 0 && (
           <div className="flex items-center gap-3 border-b border-border bg-background/40 px-4 py-2 text-[11px] text-slate-300">
-            <span className="tabular-nums">{formatTime(currentTime)}</span>
+            <span className="tabular-nums">{formatTime(anthemTime)}</span>
             <input
               type="range"
               min={0}
-              max={duration}
+              max={anthemDuration}
               step={0.1}
-              value={currentTime}
-              onChange={(e) => {
-                const t = Number(e.target.value);
-                setCurrentTime(t);
-                if (audioRef.current) audioRef.current.currentTime = t;
-              }}
+              value={anthemTime}
+              onChange={(e) => seekAnthem(Number(e.target.value))}
               aria-label="Anthem audio progress"
               className="h-1.5 flex-1 accent-primary cursor-pointer"
             />
-            <span className="tabular-nums">{formatTime(duration)}</span>
+            <span className="tabular-nums">{formatTime(anthemDuration)}</span>
           </div>
         )}
         {showLyrics && (
@@ -301,6 +280,45 @@ function CampusLifeHomePage() {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* Great Ife Trophies & Badges */}
+      <section className="rounded-2xl border border-border bg-card p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Award className="size-4 text-primary" />
+            <h2 className="font-display text-base font-bold text-white">
+              Great Ife Trophies ({unlockedBadges.length}/{ACHIEVEMENT_BADGES.length})
+            </h2>
+          </div>
+          <Link
+            to="/campus-life/play"
+            className="text-xs font-semibold text-primary hover:underline"
+          >
+            Earn badges →
+          </Link>
+        </div>
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {ACHIEVEMENT_BADGES.map((badge) => {
+            const unlocked = unlockedBadges.includes(badge.id);
+            return (
+              <div
+                key={badge.id}
+                className={`rounded-xl border p-3 text-xs ${
+                  unlocked
+                    ? 'border-primary/50 bg-primary/10'
+                    : 'border-border bg-background/40 opacity-60'
+                }`}
+              >
+                <p className={`font-bold ${unlocked ? 'text-primary' : 'text-slate-300'}`}>
+                  {unlocked ? '🏆 ' : '🔒 '}
+                  {badge.title}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-400">{badge.description}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>

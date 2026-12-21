@@ -10,6 +10,8 @@ import {
   Home,
   Landmark,
   MoonStar,
+  Music,
+  Pause,
   Play,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -41,7 +43,18 @@ const MOBILE_TABS = [
 const CAMPUSES: CampusChoice[] = ['OAU · Ile-Ife', 'UI · Ibadan', 'UNILAG · Akoka'];
 
 export function CampusLifeShell({ children }: { children: ReactNode }) {
-  const { campus, setCampus, level, week, coins, clout, syncStatus, isSignedIn } = useCampusLife();
+  const {
+    campus,
+    setCampus,
+    level,
+    week,
+    coins,
+    clout,
+    syncStatus,
+    isSignedIn,
+    anthemPlaying,
+    toggleAnthem,
+  } = useCampusLife();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   function isActive(to: string, exact: boolean) {
@@ -65,7 +78,27 @@ export function CampusLifeShell({ children }: { children: ReactNode }) {
             <span className="hidden sm:inline text-slate-400">Campulse Life</span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleAnthem}
+              title={anthemPlaying ? 'Pause Great Ife Anthem' : 'Play Great Ife Anthem'}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition ${
+                anthemPlaying
+                  ? 'bg-primary text-primary-foreground'
+                  : 'border border-border bg-card text-slate-300 hover:border-primary hover:text-primary'
+              }`}
+            >
+              {anthemPlaying ? (
+                <>
+                  <Pause className="size-2.5 fill-current" /> Anthem
+                </>
+              ) : (
+                <>
+                  <Music className="size-2.5" /> Anthem
+                </>
+              )}
+            </button>
             <label className="flex items-center gap-1.5 text-[11px] text-slate-400">
               <span className="hidden sm:inline">Campus:</span>
               <select

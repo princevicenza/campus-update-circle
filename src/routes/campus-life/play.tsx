@@ -11,6 +11,7 @@ import {
   Home,
   Laptop,
   Lock,
+  PiggyBank,
   Play,
   RotateCcw,
   ShoppingBag,
@@ -54,9 +55,12 @@ function CampusLifePlayPage() {
     energy,
     health,
     coins,
+    bankSavings,
+    bankLoan,
     clout,
     housingId,
     ownedGear,
+    unlockedBadges,
     relationships,
     feed,
     quizCorrect,
@@ -76,6 +80,10 @@ function CampusLifePlayPage() {
     buyGear,
     hangoutWithContact,
     visitHealthCentre,
+    depositSavings,
+    withdrawSavings,
+    takeSapaLoan,
+    repayLoan,
     recordQuizResult,
     resetSemester,
   } = useCampusLife();
@@ -597,6 +605,75 @@ function CampusLifePlayPage() {
           </div>
         </section>
       </div>
+
+      {/* Campus Savings Vault & Sapa Loan */}
+      <section className="rounded-2xl border border-border bg-card p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <PiggyBank className="size-4 text-primary" />
+            <h2 className="font-display text-base font-bold text-white">
+              Campus Savings Vault &amp; Sapa Rescue
+            </h2>
+          </div>
+          <span className="text-xs text-slate-400">
+            Vault: <strong className="text-secondary">₦PC {bankSavings}</strong> (+5%/wk) · Loan:{' '}
+            <strong className={bankLoan > 0 ? 'text-rose-400' : 'text-slate-300'}>
+              ₦PC {bankLoan}
+            </strong>{' '}
+            · Trophies: <strong className="text-primary">{unlockedBadges.length}/6</strong>
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const res = depositSavings(500);
+              if (res.ok) toast.success(res.message);
+              else toast.error(res.message);
+            }}
+            className="rounded-xl bg-secondary px-3.5 py-2 text-xs font-bold text-secondary-foreground"
+          >
+            Save ₦PC 500
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const res = withdrawSavings(Math.min(500, bankSavings));
+              if (res.ok) toast.success(res.message);
+              else toast.error(res.message);
+            }}
+            className="rounded-xl border border-border bg-background/60 px-3.5 py-2 text-xs font-semibold text-white hover:border-primary"
+          >
+            Withdraw ₦PC 500
+          </button>
+          {bankLoan === 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                const res = takeSapaLoan();
+                if (res.ok) toast.success(res.message);
+                else toast.error(res.message);
+              }}
+              className="rounded-xl border border-amber-400/40 bg-amber-400/10 px-3.5 py-2 text-xs font-bold text-amber-300"
+            >
+              Borrow ₦PC 600 (Sapa Rescue)
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                const res = repayLoan();
+                if (res.ok) toast.success(res.message);
+                else toast.error(res.message);
+              }}
+              className="rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground"
+            >
+              Repay Loan (₦PC {bankLoan})
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* Campus Hustles & Backpack Supplies */}
       <div className="grid gap-6 lg:grid-cols-2">
