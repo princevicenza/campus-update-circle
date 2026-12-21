@@ -6,7 +6,9 @@ import {
   INITIAL_ITEMS,
   INITIAL_RUNNER_JOBS,
   INITIAL_SHOPS,
+  calculateEscrowServiceFee,
   calculatePaystackBuyerFee,
+  calculateRunnerNetPayout,
   generatePin,
   type CartLine,
   type EscrowOrder,
@@ -94,6 +96,8 @@ interface MarketContextValue extends PersistedState {
   toggleGlobalPromo: (code: string) => void;
   deleteGlobalPromo: (code: string) => void;
   toggleShopOpen: (shopId: string) => void;
+  toggleShopFeatured: (shopId: string) => void;
+  toggleShopPro: (shopId: string) => void;
   addMarketItem: (item: Omit<MarketItem, 'id'>) => MarketItem;
   updateMarketItem: (
     itemId: string,
@@ -449,7 +453,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         : 0;
     const runnerFee = opts.deliveryMode === 'runner' ? 500 : 0;
     const preFeeTotal = Math.max(0, markedUpSubtotal - discount + runnerFee);
-    const gatewayFee = calculatePaystackBuyerFee(preFeeTotal);
+    const gatewayFee = calculatePaystackBuyerFee(preFeeTotal) + calculateEscrowServiceFee(preFeeTotal);
     const total = preFeeTotal + gatewayFee;
 
     if (state.walletBalance < total) {
@@ -482,7 +486,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
             orderId: order.id,
             pickupFrom: lines[0]?.shopName ?? 'Campus Shop',
             dropoffTo: opts.meetupZone,
-            fee: runnerFee,
+            fee: calculateRunnerNetPayout(runnerFee),
             itemSummary: `${lines.reduce((s, l) => s + l.quantity, 0)}× ${lines[0]?.title ?? 'Order'}`,
             status: 'open',
           }
@@ -539,7 +543,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
             orderId: order.id,
             pickupFrom: opts.items[0]?.shopName ?? 'Campus Shop',
             dropoffTo: opts.meetupZone,
-            fee: opts.runnerFee,
+            fee: calculateRunnerNetPayout(opts.runnerFee),
             itemSummary: `${opts.items.reduce((s, l) => s + l.quantity, 0)}× ${opts.items[0]?.title ?? 'Order'}`,
             status: 'open',
           }
@@ -735,6 +739,25 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       shops: prev.shops.map((s) => (s.id === shopId ? { ...s, isOpen: nextOpen } : s)),
     }));
     void db.from('market_shops').update({ is_open: nextOpen }).eq('id', shopId);
+  }
+
+  function toggleShopFeatured(shopId: string) {
+    setState((prev) => ({
+      ...prev,
+      shops: prev.shops.map((s) => (s.id === shopId ? { ...s, isFeatured: !s.isFeatured } : s)),
+    }));
+  }
+
+  function toggleShopPro(shopId: string) {
+    const current = state.shops.find((s) => s.id === shopId);
+    const nextPro = !(current?.isPro ?? false);
+    setState((prev) => ({
+      ...prev,
+      shops: prev.shops.map((s) =>
+        s.id === shopId ? { ...s, isPro: nextPro, verified: nextPro } : s,
+      ),
+    }));
+    void db.from('market_shops').update({ verified: nextPro }).eq('id', shopId);
   }
 
   function updateMarketItem(
@@ -951,6 +974,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         toggleGlobalPromo,
         deleteGlobalPromo,
         toggleShopOpen,
+        toggleShopFeatured,
+        toggleShopPro,
         addMarketItem,
         updateMarketItem,
         deleteMarketItem,

@@ -22,6 +22,7 @@ import { useStudent } from '@/components/campus/AuthProvider';
 import {
   CAMPUS_LANDMARKS,
   MARKET_ZONES,
+  calculateInstantWithdrawFee,
   calculateTransferFee,
   formatNaira,
   type MarketZoneId,
@@ -519,7 +520,9 @@ function VendorDeskPage() {
             0,
           );
           const transferFee = calculateTransferFee(pendingAmount);
-          const instantNet = Math.max(0, pendingAmount - transferFee);
+          const instantFee = calculateInstantWithdrawFee(pendingAmount, activeShop?.isPro);
+          const totalInstantFee = transferFee + instantFee;
+          const instantNet = Math.max(0, pendingAmount - totalInstantFee);
           const hasBank = Boolean(
             activeShop?.bankName && activeShop?.accountNumber && activeShop?.accountName,
           );
@@ -546,7 +549,7 @@ function VendorDeskPage() {
                 'paid_instant',
               );
               toast.success(
-                `Instant withdrawal sent (${formatNaira(instantNet)} after ${formatNaira(transferFee)} transfer fee, ref: ${res.transferCode}).`,
+                `Instant withdrawal sent (${formatNaira(instantNet)} after ${formatNaira(totalInstantFee)} fee, ref: ${res.transferCode}).`,
               );
             } finally {
               setWithdrawing(false);
@@ -584,8 +587,11 @@ function VendorDeskPage() {
                   <div>
                     <p className="font-bold">Need your money right now?</p>
                     <p className="text-muted-foreground">
-                      Instant Paystack transfer deducts {formatNaira(transferFee)} bank transfer fee
-                      from your payout — you receive{' '}
+                      Instant Paystack transfer deducts {formatNaira(transferFee)} bank fee
+                      {instantFee > 0
+                        ? ` + ${formatNaira(instantFee)} instant fee`
+                        : ' (Pro shop: ₦0 instant fee)'}{' '}
+                      — you receive{' '}
                       <span className="font-extrabold text-foreground">
                         {formatNaira(instantNet)}
                       </span>{' '}

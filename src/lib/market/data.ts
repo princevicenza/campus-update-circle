@@ -50,6 +50,8 @@ export interface MarketShop {
   accountName?: string;
   promoCode?: string;
   promoDiscountPct?: number;
+  isFeatured?: boolean;
+  isPro?: boolean;
 }
 
 export interface MarketItem {
@@ -550,6 +552,23 @@ export function generatePin(): string {
 
 export function googleMapsDirectionsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
+}
+
+export const RUNNER_COMMISSION_PCT = 15;
+
+export function calculateRunnerNetPayout(runnerFee: number): number {
+  if (runnerFee <= 0) return 0;
+  return Math.round(runnerFee * (1 - RUNNER_COMMISSION_PCT / 100));
+}
+
+export function calculateEscrowServiceFee(amountNaira: number): number {
+  if (amountNaira <= 0) return 0;
+  return Math.min(500, Math.max(50, Math.ceil(amountNaira * 0.02)));
+}
+
+export function calculateInstantWithdrawFee(amountNaira: number, isPro?: boolean): number {
+  if (amountNaira <= 0 || isPro) return 0;
+  return Math.max(50, Math.round(amountNaira * 0.01));
 }
 
 export function calculateTransferFee(amountNaira: number): number {

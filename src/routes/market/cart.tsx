@@ -14,7 +14,12 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useStudent } from '@/components/campus/AuthProvider';
-import { SAFE_ZONES, calculatePaystackBuyerFee, formatNaira } from '@/lib/market/data';
+import {
+  SAFE_ZONES,
+  calculateEscrowServiceFee,
+  calculatePaystackBuyerFee,
+  formatNaira,
+} from '@/lib/market/data';
 import { initializeMarketPayment } from '@/lib/market/paystack.functions';
 import { sendMarketOrderEmail } from '@/lib/market/notifications.functions';
 import { useMarket } from '@/lib/market/store';
@@ -77,7 +82,9 @@ function CartPage() {
     : 0;
   const runnerFee = deliveryMode === 'runner' && lines.length > 0 ? 500 : 0;
   const preFeeTotal = Math.max(0, subtotal - discountAmount + runnerFee);
-  const gatewayFee = calculatePaystackBuyerFee(preFeeTotal);
+  const paystackFee = calculatePaystackBuyerFee(preFeeTotal);
+  const serviceFee = calculateEscrowServiceFee(preFeeTotal);
+  const gatewayFee = paystackFee + serviceFee;
   const total = preFeeTotal + gatewayFee;
 
   function handleApplyPromo() {
@@ -371,10 +378,16 @@ function CartPage() {
                   <span className="font-bold">{formatNaira(runnerFee)}</span>
                 </div>
               )}
-              {gatewayFee > 0 && (
+              {paystackFee > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Payment &amp; escrow fee</span>
-                  <span className="font-bold">{formatNaira(gatewayFee)}</span>
+                  <span className="text-muted-foreground">Paystack gateway fee</span>
+                  <span className="font-bold">{formatNaira(paystackFee)}</span>
+                </div>
+              )}
+              {serviceFee > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Escrow protection fee (2%)</span>
+                  <span className="font-bold">{formatNaira(serviceFee)}</span>
                 </div>
               )}
               <div className="flex justify-between border-t border-border pt-2 text-sm font-extrabold">

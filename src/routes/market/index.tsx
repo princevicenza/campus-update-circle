@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   CheckCircle2,
@@ -24,6 +25,8 @@ import {
   type MarketZoneId,
 } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
+import { campusQuery } from '@/lib/campus/queries';
+import { InFeedAdSlot } from '@/components/campus/Advertise';
 
 export const Route = createFileRoute('/market/')({
   component: MarketHomePage,
@@ -31,6 +34,7 @@ export const Route = createFileRoute('/market/')({
 
 function MarketHomePage() {
   const { user } = useStudent();
+  const { data: campus } = useQuery(campusQuery);
   const { shops, items, activeGlobalPromo, addToCart } = useMarket();
 
   function effectivePrice(price: number): number {
@@ -65,8 +69,9 @@ function MarketHomePage() {
           if (!shopHasMatchingItem) return false;
         }
       }
-      return true;
-    });
+        return true;
+      })
+      .sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)));
   }, [shops, items, selectedZone, selectedLandmark, normalizedQuery]);
 
   const filteredItems = useMemo(() => {
@@ -387,7 +392,19 @@ function MarketHomePage() {
                           </span>
                         )}
                         <div>
-                          <h3 className="text-sm font-bold leading-snug">{shop.name}</h3>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h3 className="text-sm font-bold leading-snug">{shop.name}</h3>
+                            {shop.isFeatured && (
+                              <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-600">
+                                ⭐ Featured
+                              </span>
+                            )}
+                            {shop.isPro && (
+                              <span className="rounded-full bg-secondary/15 px-1.5 py-0.5 text-[10px] font-extrabold text-secondary">
+                                Pro
+                              </span>
+                            )}
+                          </div>
                           <p className="text-[11px] font-medium text-muted-foreground">
                             {shop.category}
                           </p>
@@ -437,11 +454,11 @@ function MarketHomePage() {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5">
-            {filteredItems.map((item) => {
+            {filteredItems.map((item, i) => {
               const shop = shops.find((s) => s.id === item.shopId);
               return (
+                <Fragment key={item.id}>
                 <article
-                  key={item.id}
                   className="flex flex-col justify-between rounded-2xl border border-border bg-card p-3.5 transition hover:shadow-sm"
                 >
                   <div>
@@ -496,6 +513,14 @@ function MarketHomePage() {
                     </button>
                   </div>
                 </article>
+                {(i + 1) % 5 === 0 && (
+                  <InFeedAdSlot
+                    ads={campus?.ads ?? []}
+                    slot={Math.floor(i / 5)}
+                    className="col-span-2 my-1 md:col-span-4 lg:col-span-5"
+                  />
+                )}
+                </Fragment>
               );
             })}
           </div>

@@ -47,6 +47,8 @@ function MarketAdminPage() {
     toggleGlobalPromo,
     deleteGlobalPromo,
     markOrdersPaidOut,
+    toggleShopFeatured,
+    toggleShopPro,
   } = useMarket();
   const [sendingShopId, setSendingShopId] = useState<string | null>(null);
   const [newPromoCode, setNewPromoCode] = useState('');
@@ -205,6 +207,72 @@ function MarketAdminPage() {
                   className="rounded-lg p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="size-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Shop Monetization: Featured Placement & Pro Tier */}
+      <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center gap-2">
+          <Store className="size-5 text-secondary" />
+          <div>
+            <h2 className="text-lg font-extrabold">Featured Placement &amp; Pro Shop Tier</h2>
+            <p className="text-xs text-muted-foreground">
+              Pin paid Featured shops to the top of /market and toggle Pro/Verified status (waives
+              1% instant cashout fee).
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {shops.map((shop) => (
+            <div
+              key={shop.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background p-3 text-xs"
+            >
+              <div className="min-w-0">
+                <p className="truncate font-extrabold">{shop.name}</p>
+                <p className="truncate text-[11px] text-muted-foreground">{shop.locationNote}</p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleShopFeatured(shop.id);
+                    toast.success(
+                      shop.isFeatured
+                        ? `Removed Featured placement for ${shop.name}.`
+                        : `${shop.name} is now Featured at the top of /market!`,
+                    );
+                  }}
+                  className={`rounded-lg px-2.5 py-1 font-bold transition ${
+                    shop.isFeatured
+                      ? 'bg-amber-500/20 text-amber-700'
+                      : 'border border-border bg-card text-muted-foreground hover:bg-muted'
+                  }`}
+                >
+                  {shop.isFeatured ? '⭐ Featured' : 'Feature'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleShopPro(shop.id);
+                    toast.success(
+                      shop.isPro
+                        ? `Switched ${shop.name} to Standard tier.`
+                        : `Upgraded ${shop.name} to Pro / Verified!`,
+                    );
+                  }}
+                  className={`rounded-lg px-2.5 py-1 font-bold transition ${
+                    shop.isPro
+                      ? 'bg-secondary/20 text-secondary'
+                      : 'border border-border bg-card text-muted-foreground hover:bg-muted'
+                  }`}
+                >
+                  {shop.isPro ? 'Pro ✓' : 'Set Pro'}
                 </button>
               </div>
             </div>

@@ -13,7 +13,12 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
-import { CAMPUS_LANDMARKS, formatNaira, type RunnerJob } from '@/lib/market/data';
+import {
+  CAMPUS_LANDMARKS,
+  RUNNER_COMMISSION_PCT,
+  formatNaira,
+  type RunnerJob,
+} from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
 import { pageHead } from '@/lib/campus/queries';
 
@@ -154,7 +159,8 @@ function RunnerDeskPage() {
         <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Campus Runner Desk</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Tracking turns on before/at order acceptance so buyers and sellers can trace every
-          pickup automatically — even with your phone locked via WhatsApp or Google Maps.
+          pickup automatically — even with your phone locked via WhatsApp or Google Maps. Runner
+          payouts shown are net after the {RUNNER_COMMISSION_PCT}% platform dispatch fee.
         </p>
       </div>
 
