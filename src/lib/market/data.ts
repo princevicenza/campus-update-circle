@@ -96,6 +96,7 @@ export interface EscrowOrder {
   sellerPayout?: number;
   pin: string;
   status: OrderStatus;
+  payoutStatus?: 'pending_7pm' | 'paid_instant' | 'paid_batch';
   rating?: number;
   reviewText?: string;
 }
@@ -551,14 +552,18 @@ export function googleMapsDirectionsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
 }
 
+export function calculateTransferFee(amountNaira: number): number {
+  if (amountNaira <= 0) return 0;
+  return amountNaira <= 5000 ? 10 : amountNaira <= 50000 ? 25 : 50;
+}
+
 export function calculatePaystackBuyerFee(amountNaira: number): number {
   if (amountNaira <= 0) return 0;
   const checkoutFee = Math.min(
     2000,
     Math.ceil(amountNaira * 0.015) + (amountNaira >= 2500 ? 100 : 0),
   );
-  const transferFee = amountNaira <= 5000 ? 10 : amountNaira <= 50000 ? 25 : 50;
-  return checkoutFee + transferFee;
+  return checkoutFee + calculateTransferFee(amountNaira);
 }
 
 function makePresetSvg(bg1: string, bg2: string, emoji: string, label: string): string {

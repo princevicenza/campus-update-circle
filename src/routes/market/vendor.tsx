@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import {
   CheckCircle2,
+  Clock,
   KeyRound,
   Landmark,
   PackageCheck,
@@ -10,6 +11,7 @@ import {
   ShieldCheck,
   Store,
   Trash2,
+  Zap,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { MarketImagePicker } from '@/components/market/MarketImagePicker';
@@ -20,6 +22,7 @@ import { useStudent } from '@/components/campus/AuthProvider';
 import {
   CAMPUS_LANDMARKS,
   MARKET_ZONES,
+  calculateTransferFee,
   formatNaira,
   type MarketZoneId,
 } from '@/lib/market/data';
@@ -85,7 +88,9 @@ function VendorDeskPage() {
     deleteMarketItem,
     markOrderReady,
     verifyOrderPin,
+    markOrdersPaidOut,
   } = useMarket();
+  const [withdrawing, setWithdrawing] = useState(false);
 
   const initialSpotId = resolveBukaSpotId(block, room);
   const initialNote = formatSpotNote(block, room);
@@ -199,34 +204,15 @@ function VendorDeskPage() {
     toast.success(`Saved payout bank details for ${activeShop.name}.`);
   }
 
-  async function handleVerifyPin(orderId: string) {
+  function handleVerifyPin(orderId: string) {
     const ok = verifyOrderPin(orderId, pinInputs[orderId] ?? '');
     if (!ok) {
       toast.error('Incorrect 4-digit handover PIN.');
       return;
     }
-    const order = orders.find((o) => o.id === orderId);
-    const shop = shops.find((s) => s.id === order?.shopId) ?? activeShop;
-    if (order && shop?.bankName && shop?.accountNumber && shop?.accountName) {
-      const res = await triggerSellerPayout({
-        data: {
-          orderId: order.id,
-          amountNaira:
-            order.sellerPayout ??
-            Math.max(100, order.total - order.runnerFee - (order.gatewayFee ?? 0)),
-          bankName: shop.bankName,
-          accountNumber: shop.accountNumber,
-          accountName: shop.accountName,
-        },
-      });
-      if (res.ok) {
-        toast.success(`PIN verified! Automatic Paystack payout sent (${res.transferCode}).`);
-        return;
-      }
-      toast.info(`PIN verified! Queued in /admin (${res.error})`);
-      return;
-    }
-    toast.success('PIN verified! Save your payout bank details to enable automatic transfers.');
+    toast.success(
+      'PIN verified! Amount added to your 7:00 PM payout balance (or withdraw immediately below).',
+    );
   }
 
   return (
@@ -517,6 +503,116 @@ function VendorDeskPage() {
             Save Payout Account
           </button>
         </form>
+
+        {/* 7:00 PM Batch Balance & Instant Withdrawal */}
+        {(() => {
+          const pendingOrders = orders.filter(
+            (o) =>
+              o.status === 'completed' &&
+              o.payoutStatus !== 'paid_instant' &&
+              o.payoutStatus !== 'paid_batch' &&
+              (!activeShop || !o.shopId || o.shopId === activeShop.id),
+          );
+          const pendingAmount = pendingOrders.reduce(
+            (s, o) =>
+              s + (o.sellerPayout ?? Math.max(100, o.total - o.runnerFee - (o.gatewayFee ?? 0))),
+            0,
+          );
+          const transferFee = calculateTransferFee(pendingAmount);
+          const instantNet = Math.max(0, pendingAmount - transferFee);
+          const hasBank = Boolean(
+            activeShop?.bankName && activeShop?.accountNumber && activeShop?.accountName,
+          );
+
+          async function handleInstantWithdraw() {
+            if (!activeShop || !hasBank || pendingAmount <= 0 || instantNet <= 0) return;
+            setWithdrawing(true);
+            try {
+              const res = await triggerSellerPayout({
+                data: {
+                  orderId: `instant_${Date.now()}`,
+                  amountNaira: instantNet,
+                  bankName: activeShop.bankName!,
+                  accountNumber: activeShop.accountNumber!,
+                  accountName: activeShop.accountName!,
+                },
+              });
+              if (!res.ok) {
+                toast.error(res.error);
+                return;
+              }
+              markOrdersPaidOut(
+                pendingOrders.map((o) => o.id),
+                'paid_instant',
+              );
+              toast.success(
+                `Instant withdrawal sent (${formatNaira(instantNet)} after ${formatNaira(transferFee)} transfer fee, ref: ${res.transferCode}).`,
+              );
+            } finally {
+              setWithdrawing(false);
+            }
+          }
+
+          return (
+            <section className="space-y-3 rounded-2xl border border-secondary/30 bg-secondary/5 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Clock className="size-5 text-secondary" />
+                  <div>
+                    <h2 className="text-base font-extrabold">
+                      Payout Balance · 7:00 PM Batch
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Settled orders accumulate and pay out together at 7:00 PM WAT with zero
+                      transfer fee to you.
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Accumulated ({pendingOrders.length}{' '}
+                    {pendingOrders.length === 1 ? 'order' : 'orders'})
+                  </p>
+                  <p className="text-xl font-extrabold text-secondary">
+                    {formatNaira(pendingAmount)}
+                  </p>
+                </div>
+              </div>
+
+              {pendingAmount > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3.5 text-xs">
+                  <div>
+                    <p className="font-bold">Need your money right now?</p>
+                    <p className="text-muted-foreground">
+                      Instant Paystack transfer deducts {formatNaira(transferFee)} bank transfer fee
+                      from your payout — you receive{' '}
+                      <span className="font-extrabold text-foreground">
+                        {formatNaira(instantNet)}
+                      </span>{' '}
+                      immediately.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={withdrawing || !hasBank || instantNet <= 0}
+                    onClick={handleInstantWithdraw}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+                  >
+                    <Zap className="size-3.5" />
+                    {withdrawing
+                      ? 'Sending…'
+                      : `Withdraw Immediately (${formatNaira(instantNet)})`}
+                  </button>
+                </div>
+              )}
+              {!hasBank && pendingAmount > 0 && (
+                <p className="text-[11px] font-semibold text-amber-600">
+                  Save your payout bank details above to enable 7:00 PM batch or instant withdrawals.
+                </p>
+              )}
+            </section>
+          );
+        })()}
 
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2">

@@ -18,6 +18,7 @@ import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { canApproveRoles } from '@/lib/campus/data';
 import { formatNaira } from '@/lib/market/data';
+import { triggerSellerPayout } from '@/lib/market/paystack.functions';
 import { useMarket } from '@/lib/market/store';
 import { pageHead } from '@/lib/campus/queries';
 
@@ -45,8 +46,9 @@ function MarketAdminPage() {
     upsertGlobalPromo,
     toggleGlobalPromo,
     deleteGlobalPromo,
+    markOrdersPaidOut,
   } = useMarket();
-  const [paidOutIds, setPaidOutIds] = useState<Record<string, boolean>>({});
+  const [sendingShopId, setSendingShopId] = useState<string | null>(null);
   const [newPromoCode, setNewPromoCode] = useState('');
   const [newPromoPct, setNewPromoPct] = useState('10');
 
@@ -212,57 +214,130 @@ function MarketAdminPage() {
 
       {/* Payout Queue */}
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-        <div className="flex items-center gap-2">
-          <Landmark className="size-5 text-secondary" />
-          <h2 className="text-lg font-extrabold">Settled Seller Payout Queue</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Landmark className="size-5 text-secondary" />
+            <div>
+              <h2 className="text-lg font-extrabold">7:00 PM Seller Batch Payout Queue</h2>
+              <p className="text-xs text-muted-foreground">
+                Settled orders grouped per shop for a single 7:00 PM WAT Paystack transfer (saves
+                per-order transfer fees).
+              </p>
+            </div>
+          </div>
         </div>
 
-        {settledOrders.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-            No settled orders awaiting payout yet.
-          </p>
-        ) : (
-          <div className="space-y-2.5">
-            {settledOrders.map((order) => {
-              const shop = shops.find((s) => s.id === order.shopId);
-              const sent = Boolean(paidOutIds[order.id]);
-              return (
-                <div
-                  key={order.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3.5 text-xs"
-                >
-                  <div>
-                    <p className="font-extrabold">
-                      {order.id} · {formatNaira(order.total - order.runnerFee)}
-                    </p>
-                    <p className="text-muted-foreground">
-                      Shop: {shop?.name ?? order.items[0]?.shopName ?? 'Vendor'} ·{' '}
-                      {shop?.bankName && shop?.accountNumber
-                        ? `${shop.bankName} — ${shop.accountNumber} (${shop.accountName})`
-                        : 'No bank details saved yet'}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPaidOutIds((prev) => ({ ...prev, [order.id]: !sent }));
-                      toast.success(
-                        sent ? 'Marked payout pending.' : `Marked payout sent for ${order.id}.`,
-                      );
-                    }}
-                    className={`rounded-lg px-3 py-1.5 font-bold transition ${
-                      sent
-                        ? 'bg-secondary/15 text-secondary'
-                        : 'bg-primary text-primary-foreground hover:opacity-90'
-                    }`}
+        {(() => {
+          const pendingBatch = settledOrders.filter(
+            (o) => o.payoutStatus !== 'paid_instant' && o.payoutStatus !== 'paid_batch',
+          );
+          if (pendingBatch.length === 0) {
+            return (
+              <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                No settled orders awaiting 7:00 PM batch payout.
+              </p>
+            );
+          }
+
+          const grouped = new Map<
+            string,
+            { shopId: string; shopName: string; amount: number; orderIds: string[] }
+          >();
+          for (const order of pendingBatch) {
+            const key = order.shopId || 'unknown';
+            const shop = shops.find((s) => s.id === order.shopId);
+            const payout =
+              order.sellerPayout ??
+              Math.max(100, order.total - order.runnerFee - (order.gatewayFee ?? 0));
+            const existing = grouped.get(key);
+            if (existing) {
+              existing.amount += payout;
+              existing.orderIds.push(order.id);
+            } else {
+              grouped.set(key, {
+                shopId: key,
+                shopName: shop?.name ?? order.items[0]?.shopName ?? 'Vendor',
+                amount: payout,
+                orderIds: [order.id],
+              });
+            }
+          }
+
+          return (
+            <div className="space-y-2.5">
+              {Array.from(grouped.values()).map((group) => {
+                const shop = shops.find((s) => s.id === group.shopId);
+                const hasBank = Boolean(
+                  shop?.bankName && shop?.accountNumber && shop?.accountName,
+                );
+                const isSending = sendingShopId === group.shopId;
+
+                return (
+                  <div
+                    key={group.shopId}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background p-3.5 text-xs"
                   >
-                    {sent ? 'Payout Sent ✓' : 'Mark Payout Sent'}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                    <div>
+                      <p className="font-extrabold">
+                        {group.shopName} · {formatNaira(group.amount)} ({group.orderIds.length}{' '}
+                        {group.orderIds.length === 1 ? 'order' : 'orders'})
+                      </p>
+                      <p className="text-muted-foreground">
+                        {hasBank
+                          ? `${shop!.bankName} — ${shop!.accountNumber} (${shop!.accountName})`
+                          : 'No bank details saved yet'}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={!hasBank || isSending}
+                        onClick={async () => {
+                          if (!shop?.bankName || !shop?.accountNumber || !shop?.accountName) return;
+                          setSendingShopId(group.shopId);
+                          try {
+                            const res = await triggerSellerPayout({
+                              data: {
+                                orderId: `batch7pm_${group.shopId}_${Date.now()}`,
+                                amountNaira: group.amount,
+                                bankName: shop.bankName,
+                                accountNumber: shop.accountNumber,
+                                accountName: shop.accountName,
+                              },
+                            });
+                            if (!res.ok) {
+                              toast.error(res.error);
+                              return;
+                            }
+                            markOrdersPaidOut(group.orderIds, 'paid_batch');
+                            toast.success(
+                              `Sent ${formatNaira(group.amount)} 7 PM batch to ${group.shopName} (${res.transferCode}).`,
+                            );
+                          } finally {
+                            setSendingShopId(null);
+                          }
+                        }}
+                        className="rounded-lg bg-secondary px-3 py-1.5 font-bold text-secondary-foreground hover:opacity-90 disabled:opacity-50"
+                      >
+                        {isSending ? 'Sending…' : 'Send 7:00 PM Batch (Paystack)'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          markOrdersPaidOut(group.orderIds, 'paid_batch');
+                          toast.success(`Marked 7:00 PM batch sent for ${group.shopName}.`);
+                        }}
+                        className="rounded-lg bg-primary px-3 py-1.5 font-bold text-primary-foreground hover:opacity-90"
+                      >
+                        Mark Batch Sent
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
       </section>
 
       {/* All Orders & Dispute Override */}

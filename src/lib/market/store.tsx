@@ -81,6 +81,7 @@ interface MarketContextValue extends PersistedState {
   }) => EscrowOrder;
   markOrderReady: (orderId: string) => void;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  markOrdersPaidOut: (orderIds: string[], mode: 'paid_instant' | 'paid_batch') => void;
   submitOrderReview: (orderId: string, rating: number, reviewText?: string) => void;
   verifyOrderPin: (orderId: string, enteredPin: string) => boolean;
   registerShop: (shop: Omit<MarketShop, 'id' | 'rating' | 'verified' | 'isOpen'>) => MarketShop;
@@ -574,6 +575,14 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     void db.from('market_orders').update({ status }).eq('id', orderId);
   }
 
+  function markOrdersPaidOut(orderIds: string[], mode: 'paid_instant' | 'paid_batch') {
+    const idSet = new Set(orderIds);
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) => (idSet.has(o.id) ? { ...o, payoutStatus: mode } : o)),
+    }));
+  }
+
   function submitOrderReview(orderId: string, rating: number, reviewText?: string) {
     const target = state.orders.find((o) => o.id === orderId);
     setState((prev) => ({
@@ -932,6 +941,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         recordVerifiedPaystackOrder,
         markOrderReady,
         updateOrderStatus,
+        markOrdersPaidOut,
         submitOrderReview,
         verifyOrderPin,
         registerShop,
