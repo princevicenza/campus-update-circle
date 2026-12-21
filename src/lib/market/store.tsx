@@ -73,7 +73,10 @@ interface MarketContextValue extends PersistedState {
     payout: { bankName: string; accountNumber: string; accountName: string },
   ) => void;
   addMarketItem: (item: Omit<MarketItem, 'id'>) => MarketItem;
-  claimRunnerJob: (jobId: string) => void;
+  claimRunnerJob: (
+    jobId: string,
+    initialLoc?: { lat: number; lng: number; checkpoint?: string },
+  ) => void;
   updateRunnerLocation: (
     jobId: string,
     loc: { lat: number; lng: number; checkpoint?: string },
@@ -607,14 +610,44 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     return created;
   }
 
-  function claimRunnerJob(jobId: string) {
+  function claimRunnerJob(
+    jobId: string,
+    initialLoc?: { lat: number; lng: number; checkpoint?: string },
+  ) {
+    const updatedAt = initialLoc ? new Date().toISOString() : undefined;
     setState((prev) => ({
       ...prev,
-      runnerJobs: prev.runnerJobs.map((j) => (j.id === jobId ? { ...j, status: 'claimed' } : j)),
+      runnerJobs: prev.runnerJobs.map((j) =>
+        j.id === jobId
+          ? {
+              ...j,
+              status: 'claimed',
+              ...(initialLoc
+                ? {
+                    runnerLat: initialLoc.lat,
+                    runnerLng: initialLoc.lng,
+                    runnerCheckpoint: initialLoc.checkpoint,
+                    runnerUpdatedAt: updatedAt,
+                  }
+                : {}),
+            }
+          : j,
+      ),
     }));
     void db
       .from('market_runner_jobs')
-      .update({ status: 'claimed', runner_id: user?.id ?? null })
+      .update({
+        status: 'claimed',
+        runner_id: user?.id ?? null,
+        ...(initialLoc
+          ? {
+              runner_lat: initialLoc.lat,
+              runner_lng: initialLoc.lng,
+              runner_checkpoint: initialLoc.checkpoint ?? null,
+              runner_updated_at: updatedAt,
+            }
+          : {}),
+      })
       .eq('id', jobId);
   }
 

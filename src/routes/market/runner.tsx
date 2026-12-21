@@ -8,11 +8,12 @@ import {
   MapPin,
   MessageCircle,
   Navigation,
+  Radio,
   Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
-import { CAMPUS_LANDMARKS, formatNaira } from '@/lib/market/data';
+import { CAMPUS_LANDMARKS, formatNaira, type RunnerJob } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
 import { pageHead } from '@/lib/campus/queries';
 
@@ -35,43 +36,113 @@ function RunnerDeskPage() {
   const { runnerJobs, claimRunnerJob, updateRunnerLocation, completeRunnerJob } = useMarket();
   const [pingingId, setPingingId] = useState<string | null>(null);
   const [liveLinks, setLiveLinks] = useState<Record<string, string>>({});
+  const [preTrace, setPreTrace] = useState<
+    Record<string, { lat: number; lng: number; checkpoint: string }>
+  >({});
 
-  function pingOnce(jobId: string) {
+  function setJobTrace(
+    job: RunnerJob,
+    loc: { lat: number; lng: number; checkpoint: string },
+  ) {
+    if (job.status === 'open') {
+      setPreTrace((prev) => ({ ...prev, [job.id]: loc }));
+    } else {
+      updateRunnerLocation(job.id, loc);
+    }
+  }
+
+  function pingOnce(job: RunnerJob) {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       toast.error('GPS not supported on this device. Tap a campus checkpoint instead.');
       return;
     }
-    setPingingId(jobId);
+    setPingingId(job.id);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        updateRunnerLocation(jobId, {
+        setJobTrace(job, {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
           checkpoint: 'GPS Ping',
         });
         setPingingId(null);
-        toast.success('Location pinged! Buyer & seller can see your updated pin.');
+        toast.success('Location ready! Buyer & seller will see your live pin.');
       },
       () => {
         setPingingId(null);
-        toast.error('Could not read GPS. Tap a campus checkpoint or share on WhatsApp.');
+        toast.error('Could not read GPS. Tap a campus checkpoint or paste a Google Maps link.');
       },
       { enableHighAccuracy: true, timeout: 10000 },
     );
   }
 
-  function saveLiveLink(jobId: string, currentLat?: number, currentLng?: number) {
-    const raw = (liveLinks[jobId] ?? '').trim();
+  function saveLiveLink(job: RunnerJob) {
+    const raw = (liveLinks[job.id] ?? '').trim();
     if (!raw.startsWith('https://')) {
       toast.error('Paste a valid https:// Google Maps or WhatsApp location link.');
       return;
     }
-    updateRunnerLocation(jobId, {
-      lat: currentLat ?? 7.5165,
-      lng: currentLng ?? 4.5218,
+    const existing = preTrace[job.id];
+    setJobTrace(job, {
+      lat: existing?.lat ?? job.runnerLat ?? 7.5165,
+      lng: existing?.lng ?? job.runnerLng ?? 4.5218,
       checkpoint: raw,
     });
-    toast.success('Live Maps link shared with buyer & seller! You can lock your phone now.');
+    toast.success('Live Maps link attached!');
+  }
+
+  function handleAcceptWithTrace(job: RunnerJob) {
+    const prepared = preTrace[job.id];
+    const typedLink = (liveLinks[job.id] ?? '').trim();
+
+    if (typedLink.startsWith('https://')) {
+      claimRunnerJob(job.id, {
+        lat: prepared?.lat ?? 7.5165,
+        lng: prepared?.lng ?? 4.5218,
+        checkpoint: typedLink,
+      });
+      toast.success(`Accepted ${job.orderId} with live Maps link active!`);
+      return;
+    }
+
+    if (prepared) {
+      claimRunnerJob(job.id, prepared);
+      toast.success(`Accepted ${job.orderId} with tracking active (${prepared.checkpoint})!`);
+      return;
+    }
+
+    // Auto-ping GPS once on accept so they never forget to turn on tracing
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      setPingingId(job.id);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setPingingId(null);
+          claimRunnerJob(job.id, {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            checkpoint: 'Auto GPS at Accept',
+          });
+          toast.success(`Accepted ${job.orderId} — live trace turned on automatically!`);
+        },
+        () => {
+          setPingingId(null);
+          claimRunnerJob(job.id, {
+            lat: 7.5165,
+            lng: 4.5218,
+            checkpoint: 'Accepted (Share WhatsApp/Maps link)',
+          });
+          toast.success(`Accepted ${job.orderId}. Tap WhatsApp Live or a checkpoint to update.`);
+        },
+        { enableHighAccuracy: true, timeout: 6000 },
+      );
+      return;
+    }
+
+    claimRunnerJob(job.id, {
+      lat: 7.5165,
+      lng: 4.5218,
+      checkpoint: 'Accepted (Campus Center)',
+    });
+    toast.success(`Accepted ${job.orderId} with tracking active!`);
   }
 
   return (
@@ -82,8 +153,8 @@ function RunnerDeskPage() {
         </p>
         <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Campus Runner Desk</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Accept deliveries, share your live location via WhatsApp or Google Maps (zero battery
-          drain), and lock your phone until handover.
+          Tracking turns on before/at order acceptance so buyers and sellers can trace every
+          pickup automatically — even with your phone locked via WhatsApp or Google Maps.
         </p>
       </div>
 
@@ -92,7 +163,9 @@ function RunnerDeskPage() {
           const whatsappText = encodeURIComponent(
             `Campulse Runner Update (${job.orderId}): Picking up from ${job.pickupFrom} → Heading to ${job.dropoffTo}. Sharing my WhatsApp Live Location now:`,
           );
-          const hasSharedUrl = Boolean(job.runnerCheckpoint?.startsWith('https://'));
+          const currentTrace = job.status === 'open' ? preTrace[job.id] : undefined;
+          const activeCheckpoint = currentTrace?.checkpoint ?? job.runnerCheckpoint;
+          const hasSharedUrl = Boolean(activeCheckpoint?.startsWith('https://'));
 
           return (
             <article
@@ -128,11 +201,22 @@ function RunnerDeskPage() {
                   </p>
                 </div>
 
-                {job.status === 'claimed' && (
+                {/* Tracking Setup shown for BOTH open (pre-accept) and claimed jobs */}
+                {job.status !== 'delivered' && (
                   <div className="mt-4 space-y-3 rounded-xl border border-secondary/30 bg-secondary/5 p-3.5">
-                    <p className="text-[11px] font-bold text-secondary">
-                      Battery-friendly tracking (no need to keep this tab open):
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-secondary">
+                        <Radio className="size-3.5" />
+                        {job.status === 'open'
+                          ? 'Pre-Accept Trace (auto-starts on accept)'
+                          : 'Live Tracking Active'}
+                      </span>
+                      {activeCheckpoint && (
+                        <span className="truncate rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] font-bold text-secondary">
+                          {hasSharedUrl ? 'Maps link ready ✓' : `${activeCheckpoint} ✓`}
+                        </span>
+                      )}
+                    </div>
 
                     {/* WhatsApp Live Location + 1-tap GPS Ping */}
                     <div className="grid grid-cols-2 gap-2">
@@ -150,7 +234,7 @@ function RunnerDeskPage() {
                       <button
                         type="button"
                         disabled={pingingId === job.id}
-                        onClick={() => pingOnce(job.id)}
+                        onClick={() => pingOnce(job)}
                         className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-secondary/40 bg-card px-2.5 py-2 text-[11px] font-bold text-secondary hover:bg-secondary/10 disabled:opacity-60"
                       >
                         <Navigation className="size-3.5" />
@@ -166,7 +250,7 @@ function RunnerDeskPage() {
                           type="url"
                           placeholder="Paste Google Maps live share link..."
                           value={
-                            liveLinks[job.id] ?? (hasSharedUrl ? (job.runnerCheckpoint ?? '') : '')
+                            liveLinks[job.id] ?? (hasSharedUrl ? (activeCheckpoint ?? '') : '')
                           }
                           onChange={(e) =>
                             setLiveLinks((prev) => ({ ...prev, [job.id]: e.target.value }))
@@ -176,17 +260,17 @@ function RunnerDeskPage() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => saveLiveLink(job.id, job.runnerLat, job.runnerLng)}
+                        onClick={() => saveLiveLink(job)}
                         className="rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-bold text-primary-foreground"
                       >
-                        Share
+                        Attach
                       </button>
                     </div>
 
                     {/* Quick Checkpoints */}
                     <div>
                       <p className="mb-1 text-[10px] font-semibold text-muted-foreground">
-                        Or tap a checkpoint:
+                        Or tap your current checkpoint:
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {QUICK_CHECKPOINTS.map((cp) => (
@@ -194,14 +278,19 @@ function RunnerDeskPage() {
                             key={cp.id}
                             type="button"
                             onClick={() => {
-                              updateRunnerLocation(job.id, {
+                              const label = cp.name.split(' (')[0];
+                              setJobTrace(job, {
                                 lat: cp.lat,
                                 lng: cp.lng,
-                                checkpoint: cp.name.split(' (')[0],
+                                checkpoint: label,
                               });
-                              toast.success(`Updated checkpoint to ${cp.name.split(' (')[0]}.`);
+                              toast.success(`Checkpoint set to ${label}.`);
                             }}
-                            className="rounded-full border border-border bg-card px-2 py-0.5 text-[10px] font-semibold hover:border-secondary"
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                              activeCheckpoint === cp.name.split(' (')[0]
+                                ? 'border-secondary bg-secondary text-secondary-foreground'
+                                : 'border-border bg-card hover:border-secondary'
+                            }`}
                           >
                             {cp.name.split(' (')[0]}
                           </button>
@@ -216,15 +305,13 @@ function RunnerDeskPage() {
                 {job.status === 'open' && (
                   <button
                     type="button"
-                    onClick={() => {
-                      claimRunnerJob(job.id);
-                      toast.success(
-                        `Claimed ${job.orderId}. Share via WhatsApp or Google Maps and head to ${job.pickupFrom}.`,
-                      );
-                    }}
-                    className="w-full rounded-xl bg-secondary py-2 text-xs font-bold text-secondary-foreground hover:opacity-90"
+                    disabled={pingingId === job.id}
+                    onClick={() => handleAcceptWithTrace(job)}
+                    className="w-full rounded-xl bg-secondary py-2.5 text-xs font-bold text-secondary-foreground hover:opacity-90 disabled:opacity-60"
                   >
-                    Accept Delivery ({formatNaira(job.fee)})
+                    {pingingId === job.id
+                      ? 'Turning on trace…'
+                      : `Accept Delivery & Start Trace (${formatNaira(job.fee)})`}
                   </button>
                 )}
 
@@ -237,7 +324,7 @@ function RunnerDeskPage() {
                         `Delivered ${job.orderId}! ${formatNaira(job.fee)} added to Demo wallet.`,
                       );
                     }}
-                    className="w-full rounded-xl bg-primary py-2 text-xs font-bold text-primary-foreground hover:opacity-90"
+                    className="w-full rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground hover:opacity-90"
                   >
                     Mark Delivered &amp; Collect {formatNaira(job.fee)}
                   </button>
