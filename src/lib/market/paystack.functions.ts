@@ -5,7 +5,6 @@ const ALLOWED_ORIGINS = [
   'https://mycampulse.app',
   'https://www.mycampulse.app',
   'https://market.mycampulse.app',
-  'https://campus-update-circle.lovable.app',
 ];
 
 function safeOrigin(origin: string): string | null {
@@ -16,8 +15,6 @@ function safeOrigin(origin: string): string | null {
     return null;
   }
   if (ALLOWED_ORIGINS.includes(o)) return o;
-  if (/^https:\/\/[a-z0-9-]+--[a-z0-9-]+\.lovable\.app$/.test(o)) return o;
-  if (/^https:\/\/[a-z0-9-]+\.lovableproject\.com$/.test(o)) return o;
   if (/^http:\/\/localhost:\d+$/.test(o) || /^http:\/\/127\.0\.0\.1:\d+$/.test(o)) return o;
   return null;
 }

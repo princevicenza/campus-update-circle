@@ -14,7 +14,7 @@ import { AuthProvider } from "@/components/campus/AuthProvider";
 import { VisitRecorder } from "@/components/campus/CommunityActivity";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { ADSENSE_CLIENT, hasAdSenseClient } from "@/lib/campus/adsense";
 
 function NotFoundComponent() {
   return (
@@ -41,9 +41,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -90,8 +87,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
             { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(hasAdSenseClient() ? [{ name: "google-adsense-account", content: ADSENSE_CLIENT }] : []),
     ],
     scripts: [
+      ...(hasAdSenseClient()
+        ? [{ async: true, src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`, crossOrigin: "anonymous" as const }]
+        : []),
       { type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "My Campulse", alternateName: "Campulse", url: "https://mycampulse.app" }) },
       {
         type: "application/ld+json",
