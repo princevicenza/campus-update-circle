@@ -77,6 +77,7 @@ function VendorDeskPage() {
     runnerJobs,
     registerShop,
     updateShopPayout,
+    updateShopPromo,
     toggleShopOpen,
     addMarketItem,
     updateMarketItem,
@@ -121,6 +122,8 @@ function VendorDeskPage() {
 
   // Seller PIN verification inputs
   const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
+  const [promoCodeInput, setPromoCodeInput] = useState(activeShop?.promoCode ?? '');
+  const [promoPctInput, setPromoPctInput] = useState(String(activeShop?.promoDiscountPct ?? 10));
 
   function handleSelectShop(id: string) {
     setSelectedShopId(id);
@@ -610,6 +613,42 @@ function VendorDeskPage() {
             >
               <Power className="size-3.5" />
               {activeShop.isOpen ? 'Shop Open (tap to close)' : 'Shop Closed (tap to open)'}
+            </button>
+          </div>
+
+          {/* Vendor Promo Code */}
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted/30 p-3 text-xs">
+            <span className="font-bold">Promo Code:</span>
+            <input
+              type="text"
+              placeholder="e.g. OAU10"
+              value={promoCodeInput}
+              onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+              className="w-28 rounded-lg border border-input bg-card px-2.5 py-1.5 font-bold uppercase"
+            />
+            <input
+              type="number"
+              min={1}
+              max={50}
+              value={promoPctInput}
+              onChange={(e) => setPromoPctInput(e.target.value)}
+              aria-label="Discount percent"
+              className="w-16 rounded-lg border border-input bg-card px-2 py-1.5 font-bold"
+            />
+            <span className="text-muted-foreground">% off</span>
+            <button
+              type="button"
+              onClick={() => {
+                updateShopPromo(activeShop.id, promoCodeInput, Number(promoPctInput) || 10);
+                toast.success(
+                  promoCodeInput.trim()
+                    ? `Promo code ${promoCodeInput.trim().toUpperCase()} active!`
+                    : 'Promo code cleared.',
+                );
+              }}
+              className="rounded-lg bg-primary px-3 py-1.5 font-bold text-primary-foreground"
+            >
+              Save Promo
             </button>
           </div>
 

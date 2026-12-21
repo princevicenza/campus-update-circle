@@ -66,12 +66,14 @@ interface MarketContextValue extends PersistedState {
   }) => EscrowOrder;
   markOrderReady: (orderId: string) => void;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  submitOrderReview: (orderId: string, rating: number, reviewText?: string) => void;
   verifyOrderPin: (orderId: string, enteredPin: string) => boolean;
   registerShop: (shop: Omit<MarketShop, 'id' | 'rating' | 'verified' | 'isOpen'>) => MarketShop;
   updateShopPayout: (
     shopId: string,
     payout: { bankName: string; accountNumber: string; accountName: string },
   ) => void;
+  updateShopPromo: (shopId: string, promoCode: string, promoDiscountPct: number) => void;
   toggleShopOpen: (shopId: string) => void;
   addMarketItem: (item: Omit<MarketItem, 'id'>) => MarketItem;
   updateMarketItem: (
@@ -522,6 +524,30 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     void db.from('market_orders').update({ status }).eq('id', orderId);
   }
 
+  function submitOrderReview(orderId: string, rating: number, reviewText?: string) {
+    const target = state.orders.find((o) => o.id === orderId);
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === orderId ? { ...o, rating, reviewText: reviewText?.trim() } : o,
+      ),
+      shops: target?.shopId
+        ? prev.shops.map((s) =>
+            s.id === target.shopId
+              ? { ...s, rating: Number(((s.rating + rating) / 2).toFixed(1)) }
+              : s,
+          )
+        : prev.shops,
+    }));
+    if (target?.shopId) {
+      const shop = state.shops.find((s) => s.id === target.shopId);
+      if (shop) {
+        const nextRating = Number(((shop.rating + rating) / 2).toFixed(1));
+        void db.from('market_shops').update({ rating: nextRating }).eq('id', shop.id);
+      }
+    }
+  }
+
   function verifyOrderPin(orderId: string, enteredPin: string): boolean {
     const target = state.orders.find((o) => o.id === orderId);
     if (!target || target.pin !== enteredPin.trim()) return false;
@@ -585,6 +611,19 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         account_name: payout.accountName,
       })
       .eq('id', shopId);
+  }
+
+  function updateShopPromo(shopId: string, promoCode: string, promoDiscountPct: number) {
+    const cleanCode = promoCode.trim().toUpperCase();
+    const pct = Math.max(0, Math.min(50, Math.round(promoDiscountPct)));
+    setState((prev) => ({
+      ...prev,
+      shops: prev.shops.map((s) =>
+        s.id === shopId
+          ? { ...s, promoCode: cleanCode || undefined, promoDiscountPct: cleanCode ? pct : 0 }
+          : s,
+      ),
+    }));
   }
 
   function toggleShopOpen(shopId: string) {
@@ -795,9 +834,11 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         recordVerifiedPaystackOrder,
         markOrderReady,
         updateOrderStatus,
+        submitOrderReview,
         verifyOrderPin,
         registerShop,
         updateShopPayout,
+        updateShopPromo,
         toggleShopOpen,
         addMarketItem,
         updateMarketItem,

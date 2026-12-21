@@ -47,6 +47,8 @@ function CartPage() {
   const [meetupZone, setMeetupZone] = useState(SAFE_ZONES[0].name);
   const [deliveryMode, setDeliveryMode] = useState<'pickup' | 'runner'>('pickup');
   const [email, setEmail] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<{ code: string; pct: number } | null>(null);
   const [paystackBusy, setPaystackBusy] = useState(false);
 
   useEffect(() => {
@@ -63,8 +65,28 @@ function CartPage() {
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
   const subtotal = lines.reduce((sum, l) => sum + l.item.price * l.quantity, 0);
+  const discountAmount = appliedPromo ? Math.round((subtotal * appliedPromo.pct) / 100) : 0;
   const runnerFee = deliveryMode === 'runner' && lines.length > 0 ? 500 : 0;
-  const total = subtotal + runnerFee;
+  const total = Math.max(0, subtotal - discountAmount + runnerFee);
+
+  function handleApplyPromo() {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    if (code === 'CAMPULSE5') {
+      setAppliedPromo({ code: 'CAMPULSE5', pct: 5 });
+      toast.success('Applied 5% Campulse welcome discount!');
+      return;
+    }
+    const matchingShop = lines
+      .map((l) => l.shop)
+      .find((s) => s?.promoCode?.toUpperCase() === code && (s.promoDiscountPct ?? 0) > 0);
+    if (matchingShop && matchingShop.promoDiscountPct) {
+      setAppliedPromo({ code, pct: matchingShop.promoDiscountPct });
+      toast.success(`Applied ${matchingShop.promoDiscountPct}% discount (${code})!`);
+      return;
+    }
+    toast.error('Promo code not valid for items in your cart.');
+  }
 
   async function handlePaystackCheckout() {
     const trimmedEmail = email.trim();
@@ -290,11 +312,40 @@ function CartPage() {
               />
             </div>
 
+            <div className="space-y-1.5">
+              <label htmlFor="promo-code" className="text-xs font-bold text-muted-foreground">
+                Promo code (try CAMPULSE5)
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="promo-code"
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="CAMPULSE5"
+                  className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-xs font-bold uppercase"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPromo}
+                  className="rounded-xl border border-border bg-background px-3 py-2 text-xs font-bold hover:bg-muted"
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+
             <div className="space-y-2 border-t border-border pt-3 text-xs">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="font-bold">{formatNaira(subtotal)}</span>
               </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-secondary">
+                  <span>Promo ({appliedPromo?.code})</span>
+                  <span className="font-bold">-{formatNaira(discountAmount)}</span>
+                </div>
+              )}
               {runnerFee > 0 && (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Runner delivery</span>

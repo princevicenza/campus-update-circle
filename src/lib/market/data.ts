@@ -48,6 +48,8 @@ export interface MarketShop {
   bankName?: string;
   accountNumber?: string;
   accountName?: string;
+  promoCode?: string;
+  promoDiscountPct?: number;
 }
 
 export interface MarketItem {
@@ -92,6 +94,8 @@ export interface EscrowOrder {
   runnerFee: number;
   pin: string;
   status: OrderStatus;
+  rating?: number;
+  reviewText?: string;
 }
 
 export interface RunnerJob {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
-import { CheckCircle2, KeyRound, MessageSquare, PackageCheck, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, KeyRound, MessageSquare, PackageCheck, ShieldCheck, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { RunnerLiveTrace } from '@/components/market/RunnerLiveTrace';
@@ -22,8 +22,10 @@ export const Route = createFileRoute('/market/orders')({
 });
 
 function OrdersPage() {
-  const { orders, shops, runnerJobs, verifyOrderPin } = useMarket();
+  const { orders, shops, runnerJobs, verifyOrderPin, submitOrderReview } = useMarket();
   const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
+  const [ratingInputs, setRatingInputs] = useState<Record<string, number>>({});
+  const [reviewInputs, setReviewInputs] = useState<Record<string, string>>({});
 
   function handleConfirm(orderId: string) {
     const ok = verifyOrderPin(orderId, pinInputs[orderId] ?? '');
@@ -128,10 +130,77 @@ function OrdersPage() {
                 {runnerJob && !done && <RunnerLiveTrace job={runnerJob} />}
 
                 {done ? (
-                  <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-secondary">
-                    <CheckCircle2 className="size-4" />
-                    Handover confirmed and escrow settled.
-                  </p>
+                  <div className="mt-4 space-y-3 border-t border-border pt-3">
+                    <p className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary">
+                      <CheckCircle2 className="size-4" />
+                      Handover confirmed and escrow settled.
+                    </p>
+
+                    {order.rating ? (
+                      <div className="rounded-xl bg-muted/50 p-3 text-xs">
+                        <p className="inline-flex items-center gap-1 font-bold text-amber-600">
+                          <Star className="size-3.5 fill-current" />
+                          Your rating: {order.rating}/5
+                        </p>
+                        {order.reviewText && (
+                          <p className="mt-1 text-muted-foreground">&ldquo;{order.reviewText}&rdquo;</p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-2 rounded-xl border border-border bg-muted/30 p-3">
+                        <p className="text-xs font-bold">Rate this order</p>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((n) => {
+                            const selected = (ratingInputs[order.id] ?? 5) >= n;
+                            return (
+                              <button
+                                key={n}
+                                type="button"
+                                onClick={() =>
+                                  setRatingInputs((prev) => ({ ...prev, [order.id]: n }))
+                                }
+                                aria-label={`Rate ${n} stars`}
+                                className="p-0.5"
+                              >
+                                <Star
+                                  className={`size-5 ${
+                                    selected
+                                      ? 'fill-amber-400 text-amber-500'
+                                      : 'text-muted-foreground'
+                                  }`}
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <input
+                            type="text"
+                            placeholder="Optional short review..."
+                            value={reviewInputs[order.id] ?? ''}
+                            onChange={(e) =>
+                              setReviewInputs((prev) => ({ ...prev, [order.id]: e.target.value }))
+                            }
+                            className="flex-1 rounded-lg border border-input bg-card px-2.5 py-1.5 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              submitOrderReview(
+                                order.id,
+                                ratingInputs[order.id] ?? 5,
+                                reviewInputs[order.id],
+                              );
+                              toast.success('Thanks for your review!');
+                            }}
+                            className="rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold text-secondary-foreground"
+                          >
+                            Submit Review
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
                     <ShieldCheck className="size-4 text-secondary" />
