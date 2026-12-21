@@ -27,6 +27,15 @@ function RunnerDeskPage() {
   const [trackingJobId, setTrackingJobId] = useState<string | null>(null);
   const watchIdRef = useRef<number | null>(null);
 
+  const hasClaimedJob = runnerJobs.find((j) => j.status === 'claimed');
+
+  useEffect(() => {
+    // Auto-start GPS tracking whenever a runner has an active claimed job
+    if (hasClaimedJob && !trackingJobId) {
+      setTrackingJobId(hasClaimedJob.id);
+    }
+  }, [hasClaimedJob, trackingJobId]);
+
   useEffect(() => {
     if (!trackingJobId || typeof navigator === 'undefined' || !navigator.geolocation) return;
     watchIdRef.current = navigator.geolocation.watchPosition(
@@ -38,7 +47,7 @@ function RunnerDeskPage() {
         });
       },
       () => {
-        toast.error('Could not read GPS. Use a quick campus checkpoint below instead.');
+        toast.error('GPS signal unavailable. Tap a campus checkpoint so buyer & seller can trace you.');
         setTrackingJobId(null);
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 },
@@ -113,15 +122,29 @@ function RunnerDeskPage() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setTrackingJobId(isTracking ? null : job.id)}
+                        onClick={() => {
+                          if (isTracking) {
+                            const lastLat = job.runnerLat ?? 7.5165;
+                            const lastLng = job.runnerLng ?? 4.5218;
+                            updateRunnerLocation(job.id, {
+                              lat: lastLat,
+                              lng: lastLng,
+                              checkpoint: 'GPS Paused by Runner',
+                            });
+                            setTrackingJobId(null);
+                            toast.warning('GPS paused — buyer & seller have been notified.');
+                          } else {
+                            setTrackingJobId(job.id);
+                          }
+                        }}
                         className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
                           isTracking
-                            ? 'bg-destructive/15 text-destructive'
+                            ? 'bg-amber-500/15 text-amber-700'
                             : 'bg-secondary text-secondary-foreground'
                         }`}
                       >
                         <Navigation className="size-3" />
-                        {isTracking ? 'Stop GPS' : 'Share Live GPS'}
+                        {isTracking ? 'Pause GPS' : 'Resume Live GPS'}
                       </button>
                     </div>
 
@@ -154,7 +177,10 @@ function RunnerDeskPage() {
                     type="button"
                     onClick={() => {
                       claimRunnerJob(job.id);
-                      toast.success(`Claimed delivery ${job.orderId}. Head to ${job.pickupFrom}.`);
+                      setTrackingJobId(job.id);
+                      toast.success(
+                        `Claimed delivery ${job.orderId}. Live GPS started — head to ${job.pickupFrom}.`,
+                      );
                     }}
                     className="w-full rounded-xl bg-secondary py-2 text-xs font-bold text-secondary-foreground hover:opacity-90"
                   >
