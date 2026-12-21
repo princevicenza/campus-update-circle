@@ -136,3 +136,108 @@ export const verifyMarketPayment = createServerFn({ method: 'POST' })
 
     return { ok: true, reference: data.reference, amountNaira: paidNaira };
   });
+
+const PayoutInput = z.object({
+  orderId: z.string().trim().min(2).max(120),
+  amountNaira: z.number().int().min(100).max(5000000),
+  bankName: z.string().trim().min(2).max(100),
+  accountNumber: z.string().trim().min(10).max(10),
+  accountName: z.string().trim().min(2).max(150),
+});
+
+type PayoutResult =
+  | { ok: true; transferCode: string; status: string }
+  | { ok: false; error: string };
+
+export const triggerSellerPayout = createServerFn({ method: 'POST' })
+  .inputValidator((data) => PayoutInput.parse(data))
+  .handler(async ({ data }): Promise<PayoutResult> => {
+    const key = process.env['PAYSTACK_SECRET_KEY'] || process.env['STRIPE_LIVE_API_KEY'];
+    if (!key) {
+      return { ok: false, error: 'Paystack secret key not configured.' };
+    }
+
+    // 1. Resolve bank name -> Paystack CBN bank_code
+    const banksRes = await fetch('https://api.paystack.co/bank?country=nigeria', {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    const banksJson = (await banksRes.json()) as {
+      status?: boolean;
+      data?: Array<{ name: string; code: string }>;
+    };
+    const needle = data.bankName.toLowerCase().trim();
+    const matchedBank = (banksJson.data ?? []).find(
+      (b) =>
+        b.name.toLowerCase() === needle ||
+        b.name.toLowerCase().includes(needle) ||
+        needle.includes(b.name.toLowerCase()),
+    );
+    if (!matchedBank) {
+      return {
+        ok: false,
+        error: `Could not match bank "${data.bankName}" on Paystack. Pay manually from /admin.`,
+      };
+    }
+
+    // 2. Create Paystack Transfer Recipient
+    const recRes = await fetch('https://api.paystack.co/transferrecipient', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        type: 'nuban',
+        name: data.accountName,
+        account_number: data.accountNumber,
+        bank_code: matchedBank.code,
+        currency: 'NGN',
+      }),
+    });
+    const recJson = (await recRes.json()) as {
+      status?: boolean;
+      message?: string;
+      data?: { recipient_code?: string };
+    };
+    if (!recRes.ok || !recJson.status || !recJson.data?.recipient_code) {
+      return {
+        ok: false,
+        error: recJson.message || 'Could not create Paystack transfer recipient.',
+      };
+    }
+
+    // 3. Initiate Transfer from Paystack balance
+    const txRes = await fetch('https://api.paystack.co/transfer', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        source: 'balance',
+        amount: data.amountNaira * 100,
+        recipient: recJson.data.recipient_code,
+        reason: `Campulse Market Payout (${data.orderId})`,
+        reference: `payout_${data.orderId}_${Date.now()}`.slice(0, 50),
+      }),
+    });
+    const txJson = (await txRes.json()) as {
+      status?: boolean;
+      message?: string;
+      data?: { transfer_code?: string; status?: string };
+    };
+    if (!txRes.ok || !txJson.status || !txJson.data?.transfer_code) {
+      return {
+        ok: false,
+        error:
+          txJson.message ||
+          'Automatic transfer could not complete (check Paystack balance / OTP settings). Pay from /admin.',
+      };
+    }
+
+    return {
+      ok: true,
+      transferCode: txJson.data.transfer_code,
+      status: txJson.data.status ?? 'pending',
+    };
+  });

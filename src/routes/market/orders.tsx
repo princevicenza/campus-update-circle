@@ -4,6 +4,7 @@ import { CheckCircle2, KeyRound, MessageSquare, PackageCheck, ShieldCheck, Star 
 import { toast } from 'sonner';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { RunnerLiveTrace } from '@/components/market/RunnerLiveTrace';
+import { triggerSellerPayout } from '@/lib/market/paystack.functions';
 import { formatNaira } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
 import { pageHead } from '@/lib/campus/queries';
@@ -27,13 +28,32 @@ function OrdersPage() {
   const [ratingInputs, setRatingInputs] = useState<Record<string, number>>({});
   const [reviewInputs, setReviewInputs] = useState<Record<string, string>>({});
 
-  function handleConfirm(orderId: string) {
+  async function handleConfirm(orderId: string) {
     const ok = verifyOrderPin(orderId, pinInputs[orderId] ?? '');
     if (!ok) {
       toast.error('Incorrect 4-digit handover PIN.');
       return;
     }
-    toast.success('PIN verified! Escrow funds released to the seller.');
+    const order = orders.find((o) => o.id === orderId);
+    const shop = shops.find((s) => s.id === order?.shopId);
+    if (order && shop?.bankName && shop?.accountNumber && shop?.accountName) {
+      const res = await triggerSellerPayout({
+        data: {
+          orderId: order.id,
+          amountNaira: Math.max(100, order.total - order.runnerFee),
+          bankName: shop.bankName,
+          accountNumber: shop.accountNumber,
+          accountName: shop.accountName,
+        },
+      });
+      if (res.ok) {
+        toast.success(`PIN verified! Automatic Paystack transfer sent (${res.transferCode}).`);
+        return;
+      }
+      toast.info(`PIN verified! Escrow released (${res.error})`);
+      return;
+    }
+    toast.success('PIN verified! Escrow funds released to seller payout queue.');
   }
 
   return (
@@ -216,7 +236,7 @@ function OrdersPage() {
                     />
                     <button
                       type="button"
-                      onClick={() => handleConfirm(order.id)}
+                      onClick={() => void handleConfirm(order.id)}
                       className="rounded-xl bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground hover:opacity-90"
                     >
                       Verify &amp; Release

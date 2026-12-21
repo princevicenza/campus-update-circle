@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { MarketImagePicker } from '@/components/market/MarketImagePicker';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { RunnerLiveTrace } from '@/components/market/RunnerLiveTrace';
+import { triggerSellerPayout } from '@/lib/market/paystack.functions';
 import { useStudent } from '@/components/campus/AuthProvider';
 import {
   CAMPUS_LANDMARKS,
@@ -198,13 +199,32 @@ function VendorDeskPage() {
     toast.success(`Saved payout bank details for ${activeShop.name}.`);
   }
 
-  function handleVerifyPin(orderId: string) {
+  async function handleVerifyPin(orderId: string) {
     const ok = verifyOrderPin(orderId, pinInputs[orderId] ?? '');
     if (!ok) {
       toast.error('Incorrect 4-digit handover PIN.');
       return;
     }
-    toast.success('PIN verified! Escrow released for payout.');
+    const order = orders.find((o) => o.id === orderId);
+    const shop = shops.find((s) => s.id === order?.shopId) ?? activeShop;
+    if (order && shop?.bankName && shop?.accountNumber && shop?.accountName) {
+      const res = await triggerSellerPayout({
+        data: {
+          orderId: order.id,
+          amountNaira: Math.max(100, order.total - order.runnerFee),
+          bankName: shop.bankName,
+          accountNumber: shop.accountNumber,
+          accountName: shop.accountName,
+        },
+      });
+      if (res.ok) {
+        toast.success(`PIN verified! Automatic Paystack payout sent (${res.transferCode}).`);
+        return;
+      }
+      toast.info(`PIN verified! Queued in /admin (${res.error})`);
+      return;
+    }
+    toast.success('PIN verified! Save your payout bank details to enable automatic transfers.');
   }
 
   return (
@@ -567,7 +587,7 @@ function VendorDeskPage() {
                           />
                           <button
                             type="button"
-                            onClick={() => handleVerifyPin(order.id)}
+                            onClick={() => void handleVerifyPin(order.id)}
                             className="rounded-lg bg-secondary px-2.5 py-1 font-bold text-secondary-foreground"
                           >
                             Release
