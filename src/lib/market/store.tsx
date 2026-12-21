@@ -6,6 +6,7 @@ import {
   INITIAL_ITEMS,
   INITIAL_RUNNER_JOBS,
   INITIAL_SHOPS,
+  calculatePaystackBuyerFee,
   generatePin,
   type CartLine,
   type EscrowOrder,
@@ -73,6 +74,8 @@ interface MarketContextValue extends PersistedState {
     items: EscrowOrder['items'];
     total: number;
     runnerFee: number;
+    gatewayFee?: number;
+    sellerPayout?: number;
     shopId?: string;
     buyerEmail?: string;
   }) => EscrowOrder;
@@ -444,7 +447,9 @@ export function MarketProvider({ children }: { children: ReactNode }) {
           : Math.round((markedUpSubtotal * pct) / 100)
         : 0;
     const runnerFee = opts.deliveryMode === 'runner' ? 500 : 0;
-    const total = Math.max(0, markedUpSubtotal - discount + runnerFee);
+    const preFeeTotal = Math.max(0, markedUpSubtotal - discount + runnerFee);
+    const gatewayFee = calculatePaystackBuyerFee(preFeeTotal);
+    const total = preFeeTotal + gatewayFee;
 
     if (state.walletBalance < total) {
       return {
@@ -463,6 +468,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       meetupZone: opts.meetupZone,
       deliveryMode: opts.deliveryMode,
       runnerFee,
+      gatewayFee,
+      sellerPayout: baseSubtotal,
       pin: generatePin(),
       status: opts.deliveryMode === 'runner' ? 'runner_assigned' : 'escrow_held',
     };
@@ -500,6 +507,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     items: EscrowOrder['items'];
     total: number;
     runnerFee: number;
+    gatewayFee?: number;
+    sellerPayout?: number;
     shopId?: string;
     buyerEmail?: string;
   }): EscrowOrder {
@@ -516,6 +525,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       meetupZone: opts.meetupZone,
       deliveryMode: opts.deliveryMode,
       runnerFee: opts.runnerFee,
+      gatewayFee: opts.gatewayFee,
+      sellerPayout: opts.sellerPayout,
       pin: generatePin(),
       status: opts.deliveryMode === 'runner' ? 'runner_assigned' : 'escrow_held',
     };

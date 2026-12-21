@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useStudent } from '@/components/campus/AuthProvider';
-import { SAFE_ZONES, formatNaira } from '@/lib/market/data';
+import { SAFE_ZONES, calculatePaystackBuyerFee, formatNaira } from '@/lib/market/data';
 import { initializeMarketPayment } from '@/lib/market/paystack.functions';
 import { sendMarketOrderEmail } from '@/lib/market/notifications.functions';
 import { useMarket } from '@/lib/market/store';
@@ -76,7 +76,9 @@ function CartPage() {
       : Math.round((subtotal * appliedPromo.pct) / 100)
     : 0;
   const runnerFee = deliveryMode === 'runner' && lines.length > 0 ? 500 : 0;
-  const total = Math.max(0, subtotal - discountAmount + runnerFee);
+  const preFeeTotal = Math.max(0, subtotal - discountAmount + runnerFee);
+  const gatewayFee = calculatePaystackBuyerFee(preFeeTotal);
+  const total = preFeeTotal + gatewayFee;
 
   function handleApplyPromo() {
     const code = promoInput.trim().toUpperCase();
@@ -127,8 +129,11 @@ function CartPage() {
         meetupZone,
         deliveryMode,
         runnerFee,
+        gatewayFee,
+        sellerPayout: baseSubtotal,
         total,
         buyerEmail: trimmedEmail,
+        shopId: lines[0]?.item.shopId,
         items: lines.map((l) => ({
           itemId: l.item.id,
           title: l.item.title,
@@ -364,6 +369,12 @@ function CartPage() {
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Runner delivery</span>
                   <span className="font-bold">{formatNaira(runnerFee)}</span>
+                </div>
+              )}
+              {gatewayFee > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Payment &amp; escrow fee</span>
+                  <span className="font-bold">{formatNaira(gatewayFee)}</span>
                 </div>
               )}
               <div className="flex justify-between border-t border-border pt-2 text-sm font-extrabold">

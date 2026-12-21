@@ -92,6 +92,8 @@ export interface EscrowOrder {
   meetupZone: string;
   deliveryMode: 'pickup' | 'runner';
   runnerFee: number;
+  gatewayFee?: number;
+  sellerPayout?: number;
   pin: string;
   status: OrderStatus;
   rating?: number;
@@ -547,6 +549,16 @@ export function generatePin(): string {
 
 export function googleMapsDirectionsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
+}
+
+export function calculatePaystackBuyerFee(amountNaira: number): number {
+  if (amountNaira <= 0) return 0;
+  const checkoutFee = Math.min(
+    2000,
+    Math.ceil(amountNaira * 0.015) + (amountNaira >= 2500 ? 100 : 0),
+  );
+  const transferFee = amountNaira <= 5000 ? 10 : amountNaira <= 50000 ? 25 : 50;
+  return checkoutFee + transferFee;
 }
 
 function makePresetSvg(bg1: string, bg2: string, emoji: string, label: string): string {

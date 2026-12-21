@@ -16,6 +16,9 @@ export interface PendingPaystackPayload {
   items: EscrowOrder['items'];
   total: number;
   runnerFee: number;
+  gatewayFee?: number;
+  sellerPayout?: number;
+  shopId?: string;
   buyerEmail?: string;
 }
 
@@ -92,6 +95,10 @@ function MarketPaystackCallback() {
         ],
         total: pending?.total ?? result.amountNaira,
         runnerFee: pending?.runnerFee ?? 0,
+        gatewayFee: pending?.gatewayFee,
+        sellerPayout: pending?.sellerPayout,
+        shopId: pending?.shopId,
+        buyerEmail: pending?.buyerEmail,
       });
 
       try {

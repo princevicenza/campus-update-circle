@@ -211,7 +211,9 @@ function VendorDeskPage() {
       const res = await triggerSellerPayout({
         data: {
           orderId: order.id,
-          amountNaira: Math.max(100, order.total - order.runnerFee),
+          amountNaira:
+            order.sellerPayout ??
+            Math.max(100, order.total - order.runnerFee - (order.gatewayFee ?? 0)),
           bankName: shop.bankName,
           accountNumber: shop.accountNumber,
           accountName: shop.accountName,
