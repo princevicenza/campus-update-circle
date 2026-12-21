@@ -37,6 +37,7 @@ function CartPage() {
     cart,
     items,
     shops,
+    globalPromos,
     walletBalance,
     topUpDemoWallet,
     updateCartQty,
@@ -72,9 +73,10 @@ function CartPage() {
   function handleApplyPromo() {
     const code = promoInput.trim().toUpperCase();
     if (!code) return;
-    if (code === 'CAMPULSE5') {
-      setAppliedPromo({ code: 'CAMPULSE5', pct: 5 });
-      toast.success('Applied 5% Campulse welcome discount!');
+    const globalMatch = globalPromos.find((p) => p.active && p.code.toUpperCase() === code);
+    if (globalMatch) {
+      setAppliedPromo({ code: globalMatch.code, pct: globalMatch.discountPct });
+      toast.success(`Applied ${globalMatch.discountPct}% discount (${globalMatch.code})!`);
       return;
     }
     const matchingShop = lines
@@ -85,7 +87,7 @@ function CartPage() {
       toast.success(`Applied ${matchingShop.promoDiscountPct}% discount (${code})!`);
       return;
     }
-    toast.error('Promo code not valid for items in your cart.');
+    toast.error('Promo code not valid or paused.');
   }
 
   async function handlePaystackCheckout() {

@@ -8,6 +8,8 @@ import {
   ShieldAlert,
   ShieldCheck,
   Store,
+  Tag,
+  Trash2,
   Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -34,8 +36,19 @@ export const Route = createFileRoute('/market/admin')({
 
 function MarketAdminPage() {
   const { user } = useStudent();
-  const { shops, orders, runnerJobs, updateOrderStatus } = useMarket();
+  const {
+    shops,
+    orders,
+    runnerJobs,
+    globalPromos,
+    updateOrderStatus,
+    upsertGlobalPromo,
+    toggleGlobalPromo,
+    deleteGlobalPromo,
+  } = useMarket();
   const [paidOutIds, setPaidOutIds] = useState<Record<string, boolean>>({});
+  const [newPromoCode, setNewPromoCode] = useState('');
+  const [newPromoPct, setNewPromoPct] = useState('10');
 
   const { data: roles = [], isLoading } = useQuery({
     queryKey: ['my-roles', user?.id],
@@ -107,6 +120,94 @@ function MarketAdminPage() {
           </div>
         ))}
       </div>
+
+      {/* Global Promo Codes (For Everyone) */}
+      <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center gap-2">
+          <Tag className="size-5 text-secondary" />
+          <div>
+            <h2 className="text-lg font-extrabold">Global Promo Codes (For Everyone)</h2>
+            <p className="text-xs text-muted-foreground">
+              Anyone you share these codes with gets a discount across all shops at checkout.
+            </p>
+          </div>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!newPromoCode.trim()) return;
+            upsertGlobalPromo(newPromoCode, Number(newPromoPct) || 10);
+            toast.success(`Global promo ${newPromoCode.trim().toUpperCase()} is now live!`);
+            setNewPromoCode('');
+          }}
+          className="flex flex-wrap items-center gap-2"
+        >
+          <input
+            required
+            type="text"
+            placeholder="e.g. OAU10 or VICENZA20"
+            value={newPromoCode}
+            onChange={(e) => setNewPromoCode(e.target.value.toUpperCase())}
+            className="w-44 rounded-xl border border-input bg-background px-3 py-2 text-xs font-bold uppercase"
+          />
+          <input
+            required
+            type="number"
+            min={1}
+            max={50}
+            value={newPromoPct}
+            onChange={(e) => setNewPromoPct(e.target.value)}
+            aria-label="Discount percent"
+            className="w-20 rounded-xl border border-input bg-background px-3 py-2 text-xs font-bold"
+          />
+          <span className="text-xs font-semibold text-muted-foreground">% off</span>
+          <button
+            type="submit"
+            className="rounded-xl bg-secondary px-4 py-2 text-xs font-bold text-secondary-foreground hover:opacity-90"
+          >
+            Add Global Promo
+          </button>
+        </form>
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          {globalPromos.map((promo) => (
+            <div
+              key={promo.code}
+              className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs"
+            >
+              <div>
+                <span className="font-extrabold">{promo.code}</span>
+                <span className="ml-2 font-bold text-secondary">{promo.discountPct}% off</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleGlobalPromo(promo.code)}
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                    promo.active
+                      ? 'bg-secondary/15 text-secondary'
+                      : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  {promo.active ? 'Active' : 'Paused'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    deleteGlobalPromo(promo.code);
+                    toast.success(`Removed ${promo.code}.`);
+                  }}
+                  aria-label={`Delete ${promo.code}`}
+                  className="rounded-lg p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Payout Queue */}
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5">

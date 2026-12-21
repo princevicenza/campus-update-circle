@@ -22,6 +22,12 @@ const STORAGE_KEY = 'campulse_market_state_v1';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
 
+export interface GlobalPromo {
+  code: string;
+  discountPct: number;
+  active: boolean;
+}
+
 interface PersistedState {
   walletBalance: number;
   shops: MarketShop[];
@@ -29,8 +35,11 @@ interface PersistedState {
   cart: CartLine[];
   orders: EscrowOrder[];
   runnerJobs: RunnerJob[];
+  globalPromos: GlobalPromo[];
   announcementDismissed: boolean;
 }
+
+const DEFAULT_PROMOS: GlobalPromo[] = [{ code: 'CAMPULSE5', discountPct: 5, active: true }];
 
 const DEFAULT_STATE: PersistedState = {
   walletBalance: 0,
@@ -39,6 +48,7 @@ const DEFAULT_STATE: PersistedState = {
   cart: [],
   orders: [],
   runnerJobs: INITIAL_RUNNER_JOBS,
+  globalPromos: DEFAULT_PROMOS,
   announcementDismissed: false,
 };
 
@@ -74,6 +84,9 @@ interface MarketContextValue extends PersistedState {
     payout: { bankName: string; accountNumber: string; accountName: string },
   ) => void;
   updateShopPromo: (shopId: string, promoCode: string, promoDiscountPct: number) => void;
+  upsertGlobalPromo: (code: string, discountPct: number) => void;
+  toggleGlobalPromo: (code: string) => void;
+  deleteGlobalPromo: (code: string) => void;
   toggleShopOpen: (shopId: string) => void;
   addMarketItem: (item: Omit<MarketItem, 'id'>) => MarketItem;
   updateMarketItem: (
@@ -205,6 +218,10 @@ export function MarketProvider({ children }: { children: ReactNode }) {
             Array.isArray(parsed.runnerJobs) && parsed.runnerJobs.length
               ? parsed.runnerJobs
               : INITIAL_RUNNER_JOBS,
+          globalPromos:
+            Array.isArray(parsed.globalPromos) && parsed.globalPromos.length
+              ? parsed.globalPromos
+              : DEFAULT_PROMOS,
           announcementDismissed: Boolean(parsed.announcementDismissed),
         });
       }
@@ -220,9 +237,10 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     let active = true;
     async function syncFromSupabase() {
       try {
-        const [shopsRes, itemsRes] = await Promise.all([
+        const [shopsRes, itemsRes, promosRes] = await Promise.all([
           db.from('market_shops').select('*').order('created_at', { ascending: false }),
           db.from('market_items').select('*').order('created_at', { ascending: false }),
+          db.from('market_global_promos').select('*').order('created_at', { ascending: false }),
         ]);
 
         if (!active) return;
@@ -230,6 +248,13 @@ export function MarketProvider({ children }: { children: ReactNode }) {
 
         const remoteShops = (shopsRes.data ?? []).map(mapShopRow);
         const remoteItems = (itemsRes.data ?? []).map(mapItemRow);
+        const remotePromos: GlobalPromo[] = !promosRes.error
+          ? (promosRes.data ?? []).map((p: Record<string, unknown>) => ({
+              code: String(p.code ?? ''),
+              discountPct: Number(p.discount_pct ?? 5),
+              active: Boolean(p.active ?? true),
+            }))
+          : [];
 
         let remoteOrders: EscrowOrder[] = [];
         let remoteJobs: RunnerJob[] = [];
@@ -254,6 +279,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
           runnerJobs: remoteJobs.length
             ? mergeById(remoteJobs, prev.runnerJobs)
             : prev.runnerJobs,
+          globalPromos: remotePromos.length ? remotePromos : prev.globalPromos,
         }));
       } catch {
         // Keep local fallback when offline or unmigrated
@@ -626,6 +652,48 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     }));
   }
 
+  function upsertGlobalPromo(code: string, discountPct: number) {
+    const clean = code.trim().toUpperCase();
+    if (!clean) return;
+    const pct = Math.max(1, Math.min(50, Math.round(discountPct)));
+    setState((prev) => {
+      const exists = prev.globalPromos.some((p) => p.code === clean);
+      return {
+        ...prev,
+        globalPromos: exists
+          ? prev.globalPromos.map((p) =>
+              p.code === clean ? { ...p, discountPct: pct, active: true } : p,
+            )
+          : [{ code: clean, discountPct: pct, active: true }, ...prev.globalPromos],
+      };
+    });
+    void db.from('market_global_promos').upsert({
+      code: clean,
+      discount_pct: pct,
+      active: true,
+    });
+  }
+
+  function toggleGlobalPromo(code: string) {
+    const current = state.globalPromos.find((p) => p.code === code);
+    const nextActive = !(current?.active ?? true);
+    setState((prev) => ({
+      ...prev,
+      globalPromos: prev.globalPromos.map((p) =>
+        p.code === code ? { ...p, active: nextActive } : p,
+      ),
+    }));
+    void db.from('market_global_promos').update({ active: nextActive }).eq('code', code);
+  }
+
+  function deleteGlobalPromo(code: string) {
+    setState((prev) => ({
+      ...prev,
+      globalPromos: prev.globalPromos.filter((p) => p.code !== code),
+    }));
+    void db.from('market_global_promos').delete().eq('code', code);
+  }
+
   function toggleShopOpen(shopId: string) {
     const current = state.shops.find((s) => s.id === shopId);
     const nextOpen = !(current?.isOpen ?? true);
@@ -839,6 +907,9 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         registerShop,
         updateShopPayout,
         updateShopPromo,
+        upsertGlobalPromo,
+        toggleGlobalPromo,
+        deleteGlobalPromo,
         toggleShopOpen,
         addMarketItem,
         updateMarketItem,
