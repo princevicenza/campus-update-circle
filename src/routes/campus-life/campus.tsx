@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { CampusWalkCanvas } from '@/components/campus-life/CampusWalkCanvas';
+import { ThreeCampusWalk } from '@/components/campus-life/ThreeCampusWalk';
 import { CAMPUS_LANDMARKS } from '@/lib/campus-life/data';
 import { useCampusLife, type StudentAvatar } from '@/lib/campus-life/store';
 
@@ -124,7 +124,7 @@ function CampusLifeWalkPage() {
                 : 'rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-slate-300'
             }
           >
-            Interactive Map
+            3D Walk
           </button>
           <button
             type="button"
@@ -145,7 +145,7 @@ function CampusLifeWalkPage() {
         <div className="space-y-4">
           {mapMode === 'campus' ? (
             <div className="relative">
-              <CampusWalkCanvas
+              <ThreeCampusWalk
                 playerPos={playerPos}
                 avatar={avatar}
                 activeLandmark={activeLandmark}

@@ -11,8 +11,9 @@ import {
   AyoOloponGame,
   WhotVisualGame,
 } from '@/components/campus-life/games/HostelGames';
-import { PenaltyShootoutGame } from '@/components/campus-life/games/SportsGames';
+import { HostelChessGame } from '@/components/campus-life/games/HostelChess';
 import { ThreeFootballMatch } from '@/components/campus-life/games/ThreeFootball';
+import { ThreePenaltyShootout } from '@/components/campus-life/games/ThreePenalty';
 import { ThreeTableTennis } from '@/components/campus-life/games/ThreeTableTennis';
 import { useCampusLife } from '@/lib/campus-life/store';
 
@@ -101,7 +102,7 @@ function CampusLifeGamesPage() {
               toast.success('Won 3D Table Tennis! +₦PC 200 & +6 Clout');
             }}
           />
-          <PenaltyShootoutGame
+          <ThreePenaltyShootout
             onWin={() => {
               recordGameWin('penalty');
               toast.success('Penalty Shootout won! +₦PC 200 & +6 Clout');
@@ -122,6 +123,12 @@ function CampusLifeGamesPage() {
             onWin={() => {
               recordGameWin('hostel');
               toast.success('Ayò Olọ́pọ́n victory! +₦PC 200 & +6 Clout');
+            }}
+          />
+          <HostelChessGame
+            onWin={() => {
+              recordGameWin('hostel');
+              toast.success('Hostel Chess victory! +₦PC 200 & +6 Clout');
             }}
           />
         </div>

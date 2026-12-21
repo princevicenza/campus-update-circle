@@ -19,8 +19,14 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { useStudent } from '@/components/campus/AuthProvider';
+import {
+  fetchCampusLifeLeaderboard,
+  syncCampusLifeScore,
+  type LeaderboardEntry,
+} from '@/lib/campus-life/leaderboard';
 import {
   BACKPACK_CATALOG,
   CAMPUS_CONTACTS,
@@ -77,6 +83,36 @@ function CampusLifePlayPage() {
   const [quizIdx, setQuizIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [showHonour, setShowHonour] = useState(false);
+  const { user } = useStudent();
+  const [leaderboard, setLeaderboard] = useState<{
+    entries: LeaderboardEntry[];
+    live: boolean;
+  }>({ entries: [], live: false });
+
+  const playerPoints = Math.round(cgpa * 250 + clout * 1.2 + week * 20 + level);
+
+  useEffect(() => {
+    if (!showHonour) return;
+    let active = true;
+    void (async () => {
+      if (user) {
+        await syncCampusLifeScore({
+          user_id: user.id,
+          display_name: avatar.name || 'Great Ife Scholar',
+          hall: avatar.hall,
+          level,
+          cgpa,
+          clout,
+          points: playerPoints,
+        });
+      }
+      const res = await fetchCampusLifeLeaderboard();
+      if (active) setLeaderboard(res);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [showHonour, user, avatar.name, avatar.hall, level, cgpa, clout, playerPoints]);
 
   const weekInfo = SEMESTER_WEEKS[week - 1] ?? SEMESTER_WEEKS[0];
   const currentQuiz = FLASH_QUIZZES[quizIdx % FLASH_QUIZZES.length];
@@ -104,7 +140,6 @@ function CampusLifePlayPage() {
     else toast.error('Not quite—check the explanation below.');
   }
 
-  const playerPoints = Math.round(cgpa * 250 + clout * 1.2 + week * 20 + level);
   const honourStandings = [...HONOR_HALLS]
     .map((h) =>
       h.hall === avatar.hall
@@ -337,6 +372,33 @@ function CampusLifePlayPage() {
               </div>
             ))}
           </div>
+          {leaderboard.entries.length > 0 && (
+            <div className="pt-3 border-t border-border space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-white">Top Great Ife Scholars</span>
+                <span className="text-[11px] text-secondary">
+                  {leaderboard.live ? 'Live Supabase Rankings' : 'Hall Standings Preview'}
+                </span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {leaderboard.entries.slice(0, 6).map((entry, idx) => (
+                  <div
+                    key={entry.user_id}
+                    className="flex items-center justify-between rounded-xl border border-border bg-background/50 px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <span className="mr-2 font-bold text-primary">#{idx + 1}</span>
+                      <span className="font-bold text-white">{entry.display_name}</span>
+                      <span className="ml-2 text-[10px] text-slate-400">
+                        {entry.hall} · {entry.level}L
+                      </span>
+                    </div>
+                    <span className="font-bold text-secondary">{entry.points} pts</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
