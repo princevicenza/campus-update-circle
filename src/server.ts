@@ -60,13 +60,13 @@ const MARKET_PASSTHROUGH_PREFIXES = [
   '/robots.txt',
 ];
 
-function maybeRewriteMarketSubdomain(request: Request): Request {
+function maybeRedirectMarketSubdomain(request: Request): Response | null {
   const url = new URL(request.url);
   if (url.hostname !== 'market.mycampulse.app' && url.hostname !== 'www.market.mycampulse.app') {
-    return request;
+    return null;
   }
   if (MARKET_PASSTHROUGH_PREFIXES.some((p) => url.pathname.startsWith(p))) {
-    return request;
+    return null;
   }
   url.pathname =
     url.pathname === '/' || url.pathname === ''
@@ -74,15 +74,16 @@ function maybeRewriteMarketSubdomain(request: Request): Request {
       : url.pathname === '/auth'
         ? '/market/join'
         : `/market${url.pathname}`;
-  return new Request(url.toString(), request);
+  return Response.redirect(url.toString(), 302);
 }
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const redirect = maybeRedirectMarketSubdomain(request);
+      if (redirect) return redirect;
       const handler = await getServerEntry();
-      const targetRequest = maybeRewriteMarketSubdomain(request);
-      const response = await handler.fetch(targetRequest, env, ctx);
+      const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);

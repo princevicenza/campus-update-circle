@@ -6,8 +6,10 @@ import {
   Landmark,
   PackageCheck,
   Plus,
+  Power,
   ShieldCheck,
   Store,
+  Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { MarketImagePicker } from '@/components/market/MarketImagePicker';
@@ -75,7 +77,10 @@ function VendorDeskPage() {
     runnerJobs,
     registerShop,
     updateShopPayout,
+    toggleShopOpen,
     addMarketItem,
+    updateMarketItem,
+    deleteMarketItem,
     markOrderReady,
     verifyOrderPin,
   } = useMarket();
@@ -574,6 +579,121 @@ function VendorDeskPage() {
           )}
         </section>
       </div>
+
+      {/* Manage Shop Open/Closed & Inventory */}
+      {activeShop && (
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+            <div>
+              <h2 className="text-lg font-extrabold">
+                Manage Shop &amp; Inventory ({activeShop.name})
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Toggle your shop open/closed for the day, update prices, or mark items sold out.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                toggleShopOpen(activeShop.id);
+                toast.success(
+                  activeShop.isOpen
+                    ? `${activeShop.name} marked Closed.`
+                    : `${activeShop.name} marked Open!`,
+                );
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                activeShop.isOpen
+                  ? 'bg-secondary/15 text-secondary hover:bg-secondary/25'
+                  : 'bg-destructive/15 text-destructive hover:bg-destructive/25'
+              }`}
+            >
+              <Power className="size-3.5" />
+              {activeShop.isOpen ? 'Shop Open (tap to close)' : 'Shop Closed (tap to open)'}
+            </button>
+          </div>
+
+          {items.filter((i) => i.shopId === activeShop.id).length === 0 ? (
+            <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+              No items in this shop yet. Add your first item above.
+            </p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {items
+                .filter((i) => i.shopId === activeShop.id)
+                .map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3 text-xs"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          className="size-10 shrink-0 rounded-lg object-cover"
+                        />
+                      ) : (
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-lg">
+                          {item.emoji}
+                        </span>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-bold">{item.title}</p>
+                        <div className="mt-1 flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min={100}
+                            defaultValue={item.price}
+                            onBlur={(e) => {
+                              const next = Number(e.target.value);
+                              if (Number.isFinite(next) && next > 0 && next !== item.price) {
+                                updateMarketItem(item.id, { price: next });
+                                toast.success(`Updated price for ${item.title}.`);
+                              }
+                            }}
+                            aria-label={`Price for ${item.title}`}
+                            className="w-24 rounded-md border border-input bg-card px-2 py-0.5 text-xs font-bold"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateMarketItem(item.id, { inStock: !item.inStock });
+                              toast.success(
+                                item.inStock
+                                  ? `${item.title} marked Out of stock.`
+                                  : `${item.title} back In stock.`,
+                              );
+                            }}
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              item.inStock
+                                ? 'bg-secondary/15 text-secondary'
+                                : 'bg-muted text-muted-foreground'
+                            }`}
+                          >
+                            {item.inStock ? 'In stock' : 'Out of stock'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteMarketItem(item.id);
+                        toast.success(`Removed ${item.title}.`);
+                      }}
+                      aria-label={`Delete ${item.title}`}
+                      className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
+                ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

@@ -72,7 +72,13 @@ interface MarketContextValue extends PersistedState {
     shopId: string,
     payout: { bankName: string; accountNumber: string; accountName: string },
   ) => void;
+  toggleShopOpen: (shopId: string) => void;
   addMarketItem: (item: Omit<MarketItem, 'id'>) => MarketItem;
+  updateMarketItem: (
+    itemId: string,
+    patch: { title?: string; price?: number; inStock?: boolean; description?: string },
+  ) => void;
+  deleteMarketItem: (itemId: string) => void;
   claimRunnerJob: (
     jobId: string,
     initialLoc?: { lat: number; lng: number; checkpoint?: string },
@@ -581,6 +587,44 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       .eq('id', shopId);
   }
 
+  function toggleShopOpen(shopId: string) {
+    const current = state.shops.find((s) => s.id === shopId);
+    const nextOpen = !(current?.isOpen ?? true);
+    setState((prev) => ({
+      ...prev,
+      shops: prev.shops.map((s) => (s.id === shopId ? { ...s, isOpen: nextOpen } : s)),
+    }));
+    void db.from('market_shops').update({ is_open: nextOpen }).eq('id', shopId);
+  }
+
+  function updateMarketItem(
+    itemId: string,
+    patch: { title?: string; price?: number; inStock?: boolean; description?: string },
+  ) {
+    setState((prev) => ({
+      ...prev,
+      items: prev.items.map((i) => (i.id === itemId ? { ...i, ...patch } : i)),
+    }));
+    void db
+      .from('market_items')
+      .update({
+        ...(patch.title !== undefined ? { title: patch.title } : {}),
+        ...(patch.price !== undefined ? { price: patch.price } : {}),
+        ...(patch.inStock !== undefined ? { in_stock: patch.inStock } : {}),
+        ...(patch.description !== undefined ? { description: patch.description } : {}),
+      })
+      .eq('id', itemId);
+  }
+
+  function deleteMarketItem(itemId: string) {
+    setState((prev) => ({
+      ...prev,
+      items: prev.items.filter((i) => i.id !== itemId),
+      cart: prev.cart.filter((c) => c.itemId !== itemId),
+    }));
+    void db.from('market_items').delete().eq('id', itemId);
+  }
+
   function addMarketItem(item: Omit<MarketItem, 'id'>): MarketItem {
     const created: MarketItem = {
       ...item,
@@ -754,7 +798,10 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         verifyOrderPin,
         registerShop,
         updateShopPayout,
+        toggleShopOpen,
         addMarketItem,
+        updateMarketItem,
+        deleteMarketItem,
         claimRunnerJob,
         updateRunnerLocation,
         completeRunnerJob,

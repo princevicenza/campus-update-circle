@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   KeyRound,
   MapPin,
+  MessageSquare,
   Plus,
   Search,
   ShieldCheck,
@@ -19,6 +20,7 @@ import {
   CAMPUS_LANDMARKS,
   MARKET_ZONES,
   formatNaira,
+  type MarketItem,
   type MarketZoneId,
 } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
@@ -37,6 +39,7 @@ function MarketHomePage() {
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null);
   const [maxPrice, setMaxPrice] = useState<number>(100000);
   const [aiPrompt, setAiPrompt] = useState('');
+  const [detailItem, setDetailItem] = useState<MarketItem | null>(null);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -429,28 +432,34 @@ function MarketHomePage() {
                   className="flex flex-col justify-between rounded-2xl border border-border bg-card p-3.5 transition hover:shadow-sm"
                 >
                   <div>
-                    <div className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-xl bg-muted/60 text-4xl">
-                      {item.imageUrl ? (
-                        <img
-                          src={item.imageUrl}
-                          alt={item.title}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span aria-hidden>{item.emoji}</span>
-                      )}
-                    </div>
-                    <div className="mt-2.5 flex items-center justify-between gap-1">
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
-                        {item.condition ?? item.category}
-                      </span>
-                      <span className="truncate text-[10px] font-semibold text-muted-foreground">
-                        {item.landmark}
-                      </span>
-                    </div>
-                    <h3 className="mt-1.5 line-clamp-2 text-xs font-bold leading-snug sm:text-sm">
-                      {item.title}
-                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setDetailItem(item)}
+                      className="block w-full text-left"
+                    >
+                      <div className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-xl bg-muted/60 text-4xl">
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span aria-hidden>{item.emoji}</span>
+                        )}
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between gap-1">
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                          {item.inStock ? (item.condition ?? item.category) : 'Out of stock'}
+                        </span>
+                        <span className="truncate text-[10px] font-semibold text-muted-foreground">
+                          {item.landmark}
+                        </span>
+                      </div>
+                      <h3 className="mt-1.5 line-clamp-2 text-xs font-bold leading-snug hover:text-secondary sm:text-sm">
+                        {item.title}
+                      </h3>
+                    </button>
                     <p className="mt-1 line-clamp-1 text-[11px] text-muted-foreground">
                       {shop?.name ?? 'Campus Vendor'}
                     </p>
@@ -462,14 +471,15 @@ function MarketHomePage() {
                     </span>
                     <button
                       type="button"
+                      disabled={!item.inStock}
                       onClick={() => {
                         addToCart(item.id);
                         toast.success(`Added ${item.title} to cart.`);
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl bg-secondary px-2.5 py-1.5 text-[11px] font-bold text-secondary-foreground transition hover:opacity-90"
+                      className="inline-flex items-center gap-1 rounded-xl bg-secondary px-2.5 py-1.5 text-[11px] font-bold text-secondary-foreground transition hover:opacity-90 disabled:opacity-45"
                     >
                       <Plus className="size-3.5" />
-                      Add
+                      {item.inStock ? 'Add' : 'Sold out'}
                     </button>
                   </div>
                 </article>
@@ -478,6 +488,98 @@ function MarketHomePage() {
           </div>
         )}
       </section>
+
+      {/* Item Detail Modal */}
+      {detailItem && (() => {
+        const shop = shops.find((s) => s.id === detailItem.shopId);
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+            onClick={() => setDetailItem(null)}
+          >
+            <div
+              className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="relative flex h-56 items-center justify-center bg-muted">
+                {detailItem.imageUrl ? (
+                  <img
+                    src={detailItem.imageUrl}
+                    alt={detailItem.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="text-6xl">{detailItem.emoji}</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setDetailItem(null)}
+                  aria-label="Close item details"
+                  className="absolute right-3 top-3 rounded-full bg-black/60 p-1.5 text-white hover:bg-black/80"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+
+              <div className="space-y-3 p-5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="rounded-full bg-secondary/15 px-2.5 py-0.5 font-bold text-secondary">
+                    {detailItem.inStock ? (detailItem.condition ?? 'Available') : 'Out of stock'}
+                  </span>
+                  <span className="font-semibold text-muted-foreground">
+                    {detailItem.landmark}
+                  </span>
+                </div>
+
+                <h2 className="text-xl font-extrabold leading-snug">{detailItem.title}</h2>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {detailItem.description}
+                </p>
+
+                {shop && (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 p-3 text-xs">
+                    <div>
+                      <p className="font-bold">{shop.name}</p>
+                      <p className="text-[11px] text-muted-foreground">{shop.locationNote}</p>
+                    </div>
+                    {shop.ownerId && shop.ownerId !== user?.id && (
+                      <Link
+                        to="/messages"
+                        search={{ to: shop.ownerId }}
+                        className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-bold text-primary-foreground"
+                      >
+                        <MessageSquare className="size-3.5" />
+                        Message
+                      </Link>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                  <span className="font-display text-xl font-extrabold">
+                    {formatNaira(detailItem.price)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!detailItem.inStock}
+                    onClick={() => {
+                      addToCart(detailItem.id);
+                      toast.success(`Added ${detailItem.title} to cart.`);
+                      setDetailItem(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-secondary px-5 py-2.5 text-xs font-bold text-secondary-foreground hover:opacity-90 disabled:opacity-45"
+                  >
+                    <Plus className="size-4" />
+                    {detailItem.inStock ? 'Add to Cart' : 'Sold out'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

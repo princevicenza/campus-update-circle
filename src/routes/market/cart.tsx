@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { SAFE_ZONES, formatNaira } from '@/lib/market/data';
 import { initializeMarketPayment } from '@/lib/market/paystack.functions';
+import { sendMarketOrderEmail } from '@/lib/market/notifications.functions';
 import { useMarket } from '@/lib/market/store';
 import { PENDING_PAYSTACK_KEY, type PendingPaystackPayload } from './callback';
 import { pageHead } from '@/lib/campus/queries';
@@ -95,6 +96,7 @@ function CartPage() {
         deliveryMode,
         runnerFee,
         total,
+        buyerEmail: trimmedEmail,
         items: lines.map((l) => ({
           itemId: l.item.id,
           title: l.item.title,
@@ -121,6 +123,19 @@ function CartPage() {
     if (!res.ok) {
       toast.error(res.error);
       return;
+    }
+    const targetEmail = email.trim() || user?.email;
+    if (targetEmail && targetEmail.includes('@')) {
+      void sendMarketOrderEmail({
+        data: {
+          toEmail: targetEmail,
+          orderId: res.order.id,
+          totalNaira: res.order.total,
+          meetupZone: res.order.meetupZone,
+          pin: res.order.pin,
+          itemsSummary: res.order.items.map((l) => `${l.quantity}× ${l.title}`).join(', '),
+        },
+      });
     }
     toast.success(`Escrow locked! Your 4-digit handover PIN is ${res.order.pin}.`);
     void navigate({ to: '/market/orders' });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
-import { CheckCircle2, KeyRound, PackageCheck, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, KeyRound, MessageSquare, PackageCheck, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { RunnerLiveTrace } from '@/components/market/RunnerLiveTrace';
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/market/orders')({
 });
 
 function OrdersPage() {
-  const { orders, runnerJobs, verifyOrderPin } = useMarket();
+  const { orders, shops, runnerJobs, verifyOrderPin } = useMarket();
   const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
 
   function handleConfirm(orderId: string) {
@@ -62,6 +62,7 @@ function OrdersPage() {
           {orders.map((order) => {
             const done = order.status === 'completed';
             const runnerJob = runnerJobs.find((j) => j.orderId === order.id);
+            const shop = shops.find((s) => s.id === order.shopId);
             return (
               <article
                 key={order.id}
@@ -85,6 +86,16 @@ function OrdersPage() {
                       Meetup: {order.meetupZone} ·{' '}
                       {order.deliveryMode === 'runner' ? 'Campus Runner' : 'Self Pickup'}
                     </p>
+                    {shop?.ownerId && (
+                      <Link
+                        to="/messages"
+                        search={{ to: shop.ownerId }}
+                        className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-secondary hover:underline"
+                      >
+                        <MessageSquare className="size-3" />
+                        Message Seller
+                      </Link>
+                    )}
                   </div>
 
                   <div className="text-right">

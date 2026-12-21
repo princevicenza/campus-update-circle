@@ -136,6 +136,17 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const h = window.location.hostname;
+    if (
+      (h === 'market.mycampulse.app' || h === 'www.market.mycampulse.app') &&
+      window.location.pathname === '/'
+    ) {
+      window.location.replace('/market');
+    }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

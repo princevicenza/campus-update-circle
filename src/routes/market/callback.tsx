@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { CheckCircle2, KeyRound, Loader2, XCircle } from 'lucide-react';
 import { verifyMarketPayment } from '@/lib/market/paystack.functions';
+import { sendMarketOrderEmail } from '@/lib/market/notifications.functions';
 import { useMarket } from '@/lib/market/store';
 import type { EscrowOrder } from '@/lib/market/data';
 import { pageHead } from '@/lib/campus/queries';
@@ -15,6 +16,7 @@ export interface PendingPaystackPayload {
   items: EscrowOrder['items'];
   total: number;
   runnerFee: number;
+  buyerEmail?: string;
 }
 
 export const Route = createFileRoute('/market/callback')({
@@ -96,6 +98,19 @@ function MarketPaystackCallback() {
         localStorage.removeItem(PENDING_PAYSTACK_KEY);
       } catch {
         // ignore
+      }
+
+      if (pending?.buyerEmail) {
+        void sendMarketOrderEmail({
+          data: {
+            toEmail: pending.buyerEmail,
+            orderId: order.id,
+            totalNaira: order.total,
+            meetupZone: order.meetupZone,
+            pin: order.pin,
+            itemsSummary: order.items.map((l) => `${l.quantity}× ${l.title}`).join(', '),
+          },
+        });
       }
 
       setCreatedOrder(order);
