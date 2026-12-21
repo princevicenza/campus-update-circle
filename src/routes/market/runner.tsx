@@ -320,8 +320,20 @@ function RunnerDeskPage() {
                     type="button"
                     onClick={() => {
                       completeRunnerJob(job.id);
+                      setPreTrace((prev) => {
+                        const next = { ...prev };
+                        delete next[job.id];
+                        return next;
+                      });
+                      setLiveLinks((prev) => {
+                        const next = { ...prev };
+                        delete next[job.id];
+                        return next;
+                      });
                       toast.success(
-                        `Delivered ${job.orderId}! ${formatNaira(job.fee)} added to Demo wallet.`,
+                        `Delivered ${job.orderId}! Tracking stopped automatically & ${formatNaira(
+                          job.fee,
+                        )} credited.`,
                       );
                     }}
                     className="w-full rounded-xl bg-primary py-2.5 text-xs font-bold text-primary-foreground hover:opacity-90"

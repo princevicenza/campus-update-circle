@@ -682,17 +682,36 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   }
 
   function completeRunnerJob(jobId: string) {
+    const deliveredAt = new Date().toISOString();
     setState((prev) => {
       const job = prev.runnerJobs.find((j) => j.id === jobId);
       return {
         ...prev,
         walletBalance: prev.walletBalance + (job?.fee ?? 0),
         runnerJobs: prev.runnerJobs.map((j) =>
-          j.id === jobId ? { ...j, status: 'delivered' } : j,
+          j.id === jobId
+            ? {
+                ...j,
+                status: 'delivered',
+                runnerLat: undefined,
+                runnerLng: undefined,
+                runnerCheckpoint: 'Delivered — Tracking Stopped',
+                runnerUpdatedAt: deliveredAt,
+              }
+            : j,
         ),
       };
     });
-    void db.from('market_runner_jobs').update({ status: 'delivered' }).eq('id', jobId);
+    void db
+      .from('market_runner_jobs')
+      .update({
+        status: 'delivered',
+        runner_lat: null,
+        runner_lng: null,
+        runner_checkpoint: 'Delivered — Tracking Stopped',
+        runner_updated_at: deliveredAt,
+      })
+      .eq('id', jobId);
   }
 
   async function uploadMarketImage(file: File): Promise<string> {
