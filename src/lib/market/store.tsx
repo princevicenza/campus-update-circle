@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import {
@@ -64,6 +65,7 @@ interface MarketContextValue extends PersistedState {
     buyerEmail?: string;
   }) => EscrowOrder;
   markOrderReady: (orderId: string) => void;
+  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
   verifyOrderPin: (orderId: string, enteredPin: string) => boolean;
   registerShop: (shop: Omit<MarketShop, 'id' | 'rating' | 'verified' | 'isOpen'>) => MarketShop;
   updateShopPayout: (
@@ -226,8 +228,9 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         setSupabaseSynced(true);
         setState((prev) => ({
           ...prev,
-          shops: mergeById(remoteShops, prev.shops),
-          items: mergeById(remoteItems, prev.items),
+          // Hide demo seed shops/items automatically once real shops exist in Supabase
+          shops: remoteShops.length > 0 ? remoteShops : prev.shops,
+          items: remoteShops.length > 0 ? remoteItems : prev.items,
           orders: remoteOrders.length ? mergeById(remoteOrders, prev.orders) : prev.orders,
           runnerJobs: remoteJobs.length
             ? mergeById(remoteJobs, prev.runnerJobs)
@@ -238,8 +241,39 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       }
     }
     void syncFromSupabase();
+
+    // Realtime alerts for new orders and runner jobs
+    const channel = supabase
+      .channel('market-live')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'market_orders' },
+        (payload) => {
+          const order = mapOrderRow(payload.new as Record<string, unknown>);
+          setState((prev) => ({
+            ...prev,
+            orders: mergeById([order], prev.orders),
+          }));
+          toast.info(`New escrow order ${order.id} received!`);
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'market_runner_jobs' },
+        (payload) => {
+          const job = mapJobRow(payload.new as Record<string, unknown>);
+          setState((prev) => ({
+            ...prev,
+            runnerJobs: mergeById([job], prev.runnerJobs),
+          }));
+          toast.info(`New Campus Runner job: ${job.pickupFrom} → ${job.dropoffTo}`);
+        },
+      )
+      .subscribe();
+
     return () => {
       active = false;
+      void supabase.removeChannel(channel);
     };
   }, [user?.id]);
 
@@ -452,6 +486,14 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     void db.from('market_orders').update({ status: 'ready_for_pickup' }).eq('id', orderId);
   }
 
+  function updateOrderStatus(orderId: string, status: OrderStatus) {
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) => (o.id === orderId ? { ...o, status } : o)),
+    }));
+    void db.from('market_orders').update({ status }).eq('id', orderId);
+  }
+
   function verifyOrderPin(orderId: string, enteredPin: string): boolean {
     const target = state.orders.find((o) => o.id === orderId);
     if (!target || target.pin !== enteredPin.trim()) return false;
@@ -607,6 +649,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         checkoutEscrow,
         recordVerifiedPaystackOrder,
         markOrderReady,
+        updateOrderStatus,
         verifyOrderPin,
         registerShop,
         updateShopPayout,

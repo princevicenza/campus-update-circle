@@ -16,7 +16,10 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
 import { useStudent } from '@/components/campus/AuthProvider';
+import { supabase } from '@/integrations/supabase/client';
+import { canApproveRoles } from '@/lib/campus/data';
 import { formatNaira } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
 
@@ -43,10 +46,32 @@ const MOBILE_TABS = [
 
 export function MarketShell({ children }: { children: ReactNode }) {
   const { user } = useStudent();
-  const { walletBalance, topUpDemoWallet, cart, announcementDismissed, dismissAnnouncement } =
-    useMarket();
+  const {
+    walletBalance,
+    topUpDemoWallet,
+    cart,
+    orders,
+    runnerJobs,
+    announcementDismissed,
+    dismissAnnouncement,
+  } = useMarket();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const cartCount = cart.reduce((sum, line) => sum + line.quantity, 0);
+  const pendingOrdersCount = orders.filter((o) => o.status !== 'completed').length;
+  const openJobsCount = runnerJobs.filter((j) => j.status === 'open').length;
+
+  const { data: roles = [] } = useQuery({
+    queryKey: ['my-roles', user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user!.id);
+      return (data ?? []).map((r) => r.role);
+    },
+  });
+  const isAdmin = canApproveRoles(roles);
 
   function isActive(to: string, exact: boolean) {
     if (exact) return pathname === to || pathname === `${to}/`;
@@ -163,9 +188,32 @@ export function MarketShell({ children }: { children: ReactNode }) {
                       {cartCount}
                     </span>
                   )}
+                  {item.to === '/market/vendor' && pendingOrdersCount > 0 && (
+                    <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-accent-foreground">
+                      {pendingOrdersCount}
+                    </span>
+                  )}
+                  {item.to === '/market/runner' && openJobsCount > 0 && (
+                    <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-accent-foreground">
+                      {openJobsCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}
+            {isAdmin && (
+              <Link
+                to="/market/admin"
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  isActive('/market/admin', false)
+                    ? 'bg-accent text-accent-foreground shadow-xs'
+                    : 'text-accent hover:bg-white/10'
+                }`}
+              >
+                <ShieldCheck className="size-3.5" />
+                Admin
+              </Link>
+            )}
           </nav>
         </div>
       </header>
