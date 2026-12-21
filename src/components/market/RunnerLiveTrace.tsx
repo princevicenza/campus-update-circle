@@ -53,7 +53,9 @@ export function RunnerLiveTrace({ job }: { job: RunnerJob }) {
   }, [job]);
 
   const hasLiveGps = typeof job.runnerLat === 'number' && typeof job.runnerLng === 'number';
-  const isPaused = job.runnerCheckpoint === 'GPS Paused by Runner';
+  const isPaused =
+    job.runnerCheckpoint === 'GPS Paused by Runner' ||
+    job.runnerCheckpoint === 'Runner left app / screen locked';
   const isStale =
     hasLiveGps &&
     job.runnerUpdatedAt &&

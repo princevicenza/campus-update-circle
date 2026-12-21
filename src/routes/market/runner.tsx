@@ -38,6 +38,35 @@ function RunnerDeskPage() {
 
   useEffect(() => {
     if (!trackingJobId || typeof navigator === 'undefined' || !navigator.geolocation) return;
+
+    // Keep screen awake on supported mobile browsers while actively delivering
+    let wakeLock: { release: () => Promise<void> } | null = null;
+    if ('wakeLock' in navigator) {
+      void (navigator as unknown as { wakeLock: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock
+        .request('screen')
+        .then((wl) => {
+          wakeLock = wl;
+        })
+        .catch(() => {
+          // Ignore wakeLock rejection (e.g., low battery or unsupported browser)
+        });
+    }
+
+    // Notify buyer & seller if runner switches apps or closes the tab
+    function onVisibilityChange() {
+      if (document.visibilityState === 'hidden' && trackingJobId) {
+        const current = runnerJobs.find((j) => j.id === trackingJobId);
+        if (current && current.status === 'claimed') {
+          updateRunnerLocation(trackingJobId, {
+            lat: current.runnerLat ?? 7.5165,
+            lng: current.runnerLng ?? 4.5218,
+            checkpoint: 'Runner left app / screen locked',
+          });
+        }
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     watchIdRef.current = navigator.geolocation.watchPosition(
       (pos) => {
         updateRunnerLocation(trackingJobId, {
@@ -54,12 +83,14 @@ function RunnerDeskPage() {
     );
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (wakeLock) void wakeLock.release().catch(() => {});
       if (watchIdRef.current !== null) {
         navigator.geolocation.clearWatch(watchIdRef.current);
         watchIdRef.current = null;
       }
     };
-  }, [trackingJobId, updateRunnerLocation]);
+  }, [trackingJobId, updateRunnerLocation, runnerJobs]);
 
   return (
     <div className="space-y-6">
