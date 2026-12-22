@@ -23,12 +23,12 @@ import { useMarket } from '@/lib/market/store';
 const DESKTOP_NAV = [
   { to: '/market', label: 'Home', exact: true },
   { to: '/market/map', label: 'Map', exact: false },
+  { to: '/market/buka', label: 'New Buka', exact: false },
+  { to: '/market/new-market', label: 'New Market', exact: false },
   { to: '/market/cart', label: 'Cart', exact: false },
   { to: '/market/orders', label: 'Orders', exact: false },
   { to: '/market/vendor', label: 'Shop Desk', exact: false },
   { to: '/market/runner', label: 'Runner', exact: false },
-  { to: '/market/buka', label: 'New Buka', exact: false },
-  { to: '/market/new-market', label: 'New Market', exact: false },
   { to: '/market/flea', label: 'Flea Market', exact: false },
   { to: '/market/safe-zones', label: 'Safe Zones', exact: false },
 ] as const;
@@ -37,6 +37,7 @@ const MOBILE_TABS = [
   { to: '/market', label: 'Home', icon: Home, exact: true },
   { to: '/market/map', label: 'Map', icon: MapPin, exact: false },
   { to: '/market/buka', label: 'Buka', icon: UtensilsCrossed, exact: false },
+  { to: '/market/new-market', label: 'Market', icon: ShoppingBag, exact: false },
   { to: '/market/cart', label: 'Cart', icon: ShoppingCart, exact: false },
   { to: '/market/orders', label: 'Orders', icon: PackageCheck, exact: false },
   { to: '/market/vendor', label: 'Shop Desk', icon: Store, exact: false },
@@ -204,12 +205,12 @@ export function MarketShell({ children }: { children: ReactNode }) {
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
 
-      {/* Mobile 6-tab Bottom Bar */}
+      {/* Mobile 7-tab Bottom Bar */}
       <nav
         aria-label="Mobile market navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur md:hidden"
       >
-        <div className="grid grid-cols-6">
+        <div className="grid grid-cols-7">
           {MOBILE_TABS.map((tab) => {
             const active = isActive(tab.to, tab.exact);
             return (
