@@ -84,6 +84,7 @@ interface MarketContextValue extends PersistedState {
   }) => EscrowOrder;
   markOrderReady: (orderId: string) => void;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  reportOrderDispute: (orderId: string, reason: string) => void;
   markOrdersPaidOut: (orderIds: string[], mode: 'paid_instant' | 'paid_batch') => void;
   submitOrderReview: (orderId: string, rating: number, reviewText?: string) => void;
   verifyOrderPin: (orderId: string, enteredPin: string) => boolean;
@@ -581,6 +582,17 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     void db.from('market_orders').update({ status }).eq('id', orderId);
   }
 
+  function reportOrderDispute(orderId: string, reason: string) {
+    const cleanReason = reason.trim() || 'Buyer reported an issue with delivery or item.';
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === orderId ? { ...o, status: 'disputed', disputeReason: cleanReason } : o,
+      ),
+    }));
+    void db.from('market_orders').update({ status: 'disputed' }).eq('id', orderId);
+  }
+
   function markOrdersPaidOut(orderIds: string[], mode: 'paid_instant' | 'paid_batch') {
     const idSet = new Set(orderIds);
     setState((prev) => ({
@@ -966,6 +978,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         recordVerifiedPaystackOrder,
         markOrderReady,
         updateOrderStatus,
+        reportOrderDispute,
         markOrdersPaidOut,
         submitOrderReview,
         verifyOrderPin,

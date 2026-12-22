@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
-import { CheckCircle2, KeyRound, MessageSquare, PackageCheck, ShieldCheck, Star } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  KeyRound,
+  MessageSquare,
+  PackageCheck,
+  ShieldCheck,
+  Star,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { RequireMarketAuth } from '@/components/market/RequireMarketAuth';
 import { RunnerLiveTrace } from '@/components/market/RunnerLiveTrace';
@@ -22,10 +30,13 @@ export const Route = createFileRoute('/market/orders')({
 });
 
 function OrdersPage() {
-  const { orders, shops, runnerJobs, verifyOrderPin, submitOrderReview } = useMarket();
+  const { orders, shops, runnerJobs, verifyOrderPin, submitOrderReview, reportOrderDispute } =
+    useMarket();
   const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
   const [ratingInputs, setRatingInputs] = useState<Record<string, number>>({});
   const [reviewInputs, setReviewInputs] = useState<Record<string, string>>({});
+  const [disputeInputs, setDisputeInputs] = useState<Record<string, string>>({});
+  const [openDisputeId, setOpenDisputeId] = useState<string | null>(null);
 
   function handleConfirm(orderId: string) {
     const ok = verifyOrderPin(orderId, pinInputs[orderId] ?? '');
@@ -80,10 +91,16 @@ function OrdersPage() {
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           done
                             ? 'bg-secondary/15 text-secondary'
-                            : 'bg-accent/35 text-accent-foreground'
+                            : order.status === 'disputed'
+                              ? 'bg-destructive/15 text-destructive'
+                              : 'bg-accent/35 text-accent-foreground'
                         }`}
                       >
-                        {done ? 'Escrow Released ✓' : 'Escrow Held'}
+                        {done
+                          ? 'Escrow Released ✓'
+                          : order.status === 'disputed'
+                            ? 'Dispute Open'
+                            : 'Escrow Held'}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -204,25 +221,71 @@ function OrdersPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                    <ShieldCheck className="size-4 text-secondary" />
-                    <input
-                      type="text"
-                      maxLength={4}
-                      placeholder="Enter 4-digit PIN to release"
-                      value={pinInputs[order.id] ?? ''}
-                      onChange={(e) =>
-                        setPinInputs((prev) => ({ ...prev, [order.id]: e.target.value }))
-                      }
-                      className="w-52 rounded-xl border border-input bg-background px-3 py-1.5 text-xs font-bold tracking-widest"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => void handleConfirm(order.id)}
-                      className="rounded-xl bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground hover:opacity-90"
-                    >
-                      Verify &amp; Release
-                    </button>
+                  <div className="mt-4 space-y-2.5 border-t border-border pt-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ShieldCheck className="size-4 text-secondary" />
+                      <input
+                        type="text"
+                        maxLength={4}
+                        placeholder="Enter 4-digit PIN to release"
+                        value={pinInputs[order.id] ?? ''}
+                        onChange={(e) =>
+                          setPinInputs((prev) => ({ ...prev, [order.id]: e.target.value }))
+                        }
+                        className="w-52 rounded-xl border border-input bg-background px-3 py-1.5 text-xs font-bold tracking-widest"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleConfirm(order.id)}
+                        className="rounded-xl bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground hover:opacity-90"
+                      >
+                        Verify &amp; Release
+                      </button>
+                      {order.status !== 'disputed' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenDisputeId((prev) => (prev === order.id ? null : order.id))
+                          }
+                          className="ml-auto inline-flex items-center gap-1 rounded-xl border border-destructive/30 px-3 py-1.5 text-xs font-bold text-destructive hover:bg-destructive/10"
+                        >
+                          <AlertTriangle className="size-3.5" />
+                          Report Issue
+                        </button>
+                      )}
+                    </div>
+
+                    {order.status === 'disputed' && (
+                      <p className="rounded-xl bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive">
+                        Dispute flagged: {order.disputeReason ?? 'Under admin review.'} Funds
+                        remain frozen in escrow.
+                      </p>
+                    )}
+
+                    {openDisputeId === order.id && order.status !== 'disputed' && (
+                      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-2.5">
+                        <input
+                          type="text"
+                          placeholder="Describe the issue (e.g. seller didn't show up, wrong item)"
+                          value={disputeInputs[order.id] ?? ''}
+                          onChange={(e) =>
+                            setDisputeInputs((prev) => ({ ...prev, [order.id]: e.target.value }))
+                          }
+                          className="min-w-56 flex-1 rounded-lg border border-input bg-card px-2.5 py-1.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            reportOrderDispute(order.id, disputeInputs[order.id] ?? '');
+                            setOpenDisputeId(null);
+                            toast.info('Dispute opened — funds frozen until admin review.');
+                          }}
+                          className="rounded-lg bg-destructive px-3 py-1.5 text-xs font-bold text-destructive-foreground"
+                        >
+                          Freeze &amp; Report
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
               </article>

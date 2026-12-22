@@ -12,15 +12,12 @@ import {
   Store,
   Tag,
   UtensilsCrossed,
-  Wallet,
   X,
 } from 'lucide-react';
-import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { canApproveRoles } from '@/lib/campus/data';
-import { formatNaira } from '@/lib/market/data';
 import { useMarket } from '@/lib/market/store';
 
 const DESKTOP_NAV = [
@@ -47,8 +44,6 @@ const MOBILE_TABS = [
 export function MarketShell({ children }: { children: ReactNode }) {
   const { user } = useStudent();
   const {
-    walletBalance,
-    topUpDemoWallet,
     cart,
     orders,
     runnerJobs,
@@ -124,19 +119,6 @@ export function MarketShell({ children }: { children: ReactNode }) {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  topUpDemoWallet(25000);
-                  toast.success('Added ₦25,000 to your Demo wallet.');
-                }}
-                title="Click to top up Demo wallet (+₦25,000)"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
-              >
-                <Wallet className="size-3.5 text-accent" />
-                <span>Demo wallet {formatNaira(walletBalance)}</span>
-              </button>
-
               <Link
                 to="/market/runner"
                 aria-label="Runner Desk"

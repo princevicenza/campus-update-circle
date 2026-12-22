@@ -425,7 +425,13 @@ function MarketAdminPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-extrabold">{order.id}</span>
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        order.status === 'disputed'
+                          ? 'bg-destructive/15 text-destructive'
+                          : 'bg-muted'
+                      }`}
+                    >
                       {order.status}
                     </span>
                     <span className="text-[10px] font-mono text-muted-foreground">
@@ -436,6 +442,11 @@ function MarketAdminPage() {
                     {order.items.map((l) => `${l.quantity}× ${l.title}`).join(', ')} ·{' '}
                     {formatNaira(order.total)} · {order.meetupZone}
                   </p>
+                  {order.disputeReason && (
+                    <p className="mt-1 font-semibold text-destructive">
+                      Dispute: {order.disputeReason}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2">

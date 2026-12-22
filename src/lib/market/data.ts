@@ -76,7 +76,12 @@ export interface CartLine {
   quantity: number;
 }
 
-export type OrderStatus = 'escrow_held' | 'ready_for_pickup' | 'runner_assigned' | 'completed';
+export type OrderStatus =
+  | 'escrow_held'
+  | 'ready_for_pickup'
+  | 'runner_assigned'
+  | 'completed'
+  | 'disputed';
 
 export interface EscrowOrder {
   id: string;
@@ -98,6 +103,7 @@ export interface EscrowOrder {
   sellerPayout?: number;
   pin: string;
   status: OrderStatus;
+  disputeReason?: string;
   payoutStatus?: 'pending_7pm' | 'paid_instant' | 'paid_batch';
   rating?: number;
   reviewText?: string;
