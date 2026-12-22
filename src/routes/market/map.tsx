@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, createFileRoute } from '@tanstack/react-router';
-import { ExternalLink, MapPin, Navigation, Store } from 'lucide-react';
+import { ExternalLink, MapPin, Navigation, Search, Store } from 'lucide-react';
 import { OauMap, type MapPinItem } from '@/components/market/OauMap';
 import {
   CAMPUS_LANDMARKS,
@@ -49,15 +49,18 @@ function CampusMapPage() {
   const { shops } = useMarket();
   const [zone, setZone] = useState<MarketZoneId | 'all'>('all');
   const [category, setCategory] = useState<LandmarkCategory | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>(CAMPUS_LANDMARKS[0].id);
 
   const visibleLandmarks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return CAMPUS_LANDMARKS.filter((lm) => {
       if (zone !== 'all' && lm.zone !== zone) return false;
       if (category !== 'all' && lm.category !== category) return false;
+      if (q && !lm.name.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [zone, category]);
+  }, [zone, category, searchQuery]);
 
   const mapPins: MapPinItem[] = useMemo(
     () =>
@@ -94,6 +97,19 @@ function CampusMapPage() {
         <Link to="/market/join" className="text-xs font-bold text-secondary hover:underline">
           Sign in to suggest a location →
         </Link>
+      </div>
+
+      {/* Search Location */}
+      <div className="relative max-w-md">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search OAU building or faculty (e.g. Social Sciences, Arts, Fajuyi)..."
+          aria-label="Search OAU campus locations"
+          className="w-full rounded-xl border border-input bg-card py-2.5 pl-10 pr-3 text-xs font-medium shadow-2xs"
+        />
       </div>
 
       {/* Zone Pills */}
