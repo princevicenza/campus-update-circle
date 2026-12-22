@@ -236,6 +236,59 @@ export const SAFE_ZONES: SafeZone[] = [
   },
 ];
 
+export interface NewMarketZoneSection {
+  id: string;
+  zoneLabel: string;
+  knownFor: string;
+  blocks: number[];
+  stallCount: number;
+}
+
+export const NEW_MARKET_ZONES: NewMarketZoneSection[] = [
+  {
+    id: 'zone-a',
+    zoneLabel: 'Zone A',
+    knownFor: 'Foodstuffs, staples & groceries',
+    blocks: [1, 2, 3, 4, 5, 6],
+    stallCount: 64,
+  },
+  {
+    id: 'zone-b',
+    zoneLabel: 'Zone B',
+    knownFor: 'Provisions, drinks & wholesale',
+    blocks: [1, 2, 3, 4, 5, 6],
+    stallCount: 64,
+  },
+  {
+    id: 'zone-c',
+    zoneLabel: 'Zone C',
+    knownFor: 'Tailoring, fashion & clothing',
+    blocks: [1, 2, 3, 4, 5, 6],
+    stallCount: 62,
+  },
+  {
+    id: 'zone-d',
+    zoneLabel: 'Zone D',
+    knownFor: 'Hair salons, barbing & beauty',
+    blocks: [1, 2, 3, 4, 5, 6],
+    stallCount: 60,
+  },
+  {
+    id: 'zone-e',
+    zoneLabel: 'Zone E',
+    knownFor: 'Phone, laptop & tech repairs',
+    blocks: [1, 2, 3, 4, 5, 6],
+    stallCount: 62,
+  },
+  {
+    id: 'zone-f',
+    zoneLabel: 'Zone F',
+    knownFor: 'Canteens, stationery & general services',
+    blocks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    stallCount: 62,
+  },
+];
+
 export const BUKA_SECTIONS: Array<{
   section: BukaSpot['section'];
   title: string;

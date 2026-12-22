@@ -68,6 +68,7 @@ import { Route as MarketCartRouteImport } from './routes/market/cart'
 import { Route as MarketFleaRouteImport } from './routes/market/flea'
 import { Route as MarketJoinRouteImport } from './routes/market/join'
 import { Route as MarketMapRouteImport } from './routes/market/map'
+import { Route as MarketNewMarketRouteImport } from './routes/market/new-market'
 import { Route as MarketOrdersRouteImport } from './routes/market/orders'
 import { Route as MarketRunnerRouteImport } from './routes/market/runner'
 import { Route as MarketSafeZonesRouteImport } from './routes/market/safe-zones'
@@ -377,6 +378,11 @@ const MarketMapRoute = MarketMapRouteImport.update({
   path: '/map',
   getParentRoute: () => MarketRoute,
 } as any)
+const MarketNewMarketRoute = MarketNewMarketRouteImport.update({
+  id: '/new-market',
+  path: '/new-market',
+  getParentRoute: () => MarketRoute,
+} as any)
 const MarketOrdersRoute = MarketOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
@@ -498,6 +504,7 @@ export interface FileRoutesByFullPath {
   '/market/flea': typeof MarketFleaRoute
   '/market/join': typeof MarketJoinRoute
   '/market/map': typeof MarketMapRoute
+  '/market/new-market': typeof MarketNewMarketRoute
   '/market/orders': typeof MarketOrdersRoute
   '/market/runner': typeof MarketRunnerRoute
   '/market/safe-zones': typeof MarketSafeZonesRoute
@@ -569,6 +576,7 @@ export interface FileRoutesByTo {
   '/market/flea': typeof MarketFleaRoute
   '/market/join': typeof MarketJoinRoute
   '/market/map': typeof MarketMapRoute
+  '/market/new-market': typeof MarketNewMarketRoute
   '/market/orders': typeof MarketOrdersRoute
   '/market/runner': typeof MarketRunnerRoute
   '/market/safe-zones': typeof MarketSafeZonesRoute
@@ -643,6 +651,7 @@ export interface FileRoutesById {
   '/market/flea': typeof MarketFleaRoute
   '/market/join': typeof MarketJoinRoute
   '/market/map': typeof MarketMapRoute
+  '/market/new-market': typeof MarketNewMarketRoute
   '/market/orders': typeof MarketOrdersRoute
   '/market/runner': typeof MarketRunnerRoute
   '/market/safe-zones': typeof MarketSafeZonesRoute
@@ -718,6 +727,7 @@ export interface FileRouteTypes {
     | '/market/flea'
     | '/market/join'
     | '/market/map'
+    | '/market/new-market'
     | '/market/orders'
     | '/market/runner'
     | '/market/safe-zones'
@@ -789,6 +799,7 @@ export interface FileRouteTypes {
     | '/market/flea'
     | '/market/join'
     | '/market/map'
+    | '/market/new-market'
     | '/market/orders'
     | '/market/runner'
     | '/market/safe-zones'
@@ -862,6 +873,7 @@ export interface FileRouteTypes {
     | '/market/flea'
     | '/market/join'
     | '/market/map'
+    | '/market/new-market'
     | '/market/orders'
     | '/market/runner'
     | '/market/safe-zones'
@@ -1346,6 +1358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketMapRouteImport
       parentRoute: typeof MarketRoute
     }
+    '/market/new-market': {
+      id: '/market/new-market'
+      path: '/new-market'
+      fullPath: '/market/new-market'
+      preLoaderRoute: typeof MarketNewMarketRouteImport
+      parentRoute: typeof MarketRoute
+    }
     '/market/orders': {
       id: '/market/orders'
       path: '/orders'
@@ -1479,6 +1498,7 @@ interface MarketRouteChildren {
   MarketFleaRoute: typeof MarketFleaRoute
   MarketJoinRoute: typeof MarketJoinRoute
   MarketMapRoute: typeof MarketMapRoute
+  MarketNewMarketRoute: typeof MarketNewMarketRoute
   MarketOrdersRoute: typeof MarketOrdersRoute
   MarketRunnerRoute: typeof MarketRunnerRoute
   MarketSafeZonesRoute: typeof MarketSafeZonesRoute
@@ -1494,6 +1514,7 @@ const MarketRouteChildren: MarketRouteChildren = {
   MarketFleaRoute: MarketFleaRoute,
   MarketJoinRoute: MarketJoinRoute,
   MarketMapRoute: MarketMapRoute,
+  MarketNewMarketRoute: MarketNewMarketRoute,
   MarketOrdersRoute: MarketOrdersRoute,
   MarketRunnerRoute: MarketRunnerRoute,
   MarketSafeZonesRoute: MarketSafeZonesRoute,

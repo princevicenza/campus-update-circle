@@ -28,6 +28,7 @@ const DESKTOP_NAV = [
   { to: '/market/vendor', label: 'Shop Desk', exact: false },
   { to: '/market/runner', label: 'Runner', exact: false },
   { to: '/market/buka', label: 'New Buka', exact: false },
+  { to: '/market/new-market', label: 'New Market', exact: false },
   { to: '/market/flea', label: 'Flea Market', exact: false },
   { to: '/market/safe-zones', label: 'Safe Zones', exact: false },
 ] as const;

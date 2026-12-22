@@ -354,6 +354,9 @@ function MarketHomePage() {
             <Link to="/market/buka" className="hover:underline">
               New Buka rooms →
             </Link>
+            <Link to="/market/new-market" className="hover:underline">
+              New Market zones →
+            </Link>
             <Link to="/market/map" className="hover:underline">
               Map →
             </Link>

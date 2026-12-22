@@ -22,6 +22,7 @@ import { useStudent } from '@/components/campus/AuthProvider';
 import {
   CAMPUS_LANDMARKS,
   MARKET_ZONES,
+  NEW_MARKET_ZONES,
   calculateInstantWithdrawFee,
   calculateTransferFee,
   formatNaira,
@@ -42,6 +43,8 @@ export const Route = createFileRoute('/market/vendor')({
       ['new-buka', 'new-market', 'outposts', 'flea'].includes(search.zone)
         ? (search.zone as MarketZoneId)
         : undefined,
+    nmZone: typeof search.nmZone === 'string' ? search.nmZone : undefined,
+    nmBlock: typeof search.nmBlock === 'string' ? search.nmBlock : undefined,
   }),
   head: () =>
     pageHead(
@@ -74,7 +77,7 @@ function formatSpotNote(block?: string, room?: number): string {
 
 function VendorDeskPage() {
   const { user } = useStudent();
-  const { block, room, zone: searchZone } = Route.useSearch();
+  const { block, room, zone: searchZone, nmZone, nmBlock } = Route.useSearch();
   const {
     shops,
     items,
@@ -94,7 +97,11 @@ function VendorDeskPage() {
   const [withdrawing, setWithdrawing] = useState(false);
 
   const initialSpotId = resolveBukaSpotId(block, room);
-  const initialNote = formatSpotNote(block, room);
+  const initialNote =
+    formatSpotNote(block, room) ||
+    (searchZone === 'new-market' && nmZone
+      ? `New Market · ${nmZone}${nmBlock ? `, Block ${nmBlock}` : ''}`
+      : '');
   const initialZone: MarketZoneId = initialSpotId ? 'new-buka' : (searchZone ?? 'new-market');
   const initialLandmark =
     initialZone === 'new-buka'
@@ -109,6 +116,9 @@ function VendorDeskPage() {
   const [zone, setZone] = useState<MarketZoneId>(initialZone);
   const [landmark, setLandmark] = useState(initialLandmark);
   const [locationNote, setLocationNote] = useState(initialNote);
+  const [nmZoneInput, setNmZoneInput] = useState(nmZone ?? 'Zone A');
+  const [nmBlockInput, setNmBlockInput] = useState(nmBlock ?? '1');
+  const [nmShopInput, setNmShopInput] = useState('');
   const [category, setCategory] = useState('Food & Canteen');
   const [ownerName, setOwnerName] = useState('');
   const [shopImageUrl, setShopImageUrl] = useState<string | undefined>(undefined);
@@ -322,6 +332,63 @@ function VendorDeskPage() {
               />
             </div>
           </div>
+
+          {zone === 'new-market' && (
+            <div className="grid gap-3 rounded-xl border border-secondary/30 bg-secondary/5 p-3 sm:grid-cols-3">
+              <div className="space-y-1">
+                <label className="text-xs font-bold">New Market Zone</label>
+                <select
+                  value={nmZoneInput}
+                  onChange={(e) => {
+                    const nextZone = e.target.value;
+                    setNmZoneInput(nextZone);
+                    setLocationNote(
+                      `New Market · ${nextZone}, Block ${nmBlockInput}${nmShopInput.trim() ? `, Shop ${nmShopInput.trim()}` : ''}`,
+                    );
+                  }}
+                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                >
+                  {NEW_MARKET_ZONES.map((z) => (
+                    <option key={z.id} value={z.zoneLabel}>
+                      {z.zoneLabel} ({z.knownFor})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold">Block No.</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={12}
+                  value={nmBlockInput}
+                  onChange={(e) => {
+                    const nextBlock = e.target.value;
+                    setNmBlockInput(nextBlock);
+                    setLocationNote(
+                      `New Market · ${nmZoneInput}, Block ${nextBlock}${nmShopInput.trim() ? `, Shop ${nmShopInput.trim()}` : ''}`,
+                    );
+                  }}
+                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold">Shop / Stall No.</label>
+                <input
+                  value={nmShopInput}
+                  onChange={(e) => {
+                    const nextShop = e.target.value;
+                    setNmShopInput(nextShop);
+                    setLocationNote(
+                      `New Market · ${nmZoneInput}, Block ${nmBlockInput}${nextShop.trim() ? `, Shop ${nextShop.trim()}` : ''}`,
+                    );
+                  }}
+                  placeholder="e.g. 4"
+                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+          )}
 
           <div className="space-y-1">
             <label className="text-xs font-bold">Exact line / room note</label>
