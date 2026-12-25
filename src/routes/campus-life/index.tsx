@@ -8,18 +8,17 @@ import {
   ExternalLink,
   Flame,
   GraduationCap,
+  Lock,
   MapPin,
   Music,
+  Pause,
   Play,
-  Sparkles,
-  Square,
   UtensilsCrossed,
 } from 'lucide-react';
 import { useState } from 'react';
 import {
   ACHIEVEMENT_BADGES,
   CAMPUS_LIFE_EVENTS,
-  GREAT_IFE_ANTHEM,
   SEMESTER_WEEKS,
 } from '@/lib/campus-life/data';
 import { useCampusLife } from '@/lib/campus-life/store';
@@ -37,6 +36,7 @@ function formatTime(sec: number) {
 
 function CampusLifeHomePage() {
   const {
+    level,
     week,
     cgpa,
     energy,
@@ -56,128 +56,133 @@ function CampusLifeHomePage() {
 
   const stats = [
     {
-      label: 'CGPA',
+      label: 'Current CGPA',
       value: cgpa.toFixed(2),
+      sub: '5.00 scale',
       pct: Math.round((cgpa / 5) * 100),
       icon: GraduationCap,
-      barClass: 'bg-secondary',
+      barClass: 'bg-emerald-500',
     },
     {
       label: 'Energy',
       value: `${energy}%`,
+      sub: 'Daily stamina',
       pct: energy,
       icon: BatteryCharging,
-      barClass: 'bg-emerald-400',
+      barClass: 'bg-zinc-200',
     },
     {
-      label: 'Campus Coins',
+      label: 'Campus Balance',
       value: `₦PC ${coins.toLocaleString()}`,
+      sub: 'Wallet funds',
       pct: Math.min(100, Math.round((coins / 3000) * 100)),
       icon: Coins,
-      barClass: 'bg-primary',
+      barClass: 'bg-amber-400',
     },
     {
-      label: 'Clout',
+      label: 'Campus Clout',
       value: `${clout}`,
+      sub: 'Reputation',
       pct: Math.min(100, Math.round((clout / 1100) * 100)),
       icon: Flame,
-      barClass: 'bg-amber-400',
+      barClass: 'bg-zinc-400',
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Hero Card */}
-      <section className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[#13203b] via-[#101a2f] to-[#0b1221] p-6 sm:p-8 shadow-lg">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-wider text-secondary">
-          <Sparkles className="size-3.5" />
-          <span>
-            WEEK {week} · {weekInfo.phase}
+    <div className="space-y-8">
+      {/* Editorial Hero */}
+      <section className="rounded-xl border border-border bg-card p-6 sm:p-10">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-zinc-400">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-400">
+            {level} Level · Week {week}
           </span>
-          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
-            {campus}
-          </span>
+          <span>{weekInfo.phase}</span>
+          <span className="text-zinc-600">·</span>
+          <span>{campus}</span>
         </div>
 
-        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Great Ife, run your semester.
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          Find the best Buka, grab a TDB seat with working sockets, catch weekend hall events,
-          walk the campus, and climb the governance desks from Undergraduate to SUG &amp; Senate.
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+          Discover trusted Buka spots and overnight study hubs, track campus events, explore
+          OAU in 3D, and navigate student life from 100 Level to Convocation.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link
             to="/campus-life/play"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow transition hover:brightness-105"
+            className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
           >
             <Play className="size-4 fill-current" />
-            Play Great Ife
+            Open Simulator
           </Link>
           <Link
             to="/campus-life/spots"
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-zinc-900 px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-zinc-600 hover:text-white"
           >
-            <UtensilsCrossed className="size-4 text-primary" />
-            Explore Ife Life
+            <UtensilsCrossed className="size-4 text-zinc-400" />
+            Explore Spots
           </Link>
           <Link
             to="/campus-life/governance"
-            className="inline-flex items-center gap-2 rounded-xl border border-secondary/30 bg-secondary/10 px-4 py-2.5 text-sm font-semibold text-secondary transition hover:bg-secondary/20"
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-white"
           >
-            <Award className="size-4" />
+            <Award className="size-4 text-zinc-400" />
             Governance Desks
           </Link>
         </div>
       </section>
 
-      {/* Great Ife Anthem Banner */}
-      <section className="overflow-hidden rounded-2xl border border-primary/30 bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-border">
-          <div className="flex items-center gap-2 text-xs font-bold text-white sm:text-sm">
-            <Music className="size-4 text-primary" />
-            <span>Obafemi Awolowo University — Great Ife Anthem</span>
-          </div>
-          <div className="flex items-center gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => setShowLyrics((v) => !v)}
-              className="rounded-full border border-border px-2.5 py-0.5 font-semibold text-slate-300 hover:border-primary hover:text-primary"
-            >
-              {showLyrics ? 'Hide lyrics' : 'Lyrics'}
-            </button>
+      {/* Minimalist Great Ife Anthem Audio Bar */}
+      <section className="rounded-xl border border-border bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={toggleAnthem}
-              className={
-                anthemPlaying
-                  ? 'inline-flex items-center gap-1 rounded-full bg-primary px-3 py-0.5 font-bold text-primary-foreground'
-                  : 'inline-flex items-center gap-1 rounded-full bg-secondary/15 px-3 py-0.5 font-semibold text-secondary hover:bg-secondary/25'
-              }
+              aria-label={anthemPlaying ? 'Pause Great Ife Anthem' : 'Play Great Ife Anthem'}
+              className="flex size-9 items-center justify-center rounded-full bg-white text-zinc-950 transition hover:bg-zinc-200"
             >
               {anthemPlaying ? (
-                <>
-                  <Square className="size-3 fill-current" /> Pause
-                </>
+                <Pause className="size-4 fill-current" />
               ) : (
-                <>
-                  <Play className="size-3 fill-current" /> Listen
-                </>
+                <Play className="size-4 fill-current ml-0.5" />
               )}
+            </button>
+            <div>
+              <p className="flex items-center gap-2 text-sm font-semibold text-white">
+                <Music className="size-3.5 text-zinc-400" />
+                Great Ife Anthem
+              </p>
+              <p className="text-xs text-zinc-400">
+                Obafemi Awolowo University · Loops continuously
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 text-xs">
+            <button
+              type="button"
+              onClick={() => setShowLyrics((v) => !v)}
+              className="rounded-md border border-border px-3 py-1 font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-white"
+            >
+              {showLyrics ? 'Hide lyrics' : 'Lyrics'}
             </button>
             <a
               href="https://oauife.edu.ng"
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1 text-slate-400 hover:text-primary"
+              className="inline-flex items-center gap-1 text-zinc-400 hover:text-white"
             >
               OAU <ExternalLink className="size-3" />
             </a>
           </div>
         </div>
+
         {(anthemPlaying || anthemTime > 0) && anthemDuration > 0 && (
-          <div className="flex items-center gap-3 border-b border-border bg-background/40 px-4 py-2 text-[11px] text-slate-300">
+          <div className="flex items-center gap-3 border-t border-border px-5 py-2.5 text-[11px] text-zinc-400">
             <span className="tabular-nums">{formatTime(anthemTime)}</span>
             <input
               type="range"
@@ -187,46 +192,41 @@ function CampusLifeHomePage() {
               value={anthemTime}
               onChange={(e) => seekAnthem(Number(e.target.value))}
               aria-label="Anthem audio progress"
-              className="h-1.5 flex-1 accent-primary cursor-pointer"
+              className="h-1 flex-1 accent-white cursor-pointer"
             />
             <span className="tabular-nums">{formatTime(anthemDuration)}</span>
           </div>
         )}
+
         {showLyrics && (
-          <div className="border-b border-border bg-background/60 px-4 py-3 text-xs leading-relaxed text-slate-200">
-            <p className="font-bold text-primary">Great Ife! Great Ife!</p>
+          <div className="border-t border-border bg-zinc-950/60 px-5 py-3.5 text-xs leading-relaxed text-zinc-300">
+            <p className="font-semibold text-white">Great Ife! Great Ife!</p>
             <p className="mt-1">
               Africa’s most beautiful campus — for learning and culture, sports and struggle!
               Great Ife! Great Ife! Aluta continua, Victoria ascerta!
             </p>
           </div>
         )}
-        <div className="overflow-hidden bg-primary py-2 text-xs font-extrabold tracking-wide text-primary-foreground">
-          <div className="life-marquee-track">
-            <span className="px-6">{GREAT_IFE_ANTHEM}</span>
-            <span className="px-6">{GREAT_IFE_ANTHEM}</span>
-            <span className="px-6">{GREAT_IFE_ANTHEM}</span>
-          </div>
-        </div>
       </section>
 
-      {/* Player Stats Row */}
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Semester Metrics */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
             <div
               key={stat.label}
-              className="rounded-2xl border border-border bg-card p-4 shadow-xs"
+              className="rounded-xl border border-border bg-card p-5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-400">{stat.label}</span>
-                <Icon className="size-4 text-primary" />
+                <span className="text-xs font-medium text-zinc-400">{stat.label}</span>
+                <Icon className="size-4 text-zinc-500" />
               </div>
-              <p className="mt-1.5 font-display text-2xl font-extrabold text-white">
+              <p className="mt-2 font-display text-2xl font-bold text-white tabular-nums">
                 {stat.value}
               </p>
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <p className="mt-0.5 text-[11px] text-zinc-500">{stat.sub}</p>
+              <div className="mt-3.5 h-1 w-full overflow-hidden rounded-full bg-zinc-800">
                 <div
                   className={`h-full rounded-full transition-all ${stat.barClass}`}
                   style={{ width: `${stat.pct}%` }}
@@ -238,19 +238,19 @@ function CampusLifeHomePage() {
       </section>
 
       {/* This Week on Campus */}
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-display text-xl font-bold text-white">
+            <h2 className="font-display text-lg font-bold text-white">
               This Week on Campus
             </h2>
-            <p className="text-xs text-slate-400">{weekInfo.summary}</p>
+            <p className="text-xs text-zinc-400">{weekInfo.summary}</p>
           </div>
           <Link
             to="/campus-life/events"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-300 hover:text-white"
           >
-            Full calendar <ArrowRight className="size-3.5" />
+            View calendar <ArrowRight className="size-3.5" />
           </Link>
         </div>
 
@@ -259,22 +259,24 @@ function CampusLifeHomePage() {
             <Link
               key={ev.id}
               to="/campus-life/events"
-              className="group rounded-2xl border border-border bg-card p-4 transition hover:border-primary/50"
+              className="group rounded-xl border border-border bg-card p-5 transition hover:border-zinc-600"
             >
-              <span className="inline-block rounded-full bg-secondary/15 px-2.5 py-0.5 text-[11px] font-bold text-secondary">
+              <span className="text-[11px] font-medium text-emerald-400">
                 {ev.category}
               </span>
-              <h3 className="mt-2.5 font-display text-base font-bold text-white group-hover:text-primary">
+              <h3 className="mt-1.5 font-display text-base font-semibold text-white group-hover:underline">
                 {ev.title}
               </h3>
-              <p className="mt-1 line-clamp-2 text-xs text-slate-400">{ev.description}</p>
-              <div className="mt-3 flex items-center gap-3 text-[11px] text-slate-400">
+              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                {ev.description}
+              </p>
+              <div className="mt-4 flex items-center gap-3 border-t border-border pt-3 text-[11px] text-zinc-400">
                 <span className="inline-flex items-center gap-1">
-                  <CalendarDays className="size-3.5 text-primary" />
+                  <CalendarDays className="size-3.5 text-zinc-500" />
                   {ev.dateLabel}
                 </span>
                 <span className="inline-flex items-center gap-1 truncate">
-                  <MapPin className="size-3.5 text-secondary" />
+                  <MapPin className="size-3.5 text-zinc-500" />
                   {ev.venue}
                 </span>
               </div>
@@ -283,39 +285,43 @@ function CampusLifeHomePage() {
         </div>
       </section>
 
-      {/* Great Ife Trophies & Badges */}
-      <section className="rounded-2xl border border-border bg-card p-5 space-y-3">
+      {/* Milestones & Trophies */}
+      <section className="rounded-xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Award className="size-4 text-primary" />
-            <h2 className="font-display text-base font-bold text-white">
-              Great Ife Trophies ({unlockedBadges.length}/{ACHIEVEMENT_BADGES.length})
+            <Award className="size-4 text-zinc-300" />
+            <h2 className="font-display text-base font-semibold text-white">
+              Milestones ({unlockedBadges.length}/{ACHIEVEMENT_BADGES.length})
             </h2>
           </div>
           <Link
             to="/campus-life/play"
-            className="text-xs font-semibold text-primary hover:underline"
+            className="text-xs font-medium text-zinc-400 hover:text-white"
           >
-            Earn badges →
+            Open Simulator →
           </Link>
         </div>
-        <div className="grid gap-2.5 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           {ACHIEVEMENT_BADGES.map((badge) => {
             const unlocked = unlockedBadges.includes(badge.id);
             return (
               <div
                 key={badge.id}
-                className={`rounded-xl border p-3 text-xs ${
+                className={`rounded-lg border p-3.5 text-xs ${
                   unlocked
-                    ? 'border-primary/50 bg-primary/10'
-                    : 'border-border bg-background/40 opacity-60'
+                    ? 'border-emerald-500/40 bg-emerald-500/5'
+                    : 'border-border bg-zinc-950/40 opacity-65'
                 }`}
               >
-                <p className={`font-bold ${unlocked ? 'text-primary' : 'text-slate-300'}`}>
-                  {unlocked ? '🏆 ' : '🔒 '}
+                <p className="flex items-center gap-1.5 font-semibold text-white">
+                  {unlocked ? (
+                    <Award className="size-3.5 text-emerald-400" />
+                  ) : (
+                    <Lock className="size-3.5 text-zinc-500" />
+                  )}
                   {badge.title}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-400">{badge.description}</p>
+                <p className="mt-1 text-[11px] text-zinc-400">{badge.description}</p>
               </div>
             );
           })}
