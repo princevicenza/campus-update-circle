@@ -36,6 +36,7 @@ export interface FeedEntry {
 }
 
 interface PersistedLifeState {
+  onboarded: boolean;
   campus: CampusChoice;
   level: 100 | 200 | 300 | 400;
   graduated: boolean;
@@ -67,6 +68,7 @@ interface PersistedLifeState {
 }
 
 const DEFAULT_STATE: PersistedLifeState = {
+  onboarded: false,
   campus: 'OAU · Ile-Ife',
   level: 100,
   graduated: false,
@@ -143,6 +145,10 @@ interface CampusLifeContextValue extends PersistedLifeState {
   anthemPlaying: boolean;
   anthemTime: number;
   anthemDuration: number;
+  completeOnboarding: (opts: {
+    avatar: StudentAvatar;
+    origin: 'scholar' | 'hustler' | 'unionist';
+  }) => void;
   toggleAnthem: () => void;
   seekAnthem: (time: number) => void;
   setCampus: (campus: CampusChoice) => void;
@@ -215,6 +221,8 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
         setState((prev) => ({
           ...prev,
           ...parsed,
+          onboarded:
+            parsed.onboarded ?? ((parsed.week ?? 1) > 1 || (parsed.level ?? 100) > 100),
           avatar: { ...prev.avatar, ...(parsed.avatar ?? {}) },
           playerPos: { ...prev.playerPos, ...(parsed.playerPos ?? {}) },
           relationships: { ...prev.relationships, ...(parsed.relationships ?? {}) },
@@ -816,6 +824,35 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
     }));
   }
 
+  function completeOnboarding(opts: {
+    avatar: StudentAvatar;
+    origin: 'scholar' | 'hustler' | 'unionist';
+  }) {
+    const startStats =
+      opts.origin === 'scholar'
+        ? { cgpa: 3.75, coins: 400, clout: 35, label: 'Bookworm Scholar' }
+        : opts.origin === 'hustler'
+          ? { cgpa: 3.3, coins: 950, clout: 45, label: 'Campus Hustler' }
+          : { cgpa: 3.4, coins: 500, clout: 85, label: 'Union Politician' };
+
+    setState((prev) => ({
+      ...prev,
+      onboarded: true,
+      avatar: opts.avatar,
+      cgpa: startStats.cgpa,
+      coins: startStats.coins,
+      clout: startStats.clout,
+      feed: [
+        {
+          id: `onboard-${Date.now()}`,
+          week: 1,
+          text: `${opts.avatar.name} matriculated into ${opts.avatar.department} (${opts.avatar.hall}) as a ${startStats.label}.`,
+        },
+        ...prev.feed.slice(0, 10),
+      ],
+    }));
+  }
+
   function resetSemester() {
     setState(DEFAULT_STATE);
   }
@@ -829,6 +866,7 @@ export function CampusLifeProvider({ children }: { children: ReactNode }) {
         anthemPlaying,
         anthemTime,
         anthemDuration,
+        completeOnboarding,
         toggleAnthem,
         seekAnthem,
         setCampus,

@@ -1,5 +1,6 @@
 import { Outlet, createFileRoute } from '@tanstack/react-router';
 import { CampusLifeShell } from '@/components/campus-life/CampusLifeShell';
+import { OnboardingGate } from '@/components/campus-life/OnboardingGate';
 import { CampusLifeProvider } from '@/lib/campus-life/store';
 import { pageHead } from '@/lib/campus/queries';
 
@@ -16,7 +17,9 @@ function CampusLifeLayout() {
   return (
     <CampusLifeProvider>
       <CampusLifeShell>
-        <Outlet />
+        <OnboardingGate>
+          <Outlet />
+        </OnboardingGate>
       </CampusLifeShell>
     </CampusLifeProvider>
   );
