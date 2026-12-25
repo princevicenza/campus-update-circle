@@ -309,7 +309,28 @@ export function ThreeCampusWalk({
     );
     pRing.rotation.x = -Math.PI / 2;
     pRing.position.y = 0.05;
-    playerGrp.add(pTorso, pHead, legL, legR, pRing);
+
+    // 3D Headwear meshes toggled dynamically by avatar.headwear
+    const beretMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.38, 0.34, 0.14, 14),
+      new THREE.MeshStandardMaterial({ color: '#dc2626' }),
+    );
+    beretMesh.position.set(0.05, 2.34, 0);
+    beretMesh.rotation.z = -0.15;
+
+    const hijabMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.38, 12, 12),
+      new THREE.MeshStandardMaterial({ color: '#0d9488' }),
+    );
+    hijabMesh.position.set(0, 2.04, -0.04);
+
+    const dreadsMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.72, 0.38, 0.56),
+      new THREE.MeshStandardMaterial({ color: '#18181b' }),
+    );
+    dreadsMesh.position.set(0, 2.12, -0.08);
+
+    playerGrp.add(pTorso, pHead, legL, legR, pRing, beretMesh, hijabMesh, dreadsMesh);
     scene.add(playerGrp);
 
     // Raycaster for 3D Click Interaction + Drag-Orbit & Scroll-Zoom
@@ -413,9 +434,12 @@ export function ThreeCampusWalk({
       legL.rotation.x = swing;
       legR.rotation.x = -swing;
 
-      // Sync avatar colors
+      // Sync avatar colors & headwear
       pTorsoMat.color.set(OUTFIT_HEX[avatarRef.current.outfit]);
       pHeadMat.color.set(avatarRef.current.skinTone);
+      beretMesh.visible = avatarRef.current.headwear === 'Beret';
+      hijabMesh.visible = avatarRef.current.headwear === 'Hijab';
+      dreadsMesh.visible = avatarRef.current.headwear === 'Dreads';
 
       // Update Beacons
       for (const [id, mesh] of Object.entries(landmarkBeacons)) {

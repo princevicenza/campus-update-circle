@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, Briefcase, Compass, Landmark } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { StudentCharacter } from '@/components/campus-life/StudentCharacter';
 import { useCampusLife, type StudentAvatar } from '@/lib/campus-life/store';
 
 const DEPARTMENTS = [
@@ -86,18 +87,21 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
         onSubmit={handleSubmit}
         className="rounded-xl border border-border bg-card p-6 sm:p-8 space-y-6"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border pb-5">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              <Compass className="size-3.5" />
-              New Student Matriculation
-            </span>
-            <h1 className="mt-1.5 font-display text-2xl font-bold text-white sm:text-3xl">
-              Create your Great Ife profile
-            </h1>
-            <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
-              Choose your department, starting hall, and campus background before 100 Level begins.
-            </p>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+          <div className="flex items-center gap-4">
+            <StudentCharacter avatar={form} size={84} />
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                <Compass className="size-3.5" />
+                New Student Matriculation
+              </span>
+              <h1 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+                Create your Great Ife profile
+              </h1>
+              <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
+                This character represents you across the 3D campus and semester simulator.
+              </p>
+            </div>
           </div>
           <button
             type="button"

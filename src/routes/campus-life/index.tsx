@@ -16,6 +16,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { useState } from 'react';
+import { StudentCharacter } from '@/components/campus-life/StudentCharacter';
 import {
   ACHIEVEMENT_BADGES,
   CAMPUS_LIFE_EVENTS,
@@ -43,6 +44,7 @@ function CampusLifeHomePage() {
     coins,
     clout,
     campus,
+    avatar,
     unlockedBadges,
     anthemPlaying,
     anthemTime,
@@ -91,46 +93,69 @@ function CampusLifeHomePage() {
 
   return (
     <div className="space-y-8">
-      {/* Editorial Hero */}
-      <section className="rounded-xl border border-border bg-card p-6 sm:p-10">
-        <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-zinc-400">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-400">
-            {level} Level · Week {week}
-          </span>
-          <span>{weekInfo.phase}</span>
-          <span className="text-zinc-600">·</span>
-          <span>{campus}</span>
-        </div>
+      {/* Editorial Hero with Student Character Card */}
+      <section className="rounded-xl border border-border bg-card p-6 sm:p-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-zinc-400">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-400">
+                {level} Level · Week {week}
+              </span>
+              <span>{weekInfo.phase}</span>
+              <span className="text-zinc-600">·</span>
+              <span>{campus}</span>
+            </div>
 
-        <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Great Ife, run your semester.
-        </h1>
-        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-          Discover trusted Buka spots and overnight study hubs, track campus events, explore
-          OAU in 3D, and navigate student life from 100 Level to Convocation.
-        </p>
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Great Ife, run your semester.
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
+              Discover trusted Buka spots and overnight study hubs, track campus events, explore
+              OAU in 3D as <strong className="text-zinc-200">{avatar.name}</strong>, and climb from 100L to Convocation.
+            </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Link
+                to="/campus-life/play"
+                className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
+              >
+                <Play className="size-4 fill-current" />
+                Open Simulator
+              </Link>
+              <Link
+                to="/campus-life/campus"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-zinc-900 px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-zinc-600 hover:text-white"
+              >
+                Walk 3D Campus
+              </Link>
+              <Link
+                to="/campus-life/spots"
+                className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-white"
+              >
+                <UtensilsCrossed className="size-4 text-zinc-400" />
+                Spots
+              </Link>
+            </div>
+          </div>
+
+          {/* Student ID Card */}
           <Link
-            to="/campus-life/play"
-            className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
+            to="/campus-life/campus"
+            className="flex items-center gap-4 rounded-xl border border-border bg-zinc-950/70 p-4 transition hover:border-zinc-600 md:min-w-[270px]"
           >
-            <Play className="size-4 fill-current" />
-            Open Simulator
-          </Link>
-          <Link
-            to="/campus-life/spots"
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-zinc-900 px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-zinc-600 hover:text-white"
-          >
-            <UtensilsCrossed className="size-4 text-zinc-400" />
-            Explore Spots
-          </Link>
-          <Link
-            to="/campus-life/governance"
-            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-white"
-          >
-            <Award className="size-4 text-zinc-400" />
-            Governance Desks
+            <StudentCharacter avatar={avatar} size={76} />
+            <div className="min-w-0 text-xs">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                Active Student
+              </span>
+              <p className="mt-0.5 truncate font-display text-base font-bold text-white">
+                {avatar.name}
+              </p>
+              <p className="truncate text-zinc-400">{avatar.department}</p>
+              <p className="mt-0.5 truncate text-[11px] text-zinc-500">
+                {avatar.hall} · {avatar.outfit}
+              </p>
+            </div>
           </Link>
         </div>
       </section>

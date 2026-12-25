@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { StudentCharacter } from '@/components/campus-life/StudentCharacter';
 import { ThreeCampusWalk } from '@/components/campus-life/ThreeCampusWalk';
 import { CAMPUS_LANDMARKS } from '@/lib/campus-life/data';
 import { useCampusLife, type StudentAvatar } from '@/lib/campus-life/store';
@@ -342,9 +343,17 @@ function CampusLifeWalkPage() {
           </section>
 
           <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
-            <div className="flex items-center gap-2">
-              <UserRound className="size-4 text-secondary" />
-              <h2 className="font-display text-sm font-bold text-white">My student</h2>
+            <div className="flex items-center gap-3">
+              <StudentCharacter avatar={avatar} size={56} />
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <UserRound className="size-3.5 text-secondary" />
+                  <h2 className="font-display text-sm font-bold text-white">My student</h2>
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Live preview of your 3D campus runner
+                </p>
+              </div>
             </div>
 
             <div className="space-y-2 text-xs">
