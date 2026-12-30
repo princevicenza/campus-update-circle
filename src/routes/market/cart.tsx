@@ -27,7 +27,7 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/cart')({
   head: () =>
     pageHead(
-      'Cart & Escrow Checkout — Campulse Market',
+      'Cart & Escrow Checkout - Campulse Market',
       'Review your campus cart and pay safely with Paystack escrow protection and a 4-digit handover PIN.',
     ),
   component: CartPage,

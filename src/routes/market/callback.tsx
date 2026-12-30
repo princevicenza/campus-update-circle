@@ -25,7 +25,7 @@ export interface PendingPaystackPayload {
 export const Route = createFileRoute('/market/callback')({
   head: () =>
     pageHead(
-      'Confirming your payment — Campulse Market',
+      'Confirming your payment - Campulse Market',
       'Verifying your Paystack escrow payment for Campulse Market.',
     ),
   validateSearch: (search: Record<string, unknown>) => ({

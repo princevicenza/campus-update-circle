@@ -7,7 +7,7 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/buka')({
   head: () =>
     pageHead(
-      'New Buka Directory — Room by room | Campulse Market',
+      'New Buka Directory - Room by room | Campulse Market',
       'Walkable directory of all 34 spots across New Buka Block A, Big Bar, Block B, Block C, and Car Wash.',
     ),
   component: BukaDirectoryPage,

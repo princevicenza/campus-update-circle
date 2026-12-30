@@ -19,7 +19,7 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/orders')({
   head: () =>
     pageHead(
-      'Orders & Escrow PIN — Campulse Market',
+      'Orders & Escrow PIN - Campulse Market',
       'Track your escrow-protected orders and confirm delivery with your 4-digit handover PIN.',
     ),
   component: () => (
@@ -45,7 +45,7 @@ function OrdersPage() {
       return;
     }
     toast.success(
-      'PIN verified! Escrow released — added to 7:00 PM batch payout (or withdraw anytime in Shop Desk).',
+      'PIN verified! Escrow released - added to 7:00 PM batch payout (or withdraw anytime in Shop Desk).',
     );
   }
 
@@ -278,7 +278,7 @@ function OrdersPage() {
                           onClick={() => {
                             reportOrderDispute(order.id, disputeInputs[order.id] ?? '');
                             setOpenDisputeId(null);
-                            toast.info('Dispute opened — funds frozen until admin review.');
+                            toast.info('Dispute opened - funds frozen until admin review.');
                           }}
                           className="rounded-lg bg-destructive px-3 py-1.5 text-xs font-bold text-destructive-foreground"
                         >

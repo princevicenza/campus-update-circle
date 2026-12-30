@@ -89,7 +89,7 @@ export function RunnerLiveTrace({ job }: { job: RunnerJob }) {
                 }`
               : job.status === 'open'
                 ? 'Waiting for a Campus Runner to accept'
-                : 'Runner assigned — awaiting checkpoint or Maps link'}
+                : 'Runner assigned - awaiting checkpoint or Maps link'}
         </span>
       </div>
 

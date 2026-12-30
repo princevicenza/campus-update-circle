@@ -41,7 +41,7 @@ export const sendMarketOrderEmail = createServerFn({ method: 'POST' })
         body: JSON.stringify({
           sender: { name: 'Campulse Market', email: 'noreply@mycampulse.app' },
           to: [{ email: data.toEmail }],
-          subject: `Campulse Market Order ${data.orderId} — Handover PIN ${data.pin}`,
+          subject: `Campulse Market Order ${data.orderId} - Handover PIN ${data.pin}`,
           htmlContent,
         }),
       });

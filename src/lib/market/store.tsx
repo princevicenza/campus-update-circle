@@ -916,7 +916,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
                 status: 'delivered',
                 runnerLat: undefined,
                 runnerLng: undefined,
-                runnerCheckpoint: 'Delivered — Tracking Stopped',
+                runnerCheckpoint: 'Delivered - Tracking Stopped',
                 runnerUpdatedAt: deliveredAt,
               }
             : j,
@@ -929,7 +929,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         status: 'delivered',
         runner_lat: null,
         runner_lng: null,
-        runner_checkpoint: 'Delivered — Tracking Stopped',
+        runner_checkpoint: 'Delivered - Tracking Stopped',
         runner_updated_at: deliveredAt,
       })
       .eq('id', jobId);

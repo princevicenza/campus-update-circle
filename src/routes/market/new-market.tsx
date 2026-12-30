@@ -8,7 +8,7 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/new-market')({
   head: () =>
     pageHead(
-      'New Market Directory — Zones A–F | Campulse Market',
+      'New Market Directory - Zones A–F | Campulse Market',
       'Browse OAU New Market (374 stalls) organized across Zones A–F and numbered blocks, or claim your shop.',
     ),
   component: NewMarketDirectoryPage,

@@ -25,7 +25,7 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/runner')({
   head: () =>
     pageHead(
-      'Runner Desk — Campulse Market',
+      'Runner Desk - Campulse Market',
       'Earn delivery fees on campus by picking up orders from New Buka and New Market to hostels and faculties.',
     ),
   component: () => (
@@ -126,7 +126,7 @@ function RunnerDeskPage() {
             lng: pos.coords.longitude,
             checkpoint: 'Auto GPS at Accept',
           });
-          toast.success(`Accepted ${job.orderId} — live trace turned on automatically!`);
+          toast.success(`Accepted ${job.orderId} - live trace turned on automatically!`);
         },
         () => {
           setPingingId(null);
@@ -159,7 +159,7 @@ function RunnerDeskPage() {
         <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Campus Runner Desk</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Tracking turns on before/at order acceptance so buyers and sellers can trace every
-          pickup automatically — even with your phone locked via WhatsApp or Google Maps. Runner
+          pickup automatically - even with your phone locked via WhatsApp or Google Maps. Runner
           payouts shown are net after the {RUNNER_COMMISSION_PCT}% platform dispatch fee.
         </p>
       </div>

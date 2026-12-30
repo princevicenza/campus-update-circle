@@ -21,7 +21,7 @@ export const MARKET_REDIRECT_KEY = 'campulse-market-redirect';
 export const Route = createFileRoute('/market/join')({
   head: () =>
     pageHead(
-      'Sign in — Campulse Market',
+      'Sign in - Campulse Market',
       'Sign in or create an account inside Campulse Market to buy, sell, or run errands on OAU campus.',
     ),
   component: MarketJoinPage,
@@ -34,7 +34,7 @@ const SELL_ZONES = [
     id: 'buka',
     emoji: '🍲',
     title: 'New Buka',
-    subtitle: 'Block A, Big Bar, Block B, Block C, or Car Wash — pick your exact room.',
+    subtitle: 'Block A, Big Bar, Block B, Block C, or Car Wash - pick your exact room.',
     target: '/market/buka',
   },
   {
@@ -212,7 +212,7 @@ function MarketJoinPage() {
           {user ? 'Where would you like to go?' : 'Sign in to Campulse Market'}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Buy, sell, or run errands across campus — without leaving Campulse Market.
+          Buy, sell, or run errands across campus - without leaving Campulse Market.
         </p>
       </div>
 

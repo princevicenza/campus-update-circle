@@ -11,7 +11,7 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/flea')({
   head: () =>
     pageHead(
-      'Student Flea Market — Campulse Market',
+      'Student Flea Market - Campulse Market',
       'Pre-loved items and student services across OAU. Hand over safely at a Campus Safe Meetup Zone.',
     ),
   component: FleaMarketPage,

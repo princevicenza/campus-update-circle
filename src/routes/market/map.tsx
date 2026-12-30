@@ -15,7 +15,7 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/map')({
   head: () =>
     pageHead(
-      'Campus Map & Shop Locator — Campulse Market',
+      'Campus Map & Shop Locator - Campulse Market',
       'Interactive OAU campus map and shop locator across New Buka, New Market, hostels, and faculties.',
     ),
   component: CampusMapPage,

@@ -8,7 +8,7 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/safe-zones')({
   head: () =>
     pageHead(
-      'Campus Safe Meetup Zones — Campulse Market',
+      'Campus Safe Meetup Zones - Campulse Market',
       'Recommended well-lit OAU campus spots for inspecting items and sharing your 4-digit escrow handover PIN.',
     ),
   component: SafeZonesPage,

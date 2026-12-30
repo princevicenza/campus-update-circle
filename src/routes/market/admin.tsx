@@ -25,7 +25,7 @@ import { pageHead } from '@/lib/campus/queries';
 export const Route = createFileRoute('/market/admin')({
   head: () =>
     pageHead(
-      'Market Admin — Payouts & Disputes | Campulse Market',
+      'Market Admin - Payouts & Disputes | Campulse Market',
       'Review escrow volume, seller payout bank accounts, and resolve order disputes.',
     ),
   component: () => (
@@ -352,7 +352,7 @@ function MarketAdminPage() {
                       </p>
                       <p className="text-muted-foreground">
                         {hasBank
-                          ? `${shop!.bankName} — ${shop!.accountNumber} (${shop!.accountName})`
+                          ? `${shop!.bankName} - ${shop!.accountNumber} (${shop!.accountName})`
                           : 'No bank details saved yet'}
                       </p>
                     </div>

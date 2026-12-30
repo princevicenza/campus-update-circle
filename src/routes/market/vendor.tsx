@@ -48,7 +48,7 @@ export const Route = createFileRoute('/market/vendor')({
   }),
   head: () =>
     pageHead(
-      'Shop Desk — Campulse Market',
+      'Shop Desk - Campulse Market',
       'Claim your New Buka room or campus shop, add products, manage payouts, and verify handover PINs.',
     ),
   component: () => (
@@ -658,7 +658,7 @@ function VendorDeskPage() {
                       {instantFee > 0
                         ? ` + ${formatNaira(instantFee)} instant fee`
                         : ' (Pro shop: ₦0 instant fee)'}{' '}
-                      — you receive{' '}
+                      - you receive{' '}
                       <span className="font-extrabold text-foreground">
                         {formatNaira(instantNet)}
                       </span>{' '}
