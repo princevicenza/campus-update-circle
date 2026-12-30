@@ -135,9 +135,10 @@ function NewMarketDirectoryPage() {
                       <div>
                         <span className="font-extrabold">Block {blockNum}</span>
                         <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          ~{Math.round(zone.stallCount / zone.blocks.length)} stalls ·{' '}
                           {blockShops.length > 0
-                            ? `${blockShops.length} ${blockShops.length === 1 ? 'shop' : 'shops'} live`
-                            : 'Open for sellers'}
+                            ? `${blockShops.length} ${blockShops.length === 1 ? 'stall' : 'stalls'} live`
+                            : 'Open for stalls'}
                         </p>
                       </div>
                       <Link
@@ -150,7 +151,7 @@ function NewMarketDirectoryPage() {
                         className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-secondary hover:underline"
                       >
                         <Store className="size-3" />
-                        Claim shop →
+                        + Register stall →
                       </Link>
                     </div>
                   );

@@ -375,15 +375,16 @@ function VendorDeskPage() {
               <div className="space-y-1">
                 <label className="text-xs font-bold">Shop / Stall No.</label>
                 <input
+                  required
                   value={nmShopInput}
                   onChange={(e) => {
                     const nextShop = e.target.value;
                     setNmShopInput(nextShop);
                     setLocationNote(
-                      `New Market · ${nmZoneInput}, Block ${nmBlockInput}${nextShop.trim() ? `, Shop ${nextShop.trim()}` : ''}`,
+                      `New Market · ${nmZoneInput}, Block ${nmBlockInput}${nextShop.trim() ? `, Stall ${nextShop.trim()}` : ''}`,
                     );
                   }}
-                  placeholder="e.g. 4"
+                  placeholder="e.g. 4 (multiple stalls per block)"
                   className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
                 />
               </div>
