@@ -19,8 +19,6 @@ import { toast } from 'sonner';
 import { useStudent } from '@/components/campus/AuthProvider';
 import {
   CAMPUS_LANDMARKS,
-  INITIAL_ITEMS,
-  INITIAL_SHOPS,
   MARKET_ZONES,
   formatNaira,
   type MarketItem,
@@ -134,7 +132,7 @@ function MarketHomePage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder='Try "amala", "power bank" "car wash" or "Block A"'
+              placeholder='Try "amala", "power bank", "car wash" or "Block A"'
               aria-label="Search campus shops and items"
               className="w-full rounded-xl bg-white py-3.5 pl-11 pr-10 text-sm font-medium text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-2 focus:outline-secondary"
             />
@@ -409,11 +407,6 @@ function MarketHomePage() {
                                 Pro
                               </span>
                             )}
-                            {INITIAL_SHOPS.some((s) => s.id === shop.id) && (
-                              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
-                                Sample
-                              </span>
-                            )}
                           </div>
                           <p className="text-[11px] font-medium text-muted-foreground">
                             {shop.category}
@@ -489,16 +482,9 @@ function MarketHomePage() {
                         )}
                       </div>
                       <div className="mt-2.5 flex items-center justify-between gap-1">
-                        <div className="flex items-center gap-1">
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
-                            {item.inStock ? (item.condition ?? item.category) : 'Out of stock'}
-                          </span>
-                          {INITIAL_ITEMS.some((d) => d.id === item.id) && (
-                            <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">
-                              Sample
-                            </span>
-                          )}
-                        </div>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                          {item.inStock ? (item.condition ?? item.category) : 'Out of stock'}
+                        </span>
                         <span className="truncate text-[10px] font-semibold text-muted-foreground">
                           {item.landmark}
                         </span>

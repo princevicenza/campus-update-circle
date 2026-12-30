@@ -10,7 +10,7 @@ export interface MapPinItem {
 }
 
 const TILE_SIZE = 256;
-const DEFAULT_CENTER = { lat: 7.5165, lng: 4.5218 };
+const DEFAULT_CENTER = { lat: 7.5165, lng: 4.5210 };
 
 function lngToWorldX(lng: number, zoom: number): number {
   return ((lng + 180) / 360) * TILE_SIZE * 2 ** zoom;
@@ -38,7 +38,7 @@ export function OauMap({
   pins,
   selectedId,
   onSelectPin,
-  initialZoom = 16,
+  initialZoom = 15,
   heightClassName = 'h-[420px]',
 }: {
   pins: MapPinItem[];
@@ -205,28 +205,50 @@ export function OauMap({
           />
         ))}
 
-        {/* Interactive Landmark Pins */}
-        {pins.map((pin) => {
-          const px = lngToWorldX(pin.lng, zoom) - topLeftX;
-          const py = latToWorldY(pin.lat, zoom) - topLeftY;
-          if (px < -120 || px > size.width + 120 || py < -60 || py > size.height + 60) {
-            return null;
-          }
-          const isSelected = selectedId === pin.id;
-          return (
-            <button
-              key={pin.id}
-              type="button"
-              onClick={() => focusPin(pin)}
-              style={{ left: `${px}px`, top: `${py}px` }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-sm transition hover:z-20 hover:scale-110 ${
-                pin.badgeClassName
-              } ${isSelected ? 'z-20 scale-110 ring-2 ring-secondary ring-offset-2' : 'z-10'}`}
-            >
-              {pin.label}
-            </button>
+        {/* Interactive Landmark Pins (collision-aware to prevent label overlap) */}
+        {(() => {
+          const ordered = [...pins].sort((a, b) =>
+            a.id === selectedId ? -1 : b.id === selectedId ? 1 : 0,
           );
-        })}
+          const placedLabels: Array<{ x: number; y: number }> = [];
+
+          return ordered.map((pin) => {
+            const px = lngToWorldX(pin.lng, zoom) - topLeftX;
+            const py = latToWorldY(pin.lat, zoom) - topLeftY;
+            if (px < -120 || px > size.width + 120 || py < -60 || py > size.height + 60) {
+              return null;
+            }
+            const isSelected = selectedId === pin.id;
+            const collides =
+              !isSelected &&
+              zoom < 17 &&
+              placedLabels.some((p) => Math.abs(p.x - px) < 88 && Math.abs(p.y - py) < 26);
+
+            if (!collides) {
+              placedLabels.push({ x: px, y: py });
+            }
+
+            return (
+              <button
+                key={pin.id}
+                type="button"
+                onClick={() => focusPin(pin)}
+                title={pin.label}
+                aria-label={pin.label}
+                style={{ left: `${px}px`, top: `${py}px` }}
+                className={
+                  collides
+                    ? `absolute -translate-x-1/2 -translate-y-1/2 size-3.5 rounded-full border-2 shadow-sm transition hover:z-20 hover:scale-125 ${pin.badgeClassName} z-10`
+                    : `absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-sm transition hover:z-20 hover:scale-110 ${
+                        pin.badgeClassName
+                      } ${isSelected ? 'z-30 scale-110 ring-2 ring-secondary ring-offset-2' : 'z-20'}`
+                }
+              >
+                {collides ? null : pin.label}
+              </button>
+            );
+          });
+        })()}
 
         {/* Attribution */}
         <div className="pointer-events-none absolute bottom-1.5 right-2 z-20 rounded bg-white/85 px-2 py-0.5 text-[10px] font-medium text-slate-700 shadow-2xs">

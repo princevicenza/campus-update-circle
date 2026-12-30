@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
 import {
   Bike,
   Home,
   MapPin,
   Megaphone,
+  Menu,
   PackageCheck,
   ShieldCheck,
   ShoppingBag,
@@ -40,11 +41,11 @@ const MOBILE_TABS = [
   { to: '/market/new-market', label: 'Market', icon: ShoppingBag, exact: false },
   { to: '/market/cart', label: 'Cart', icon: ShoppingCart, exact: false },
   { to: '/market/orders', label: 'Orders', icon: PackageCheck, exact: false },
-  { to: '/market/vendor', label: 'Shop Desk', icon: Store, exact: false },
 ] as const;
 
 export function MarketShell({ children }: { children: ReactNode }) {
   const { user } = useStudent();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const {
     cart,
     orders,
@@ -121,33 +122,42 @@ export function MarketShell({ children }: { children: ReactNode }) {
             </div>
 
             <div className="flex items-center gap-2">
-              <Link
-                to="/market/runner"
-                aria-label="Runner Desk"
-                title="Runner Desk"
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-label="Open market menu"
+                aria-expanded={mobileMenuOpen}
                 className="inline-flex size-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 md:hidden"
               >
-                <Bike className="size-4" />
-              </Link>
-
-              {user ? (
-                <Link
-                  to="/portal"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground transition hover:opacity-90"
-                >
-                  <ShieldCheck className="size-3.5" />
-                  <span className="hidden sm:inline">Account</span>
-                </Link>
-              ) : (
-                <Link
-                  to="/market/join"
-                  className="inline-flex items-center rounded-full bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground transition hover:opacity-90"
-                >
-                  Sign in
-                </Link>
-              )}
+                {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+              </button>
             </div>
           </div>
+
+          {mobileMenuOpen && (
+            <nav
+              aria-label="Mobile market links"
+              className="grid grid-cols-2 gap-1.5 border-t border-white/10 py-3 md:hidden"
+            >
+              {[
+                { to: '/market/vendor', label: 'Shop Desk' },
+                { to: '/market/runner', label: 'Runner Desk' },
+                { to: '/market/flea', label: 'Flea Market' },
+                { to: '/market/safe-zones', label: 'Safe Zones' },
+                ...(isAdmin ? [{ to: '/market/admin', label: 'Admin' }] : []),
+                { to: '/', label: '← My Campulse' },
+              ].map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           {/* Desktop 9-link navigation row */}
           <nav
@@ -205,24 +215,25 @@ export function MarketShell({ children }: { children: ReactNode }) {
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
 
-      {/* Mobile 7-tab Bottom Bar */}
+      {/* Mobile 6-tab Bottom Bar */}
       <nav
         aria-label="Mobile market navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur md:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="grid grid-cols-7">
+        <div className="grid grid-cols-6">
           {MOBILE_TABS.map((tab) => {
             const active = isActive(tab.to, tab.exact);
             return (
               <Link
                 key={tab.to}
                 to={tab.to}
-                className={`relative flex flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold ${
+                className={`relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-[10px] font-semibold ${
                   active ? 'text-secondary' : 'text-muted-foreground'
                 }`}
               >
-                <tab.icon className="size-4" />
-                <span>{tab.label}</span>
+                <tab.icon className="size-4 shrink-0" />
+                <span className="max-w-full truncate">{tab.label}</span>
                 {tab.to === '/market/cart' && cartCount > 0 && (
                   <span className="absolute right-2.5 top-1.5 inline-flex min-w-4 items-center justify-center rounded-full bg-secondary px-1 text-[9px] font-bold text-secondary-foreground">
                     {cartCount}

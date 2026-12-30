@@ -173,19 +173,19 @@ export const CAMPUS_LANDMARKS: CampusLandmark[] = [
   { id: 'admin', name: 'Admin Building (Secretariat)', category: 'admin', zone: 'outposts', lat: 7.5192, lng: 4.5200 },
   { id: 'law', name: 'Faculty of Law', category: 'faculties', zone: 'outposts', lat: 7.5185, lng: 4.5185 },
   { id: 'edm', name: 'Environmental Design & Management', category: 'faculties', zone: 'outposts', lat: 7.5228, lng: 4.5195 },
-  { id: 'sports', name: 'Sports Complex', category: 'community', zone: 'outposts', lat: 7.5178, lng: 4.5140 },
-  { id: 'senate', name: 'Senate Building', category: 'admin', zone: 'outposts', lat: 7.5195, lng: 4.5203 },
+  { id: 'sports', name: 'Sports Complex', category: 'community', zone: 'outposts', lat: 7.5142, lng: 4.5132 },
+  { id: 'senate', name: 'Senate Building', category: 'admin', zone: 'outposts', lat: 7.5194, lng: 4.5208 },
   { id: 'oduduwa', name: 'Oduduwa Hall', category: 'community', zone: 'outposts', lat: 7.5182, lng: 4.5218 },
   { id: 'intecu', name: 'ICT Centre (INTECU)', category: 'admin', zone: 'outposts', lat: 7.5198, lng: 4.5248 },
   { id: 'aud-1', name: 'Auditorium 1 (AUD 1)', category: 'faculties', zone: 'outposts', lat: 7.5222, lng: 4.5225 },
   { id: 'hezekiah', name: 'Hezekiah Oluwasanmi Library', category: 'faculties', zone: 'flea', lat: 7.5194, lng: 4.5227 },
   { id: 'spider', name: 'Faculty of Social Sciences (Spider Building)', category: 'faculties', zone: 'outposts', lat: 7.5205, lng: 4.5192 },
-  { id: 'arts', name: 'Faculty of Arts', category: 'faculties', zone: 'outposts', lat: 7.5210, lng: 4.5205 },
+  { id: 'arts', name: 'Faculty of Arts', category: 'faculties', zone: 'outposts', lat: 7.5205, lng: 4.5205 },
   { id: 'education', name: 'Faculty of Education', category: 'faculties', zone: 'outposts', lat: 7.5202, lng: 4.5236 },
   { id: 'agriculture', name: 'Faculty of Agriculture', category: 'faculties', zone: 'outposts', lat: 7.5235, lng: 4.5220 },
   { id: 'pharmacy', name: 'Faculty of Pharmacy', category: 'faculties', zone: 'outposts', lat: 7.5220, lng: 4.5256 },
   { id: 'old-buka', name: 'Old Buka', category: 'markets', zone: 'outposts', lat: 7.5168, lng: 4.5188 },
-  { id: 'health-centre', name: 'OAU Health Centre', category: 'community', zone: 'outposts', lat: 7.5152, lng: 4.5198 },
+  { id: 'health-centre', name: 'OAU Health Centre', category: 'community', zone: 'outposts', lat: 7.5175, lng: 4.5118 },
   { id: 'motion-ground', name: 'Motion Ground', category: 'community', zone: 'outposts', lat: 7.5174, lng: 4.5206 },
   { id: 'museum', name: 'Natural History Museum', category: 'community', zone: 'outposts', lat: 7.5226, lng: 4.5245 },
   { id: 'amphitheatre', name: 'Amphitheatre', category: 'community', zone: 'outposts', lat: 7.5179, lng: 4.5214 },
@@ -380,6 +380,7 @@ export const INITIAL_SHOPS: MarketShop[] = [
     verified: true,
     isOpen: true,
     ownerName: 'Iya Bose',
+    imageUrl: makePresetSvg('#1e3a5f', '#15803d', '🍲', 'New Buka · Hot Meals'),
   },
   {
     id: 'shop-buka-lens',
@@ -393,6 +394,7 @@ export const INITIAL_SHOPS: MarketShop[] = [
     verified: true,
     isOpen: true,
     ownerName: 'Tunde Visuals',
+    imageUrl: makePresetSvg('#1e293b', '#0284c7', '📸', 'Studio & Express Print'),
   },
   {
     id: 'shop-carwash-c',
@@ -406,6 +408,7 @@ export const INITIAL_SHOPS: MarketShop[] = [
     verified: true,
     isOpen: true,
     ownerName: 'Dele Detailing',
+    imageUrl: makePresetSvg('#0f172a', '#0d9488', '🚗', 'Car Wash & Detailing'),
   },
   {
     id: 'shop-volt-hub',
@@ -418,6 +421,7 @@ export const INITIAL_SHOPS: MarketShop[] = [
     verified: true,
     isOpen: true,
     ownerName: 'Seyi Tech',
+    imageUrl: makePresetSvg('#1e1b4b', '#059669', '🔋', 'Tech & Power Banks'),
   },
   {
     id: 'shop-fajuyi-kiosk',
@@ -430,6 +434,7 @@ export const INITIAL_SHOPS: MarketShop[] = [
     verified: true,
     isOpen: true,
     ownerName: 'Chidi Kiosk',
+    imageUrl: makePresetSvg('#064e3b', '#ca8a04', '🛒', 'Provisions & Snacks'),
   },
   {
     id: 'shop-campus-flea',
@@ -442,6 +447,7 @@ export const INITIAL_SHOPS: MarketShop[] = [
     verified: true,
     isOpen: true,
     ownerName: 'Verified Students',
+    imageUrl: makePresetSvg('#172554', '#2563eb', '📘', 'Textbooks & Study Gear'),
   },
 ];
 
@@ -458,6 +464,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'Fresh',
     inStock: true,
     emoji: '🍲',
+    imageUrl: makePresetSvg('#1e3a5f', '#15803d', '🍲', 'Amala & Abula'),
     tags: ['amala', 'abula', 'food', 'block a', 'buka', 'lunch'],
   },
   {
@@ -472,6 +479,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'Fresh',
     inStock: true,
     emoji: '🍛',
+    imageUrl: makePresetSvg('#7c2d12', '#d97706', '🍛', 'Party Jollof Pack'),
     tags: ['jollof', 'rice', 'chicken', 'food', 'block a'],
   },
   {
@@ -486,6 +494,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'Service',
     inStock: true,
     emoji: '📸',
+    imageUrl: makePresetSvg('#1e293b', '#0284c7', '📸', 'Express Passport'),
     tags: ['passport', 'photo', 'print', 'studio', 'block a'],
   },
   {
@@ -500,6 +509,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'Service',
     inStock: true,
     emoji: '🚗',
+    imageUrl: makePresetSvg('#0f172a', '#0d9488', '🚗', 'Auto Detailing'),
     tags: ['car wash', 'detailing', 'block c', 'car'],
   },
   {
@@ -514,6 +524,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'New',
     inStock: true,
     emoji: '🔋',
+    imageUrl: makePresetSvg('#1e1b4b', '#059669', '🔋', '20,000mAh Power'),
     tags: ['power bank', 'oraimo', 'charger', 'battery', 'gadgets'],
   },
   {
@@ -528,6 +539,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'New',
     inStock: true,
     emoji: '🔌',
+    imageUrl: makePresetSvg('#0f172a', '#2563eb', '🔌', '65W USB-C Cable'),
     tags: ['cable', 'usb-c', 'charger', 'tech'],
   },
   {
@@ -542,6 +554,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'New',
     inStock: true,
     emoji: '🍜',
+    imageUrl: makePresetSvg('#064e3b', '#ca8a04', '🍜', 'Half Carton Pack'),
     tags: ['indomie', 'noodles', 'provisions', 'fajuyi', 'hostel'],
   },
   {
@@ -556,6 +569,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'Pre-loved',
     inStock: true,
     emoji: '📘',
+    imageUrl: makePresetSvg('#172554', '#2563eb', '📘', 'Engineering Maths'),
     tags: ['textbook', 'stroud', 'mth', 'engineering', 'library', 'flea'],
   },
   {
@@ -570,6 +584,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'Pre-loved',
     inStock: true,
     emoji: '🧮',
+    imageUrl: makePresetSvg('#1e293b', '#059669', '🧮', 'Casio ClassWiz'),
     tags: ['calculator', 'casio', 'sub', 'flea', 'exam'],
   },
   {
@@ -584,6 +599,7 @@ export const INITIAL_ITEMS: MarketItem[] = [
     condition: 'Pre-loved',
     inStock: true,
     emoji: '🌀',
+    imageUrl: makePresetSvg('#0d1b3d', '#0284c7', '🌀', 'Rechargeable Fan'),
     tags: ['fan', 'rechargeable', 'hostel', 'moremi', 'flea'],
   },
 ];
