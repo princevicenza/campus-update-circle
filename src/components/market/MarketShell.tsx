@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
 import {
-  Bike,
+  Download,
   Home,
   MapPin,
   Megaphone,
@@ -15,9 +15,11 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useStudent } from '@/components/campus/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
+import { registerAppWorker } from '@/lib/campus/app-sw';
 import { canApproveRoles } from '@/lib/campus/data';
 import { useMarket } from '@/lib/market/store';
 
@@ -43,9 +45,68 @@ const MOBILE_TABS = [
   { to: '/market/orders', label: 'Orders', icon: PackageCheck, exact: false },
 ] as const;
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export function MarketShell({ children }: { children: ReactNode }) {
   const { user } = useStudent();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalledApp, setIsInstalledApp] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const manifestLink = document.querySelector('link[rel="manifest"]');
+    if (manifestLink) {
+      manifestLink.setAttribute('href', '/market-manifest.webmanifest');
+    }
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appleTitle) {
+      appleTitle.setAttribute('content', 'Campulse Market');
+    }
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) {
+      themeColor.setAttribute('content', '#0d1b3d');
+    }
+    void registerAppWorker();
+
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as { standalone?: boolean }).standalone === true ||
+      new URLSearchParams(window.location.search).get('app') === '1';
+    if (standalone) setIsInstalledApp(true);
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setIsInstalledApp(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
+  async function handleInstallApp() {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setIsInstalledApp(true);
+        setInstallPrompt(null);
+        toast.success('Campulse Market installed on your device!');
+      }
+      return;
+    }
+    toast.info('Tap your browser Share / Menu (⋮) button and select "Add to Home Screen" to install Campulse Market.');
+  }
   const {
     cart,
     orders,
@@ -122,6 +183,35 @@ export function MarketShell({ children }: { children: ReactNode }) {
             </div>
 
             <div className="flex items-center gap-2">
+              {!isInstalledApp && (
+                <button
+                  type="button"
+                  onClick={() => void handleInstallApp()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20"
+                >
+                  <Download className="size-3.5 text-accent" />
+                  <span className="hidden sm:inline">Install App</span>
+                  <span className="sm:hidden">App</span>
+                </button>
+              )}
+
+              {user ? (
+                <Link
+                  to="/portal"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground transition hover:opacity-90"
+                >
+                  <ShieldCheck className="size-3.5" />
+                  <span className="hidden sm:inline">Account</span>
+                </Link>
+              ) : (
+                <Link
+                  to="/market/join"
+                  className="inline-flex items-center rounded-full bg-secondary px-3.5 py-1.5 text-xs font-bold text-secondary-foreground transition hover:opacity-90"
+                >
+                  Sign in
+                </Link>
+              )}
+
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
